@@ -39,6 +39,32 @@ const topology = countriesAtlas as unknown as Topology<{
 const worldCountries = feature(topology, topology.objects.countries);
 const graticule = geoGraticule10();
 
+// Complete northern India (Jammu & Kashmir + Ladakh) crown polygon so India's full map renders intact
+const INDIA_NORTH_CROWN: [number, number][] = [
+  [73.75, 32.55],
+  [73.4, 33.8],
+  [72.8, 35.1],
+  [72.5, 36.6],
+  [74.2, 37.08],
+  [75.8, 36.8],
+  [77.8, 35.6],
+  [79.6, 34.4],
+  [79.2, 32.7],
+  [78.5, 31.8],
+  [76.8, 32.2],
+  [75.1, 32.4],
+  [73.75, 32.55],
+];
+
+// Draw India (356) after neighboring countries so its full northern border sits cleanly on top
+const orderedFeatures = [...worldCountries.features].sort((a, b) => {
+  const ca = String(a.id ?? '').padStart(3, '0');
+  const cb = String(b.id ?? '').padStart(3, '0');
+  if (ca === '356' && cb !== '356') return 1;
+  if (cb === '356' && ca !== '356') return -1;
+  return 0;
+});
+
 const flagImageCache = new Map<string, HTMLImageElement | 'loading' | 'error'>();
 
 function getFlagImage(countryCode: string): HTMLImageElement | null {
@@ -347,13 +373,23 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           : undefined;
       const selectedCountryCode = selectedDestObj?.countryCode;
 
-      for (const feat of worldCountries.features) {
+      for (const feat of orderedFeatures) {
         const code = String(feat.id ?? '').padStart(3, '0');
         const isVisited = visitedCodes.has(code);
         const isSelectedCountry = selectedCountryCode === code;
 
         ctx.beginPath();
         path(feat);
+        if (code === '356') {
+          path({
+            type: 'Feature',
+            properties: {},
+            geometry: {
+              type: 'Polygon',
+              coordinates: [INDIA_NORTH_CROWN],
+            },
+          });
+        }
 
         if (isSelectedCountry) {
           const flagImg = getFlagImage(code);
