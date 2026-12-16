@@ -29,7 +29,6 @@ import { MobilePlaylistRail, PlaylistDrawer } from './components/PlaylistDrawer'
 import { StickerStage } from './components/StickerStage';
 import { StampConfettiOverlay, type StampEvent } from './components/StampConfettiOverlay';
 import { GamesOverlay, type GameMode } from './components/GamesOverlay';
-import { IntroOverlay } from './components/IntroOverlay';
 import { FilterPopover } from './components/FilterPopover';
 import { VideoTheaterModal } from './components/VideoTheaterModal';
 import { PassportModal } from './components/PassportModal';
@@ -40,10 +39,11 @@ import { ContinentExplorerView } from './components/ContinentExplorerView';
 const STORAGE_THEME_KEY = 'bpk_tiki_night_v1';
 
 export function App() {
-  const [showIntro, setShowIntro] = useState(true);
   const [activeView, setActiveView] = useState<AtlasView>('globe');
   const [selectedId, setSelectedId] = useState<string>(DESTINATIONS[0]?.id ?? '');
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
   const [activeContinent, setActiveContinent] = useState<ContinentId>('all');
   const [activeVibe, setActiveVibe] = useState<VibeId>('all');
   const [biomeOverride, setBiomeOverride] = useState<'auto' | BiomeId>('auto');
@@ -292,10 +292,6 @@ export function App() {
       <HawaiianBackdrop activeBiome={activeBiome} isNight={isNight} />
       <StampConfettiOverlay event={stampEvent} />
 
-      {showIntro && (
-        <IntroOverlay destinations={DESTINATIONS} onStart={() => setShowIntro(false)} />
-      )}
-
       {/* Minimal Top Bar */}
       <header className="shrink-0 relative z-20 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
         {/* Top-Left Brand + 67/195 Counter */}
@@ -505,14 +501,14 @@ export function App() {
               )}
 
               {/* Hero 3D Globe */}
-              <div className="flex-1 flex items-center justify-center min-h-0 w-full">
+              <div className="flex-1 flex items-center justify-center min-h-0 h-full w-full">
                 <InteractiveGlobe
                   destinations={DESTINATIONS}
                   selectedId={selectedId}
                   activeContinent={activeContinent}
                   activeVibe={activeVibe}
                   isNight={isNight}
-                  isZoomed={drawerOpen}
+                  highlightSelected={drawerOpen}
                   hideLabels={
                     gamesOpen &&
                     ((gameMode === 'quiz' && quizStatus !== 'won' && quizStatus !== 'revealed') ||
@@ -521,7 +517,6 @@ export function App() {
                   spinTrigger={spinTrigger}
                   flightLeg={currentFlightLeg}
                   onSelectDestination={handleSelectDestination}
-                  onResetZoom={() => setDrawerOpen(false)}
                 />
               </div>
 
@@ -530,6 +525,8 @@ export function App() {
                 <aside className="hidden lg:block w-[360px] xl:w-[390px] shrink-0 z-20">
                   <PlaylistDrawer
                     destination={selectedDestination}
+                    latestDestinations={DESTINATIONS.slice(0, 5)}
+                    onSelectDestination={(id) => setSelectedId(id)}
                     onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
                     onClose={() => setDrawerOpen(false)}
                   />

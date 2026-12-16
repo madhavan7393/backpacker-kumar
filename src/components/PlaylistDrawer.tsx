@@ -4,12 +4,16 @@ import type { DestinationSeries, VlogEpisode } from '../types/atlas';
 
 interface PlaylistDrawerProps {
   destination: DestinationSeries;
+  latestDestinations?: DestinationSeries[];
+  onSelectDestination?: (id: string) => void;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
   onClose: () => void;
 }
 
 export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
   destination,
+  latestDestinations = [],
+  onSelectDestination,
   onOpenEpisode,
   onClose,
 }) => {
@@ -137,6 +141,40 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
           <div className="py-8 text-center flex flex-col items-center gap-2 text-light-on-surface-variant dark:text-dark-on-surface-variant">
             <Film className="w-6 h-6" />
             <span className="font-body text-sm">No episodes synced for this series yet.</span>
+          </div>
+        )}
+
+        {/* Show latest sibling playlists when current series has few videos */}
+        {orderedVideos.length <= 3 && latestDestinations.length > 0 && onSelectDestination && (
+          <div className="mt-2 pt-3 border-t-2 border-light-surface-variant dark:border-dark-outline-variant flex flex-col gap-2">
+            <span className="font-label text-[11px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              More Latest Season Uploads
+            </span>
+            {latestDestinations
+              .filter((d) => d.id !== destination.id)
+              .slice(0, 3)
+              .map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => onSelectDestination(d.id)}
+                  className="interactive-lift w-full text-left p-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center gap-2.5 cursor-pointer"
+                >
+                  {d.videos[0] && (
+                    <img
+                      src={d.videos[0].thumb}
+                      alt={d.shortName}
+                      className="w-20 h-12 rounded-sm object-cover border border-light-on-surface shrink-0"
+                    />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <span className="font-label text-[10px] font-bold text-light-secondary dark:text-dark-secondary uppercase">
+                      {d.seasonLabel} · {d.videos.length} Vlogs
+                    </span>
+                    <p className="font-title text-xs font-semibold truncate">{d.name}</p>
+                  </div>
+                </button>
+              ))}
           </div>
         )}
       </div>
