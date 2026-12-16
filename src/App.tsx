@@ -452,9 +452,9 @@ export function App() {
       <main className="pointer-events-none relative z-30 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
         {activeView === 'globe' && selectedDestination && (
           <div className="max-w-7xl w-full h-full mx-auto flex flex-col justify-between min-h-0 relative">
-            {/* Active Fly Route HUD */}
+            {/* Active Fly Route HUD (pixel-centered under top nav) */}
             {flyActive && currentFlightLeg && (
-              <div className="pointer-events-auto self-center mt-1 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
+              <div className="pointer-events-auto fixed left-1/2 -translate-x-1/2 top-[58px] sm:top-[62px] px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
                 <Plane className="w-3.5 h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">
                   {currentFlightLeg.from.seasonLabel}: {currentFlightLeg.from.shortName} →{' '}
