@@ -293,9 +293,9 @@ export function App() {
       <StampConfettiOverlay event={stampEvent} />
 
       {/* Minimal Top Bar */}
-      <header className="shrink-0 relative z-20 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
+      <header className="pointer-events-none shrink-0 relative z-20 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
         {/* Top-Left Brand + 67/195 Counter */}
-        <div className="flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2">
           <div className="flex items-center gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full pl-1 pr-3 py-1 sticker-shadow">
             <img
               src="/logo.jpg"
@@ -323,7 +323,7 @@ export function App() {
         {/* Center 3-Tab Switcher */}
         <nav
           aria-label="Primary sections"
-          className="hidden md:flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-1.5 py-1 sticker-shadow"
+          className="pointer-events-auto hidden md:flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-1.5 py-1 sticker-shadow"
         >
           {(
             [
@@ -352,7 +352,7 @@ export function App() {
         </nav>
 
         {/* Top-Right Controls: Filters Popover + Play Games + Night Mode */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
           <FilterPopover
             activeContinent={activeContinent}
             activeVibe={activeVibe}
@@ -425,12 +425,12 @@ export function App() {
       </div>
 
       {/* Main Content */}
-      <main className="relative z-10 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
+      <main className="pointer-events-none relative z-20 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
         {activeView === 'globe' && selectedDestination && (
           <div className="max-w-7xl w-full h-full mx-auto flex flex-col justify-between min-h-0 relative">
             {/* Active Fly Route HUD */}
             {flyActive && currentFlightLeg && (
-              <div className="self-center mt-1 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-20">
+              <div className="pointer-events-auto self-center mt-1 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-20">
                 <Plane className="w-3.5 h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">
                   {currentFlightLeg.from.seasonLabel}: {currentFlightLeg.from.shortName} →{' '}
@@ -462,11 +462,29 @@ export function App() {
               </div>
             )}
 
-            {/* Center Stage: Full-Hero Globe + On-Demand Side Overlay */}
-            <div className="flex-1 min-h-0 flex flex-col lg:flex-row items-center justify-center gap-4 relative">
-              {/* Games Overlay (only when Games is active) */}
-              {gamesOpen && (
-                <div className="lg:absolute lg:left-0 lg:top-1/2 lg:-translate-y-1/2 z-30 w-full lg:w-auto flex justify-center">
+            {/* Full-Viewport Globe Canvas sits behind HUD */}
+            <InteractiveGlobe
+              destinations={DESTINATIONS}
+              selectedId={selectedId}
+              activeContinent={activeContinent}
+              activeVibe={activeVibe}
+              isNight={isNight}
+              highlightSelected={drawerOpen}
+              drawerOpen={drawerOpen}
+              hideLabels={
+                gamesOpen &&
+                ((gameMode === 'quiz' && quizStatus !== 'won' && quizStatus !== 'revealed') ||
+                  (gameMode === 'pin-hunt' && !huntFinished))
+              }
+              spinTrigger={spinTrigger}
+              flightLeg={currentFlightLeg}
+              onSelectDestination={handleSelectDestination}
+            />
+
+            {/* Floating Side Overlays (Games left, Playlist right) */}
+            <div className="flex-1 min-h-0 flex items-center justify-between gap-4 relative">
+              <div className="pointer-events-auto z-30">
+                {gamesOpen && (
                   <GamesOverlay
                     open={gamesOpen}
                     mode={gameMode}
@@ -497,32 +515,11 @@ export function App() {
                     onStamp={triggerStamp}
                     onClose={() => setGamesOpen(false)}
                   />
-                </div>
-              )}
-
-              {/* Hero 3D Globe */}
-              <div className="flex-1 flex items-center justify-center min-h-0 h-full w-full">
-                <InteractiveGlobe
-                  destinations={DESTINATIONS}
-                  selectedId={selectedId}
-                  activeContinent={activeContinent}
-                  activeVibe={activeVibe}
-                  isNight={isNight}
-                  highlightSelected={drawerOpen}
-                  hideLabels={
-                    gamesOpen &&
-                    ((gameMode === 'quiz' && quizStatus !== 'won' && quizStatus !== 'revealed') ||
-                      (gameMode === 'pin-hunt' && !huntFinished))
-                  }
-                  spinTrigger={spinTrigger}
-                  flightLeg={currentFlightLeg}
-                  onSelectDestination={handleSelectDestination}
-                />
+                )}
               </div>
 
-              {/* On-Demand Right Playlist Drawer (Desktop) */}
               {drawerOpen && (
-                <aside className="hidden lg:block w-[360px] xl:w-[390px] shrink-0 z-20">
+                <aside className="pointer-events-auto hidden lg:block w-[360px] xl:w-[390px] shrink-0 z-20">
                   <PlaylistDrawer
                     destination={selectedDestination}
                     latestDestinations={DESTINATIONS.slice(0, 5)}
@@ -536,47 +533,53 @@ export function App() {
 
             {/* Mobile Horizontal Card Rail (only when a pin is tapped) */}
             {drawerOpen && (
-              <MobilePlaylistRail
-                destination={selectedDestination}
-                onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
-                onClose={() => setDrawerOpen(false)}
-              />
+              <div className="pointer-events-auto z-20 pb-20">
+                <MobilePlaylistRail
+                  destination={selectedDestination}
+                  onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+                  onClose={() => setDrawerOpen(false)}
+                />
+              </div>
             )}
           </div>
         )}
 
         {activeView === 'timeline' && (
-          <SeasonsTimelineView
-            destinations={DESTINATIONS}
-            onJumpToGlobe={(id) => {
-              setSelectedId(id);
-              setDrawerOpen(true);
-              setActiveContinent('all');
-              setActiveVibe('all');
-              setActiveView('globe');
-            }}
-            onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
-          />
+          <div className="pointer-events-auto h-full min-h-0">
+            <SeasonsTimelineView
+              destinations={DESTINATIONS}
+              onJumpToGlobe={(id) => {
+                setSelectedId(id);
+                setDrawerOpen(true);
+                setActiveContinent('all');
+                setActiveVibe('all');
+                setActiveView('globe');
+              }}
+              onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+            />
+          </div>
         )}
 
         {activeView === 'continents' && (
-          <ContinentExplorerView
-            destinations={DESTINATIONS}
-            onJumpToGlobe={(id, cont) => {
-              setSelectedId(id);
-              setDrawerOpen(true);
-              setActiveContinent(cont);
-              setActiveVibe('all');
-              setActiveView('globe');
-            }}
-            onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
-          />
+          <div className="pointer-events-auto h-full min-h-0">
+            <ContinentExplorerView
+              destinations={DESTINATIONS}
+              onJumpToGlobe={(id, cont) => {
+                setSelectedId(id);
+                setDrawerOpen(true);
+                setActiveContinent(cont);
+                setActiveVibe('all');
+                setActiveView('globe');
+              }}
+              onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+            />
+          </div>
         )}
       </main>
 
       {/* Single Bottom Floating Dock */}
-      <footer className="shrink-0 relative z-20 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center">
-        <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
+      <footer className="pointer-events-none shrink-0 relative z-20 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center">
+        <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
           <button
             type="button"
             onClick={() => setPassportOpen(true)}

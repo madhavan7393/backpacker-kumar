@@ -27,6 +27,7 @@ interface InteractiveGlobeProps {
   activeVibe: VibeId;
   isNight: boolean;
   highlightSelected: boolean;
+  drawerOpen: boolean;
   hideLabels?: boolean;
   spinTrigger?: number;
   flightLeg?: FlightLeg | null;
@@ -68,12 +69,12 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   activeVibe,
   isNight,
   highlightSelected,
+  drawerOpen,
   hideLabels = false,
   spinTrigger = 0,
   flightLeg = null,
   onSelectDestination,
 }) => {
-  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showRoutes, setShowRoutes] = useState(true);
   const [autoRotate, setAutoRotate] = useState(false);
@@ -92,14 +93,16 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   const latestDestId = destinations[0]?.id ?? '';
 
   const stateRef = useRef({
-    width: 600,
-    height: 600,
+    width: typeof window !== 'undefined' ? window.innerWidth : 1200,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800,
     rotLon: -36.2,
     rotLat: -33.5,
     targetLon: -36.2,
     targetLat: -33.5,
     zoom: 1,
     targetZoom: 1,
+    centerOffsetX: 0,
+    targetCenterOffsetX: 0,
     velLon: 0,
     velLat: 0,
     isDragging: false,
@@ -111,6 +114,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     isNight: false,
     hideLabels: false,
     highlightSelected: true,
+    drawerOpen: false,
     selectedId: '',
     latestDestId: '',
     hoveredId: '',
@@ -124,6 +128,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   stateRef.current.isNight = isNight;
   stateRef.current.hideLabels = hideLabels;
   stateRef.current.highlightSelected = highlightSelected;
+  stateRef.current.drawerOpen = drawerOpen;
   stateRef.current.selectedId = selectedId;
   stateRef.current.latestDestId = latestDestId;
   stateRef.current.flightLeg = flightLeg;
@@ -159,28 +164,33 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     stateRef.current.velLon = 24;
   }, [spinTrigger]);
 
-  // Measure container cleanly so the canvas fills the full stage without square-box clipping
+  // Size canvas to full viewport (100vw x 100dvh) so zooming expands cleanly to screen edges
   useEffect(() => {
-    const container = containerRef.current;
     const canvas = canvasRef.current;
-    if (!container || !canvas) return;
+    if (!canvas) return;
 
     const updateSize = () => {
-      const rect = container.getBoundingClientRect();
-      const w = Math.max(280, Math.floor(rect.width));
-      const h = Math.max(260, Math.floor(rect.height));
+      const w = window.innerWidth;
+      const h = window.innerHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       stateRef.current.width = w;
       stateRef.current.height = h;
+      stateRef.current.targetCenterOffsetX =
+        w >= 1024 && stateRef.current.drawerOpen ? -175 : 0;
     };
 
     updateSize();
-    const ro = new ResizeObserver(updateSize);
-    ro.observe(container);
-    return () => ro.disconnect();
+    window.addEventListener('resize', updateSize);
+    return () => window.removeEventListener('resize', updateSize);
   }, []);
+
+  // Re-evaluate center offset whenever drawerOpen changes
+  useEffect(() => {
+    const w = stateRef.current.width;
+    stateRef.current.targetCenterOffsetX = w >= 1024 && drawerOpen ? -175 : 0;
+  }, [drawerOpen]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -222,19 +232,36 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ctx.restore();
     };
 
+    const getGeometry = (s: typeof stateRef.current) => {
+      const w = s.width;
+      const h = s.height;
+      const isMobile = w < 1024;
+      const baseR = isMobile
+        ? Math.min(w * 0.38, h * 0.25)
+        : Math.min(w * 0.27, h * 0.34);
+      const cx = w / 2 + s.centerOffsetX;
+      const cy = isMobile ? h * 0.43 : h * 0.5;
+      const radius = baseR * s.zoom;
+      return { w, h, cx, cy, radius };
+    };
+
     const draw = (nowMs: number) => {
       const s = stateRef.current;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = s.width;
-      const h = s.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const baseR = Math.min(w, h) * 0.43;
-      const radius = baseR * s.zoom;
+      const { w, h, cx, cy, radius } = getGeometry(s);
 
       ctx.save();
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, w, h);
+
+      // Subtle atmospheric backdrop fade as globe fills the entire screen (>1.6x zoom)
+      if (s.zoom > 1.5) {
+        const bgOpacity = Math.min(0.95, (s.zoom - 1.5) * 0.9);
+        ctx.fillStyle = s.isNight
+          ? `rgba(7, 22, 34, ${bgOpacity})`
+          : `rgba(10, 88, 138, ${bgOpacity})`;
+        ctx.fillRect(0, 0, w, h);
+      }
 
       projection
         .translate([cx, cy])
@@ -427,8 +454,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
             isLatest && !isSelected && !isHovered ? `NEW · ${dest.shortName}` : dest.shortName;
           ctx.font = '600 12px Fredoka, sans-serif';
           const tw = ctx.measureText(label).width + 18;
-          const bx = Math.max(8, Math.min(w - tw - 8, x - tw / 2));
-          const by = Math.max(8, y - 36);
+          const bx = Math.max(12, Math.min(w - tw - 12, x - tw / 2));
+          const by = Math.max(70, y - 36);
 
           ctx.fillStyle = isLatest && !isSelected && !isHovered ? '#FE694C' : '#FFFFFF';
           ctx.strokeStyle = '#181C20';
@@ -464,6 +491,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     const tick = (now: number) => {
       const s = stateRef.current;
       s.zoom += (s.targetZoom - s.zoom) * 0.14;
+      s.centerOffsetX += (s.targetCenterOffsetX - s.centerOffsetX) * 0.12;
 
       if (!s.isDragging) {
         if (Math.abs(s.velLon) > 0.08 || Math.abs(s.velLat) > 0.08) {
@@ -496,9 +524,15 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     const y = clientY - rect.top;
 
     const s = stateRef.current;
-    const baseR = Math.min(s.width, s.height) * 0.43;
+    const isMobile = s.width < 1024;
+    const baseR = isMobile
+      ? Math.min(s.width * 0.38, s.height * 0.25)
+      : Math.min(s.width * 0.27, s.height * 0.34);
+    const cx = s.width / 2 + s.centerOffsetX;
+    const cy = isMobile ? s.height * 0.43 : s.height * 0.5;
+
     const projection = geoOrthographic()
-      .translate([s.width / 2, s.height / 2])
+      .translate([cx, cy])
       .scale(baseR * s.zoom)
       .clipAngle(90)
       .rotate([s.rotLon, s.rotLat, 0]);
@@ -576,41 +610,40 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   };
 
   const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    const delta = e.deltaY < 0 ? 0.14 : -0.14;
-    setZoom((z) => Math.max(0.85, Math.min(2.4, Number((z + delta).toFixed(2)))));
+    const delta = e.deltaY < 0 ? 0.16 : -0.16;
+    setZoom((z) => Math.max(0.85, Math.min(3.0, Number((z + delta).toFixed(2)))));
   };
 
   const activeCallout = hoveredDest ?? (highlightSelected ? selectedDest : null);
 
   return (
-    <section
-      aria-label="Interactive 3D travel globe"
-      className="flex flex-col items-center justify-center relative w-full h-full min-h-0"
-    >
-      {/* Full-stage Globe Container (never clips sphere) */}
-      <div
-        ref={containerRef}
-        className="relative w-full flex-1 min-h-[260px] flex items-center justify-center overflow-hidden"
-      >
-        <canvas
-          ref={canvasRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onWheel={handleWheel}
-          onPointerLeave={() => {
-            stateRef.current.hoveredId = '';
-            setHoveredDest(null);
-          }}
-          className={`w-full h-full touch-none select-none ${
-            hoveredDest ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
-          }`}
-          aria-label="Interactive globe with Backpacker Kumar travel pins"
-        />
+    <>
+      {/* Full-Viewport Globe Canvas (no box edges when zoomed!) */}
+      <canvas
+        ref={canvasRef}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onWheel={handleWheel}
+        onPointerLeave={() => {
+          stateRef.current.hoveredId = '';
+          setHoveredDest(null);
+        }}
+        className={`fixed inset-0 z-10 w-full h-full touch-none select-none ${
+          hoveredDest ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
+        }`}
+        aria-label="Interactive globe with Backpacker Kumar travel pins"
+      />
 
+      {/* Floating Bottom Controls & Callout */}
+      <div
+        className={`pointer-events-none fixed left-0 right-0 z-20 flex-col items-center gap-1.5 px-3 ${
+          drawerOpen ? 'hidden lg:flex bottom-16' : 'flex bottom-14 sm:bottom-16'
+        }`}
+      >
         {activeCallout && !hideLabels && (
-          <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[92%]">
+          <div className="px-3.5 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[90vw]">
             <MapPin className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary shrink-0" />
             <span className="font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
               {activeCallout.shortName} · {activeCallout.seasonLabel} ({activeCallout.videos.length}{' '}
@@ -618,71 +651,69 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
             </span>
           </div>
         )}
-      </div>
 
-      {/* Slim Globe & Zoom Controls */}
-      <div className="shrink-0 mt-1 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-        <button
-          type="button"
-          aria-pressed={showRoutes}
-          onClick={() => setShowRoutes((v) => !v)}
-          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
-            showRoutes
-              ? 'bg-light-primary text-light-on-primary'
-              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-          }`}
-        >
-          <PlaneTakeoff className="w-3.5 h-3.5" />
-          <span>Routes: {showRoutes ? 'ON' : 'OFF'}</span>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={autoRotate}
-          onClick={() => setAutoRotate((v) => !v)}
-          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
-            autoRotate
-              ? 'bg-sand-gold text-on-sand-gold'
-              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-          }`}
-        >
-          <RotateCw className="w-3.5 h-3.5" />
-          <span>Spin: {autoRotate ? 'ON' : 'OFF'}</span>
-        </button>
-
-        {/* Interactive Zoom Pill */}
-        <div className="inline-flex items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-full sticker-shadow-sm overflow-hidden">
+        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.25).toFixed(2))))}
-            aria-label="Zoom out globe"
-            className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+            aria-pressed={showRoutes}
+            onClick={() => setShowRoutes((v) => !v)}
+            className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
+              showRoutes
+                ? 'bg-light-primary text-light-on-primary'
+                : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+            }`}
           >
-            <Minus className="w-3.5 h-3.5" />
+            <PlaneTakeoff className="w-3.5 h-3.5" />
+            <span>Routes: {showRoutes ? 'ON' : 'OFF'}</span>
           </button>
-          <span className="px-1.5 font-mono text-[11px] font-bold tabular-nums">
-            {zoom.toFixed(1)}x
-          </span>
+
           <button
             type="button"
-            onClick={() => setZoom((z) => Math.min(2.4, Number((z + 0.25).toFixed(2))))}
-            aria-label="Zoom in globe"
-            className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+            aria-pressed={autoRotate}
+            onClick={() => setAutoRotate((v) => !v)}
+            className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
+              autoRotate
+                ? 'bg-sand-gold text-on-sand-gold'
+                : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+            }`}
           >
-            <Plus className="w-3.5 h-3.5" />
+            <RotateCw className="w-3.5 h-3.5" />
+            <span>Spin: {autoRotate ? 'ON' : 'OFF'}</span>
           </button>
-          {zoom !== 1 && (
+
+          <div className="inline-flex items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-full sticker-shadow-sm overflow-hidden">
             <button
               type="button"
-              onClick={() => setZoom(1)}
-              aria-label="Reset zoom"
-              className="px-2 py-1 border-l border-light-on-surface/20 hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
+              onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.3).toFixed(2))))}
+              aria-label="Zoom out globe"
+              className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
+              <Minus className="w-3.5 h-3.5" />
             </button>
-          )}
+            <span className="px-1.5 font-mono text-[11px] font-bold tabular-nums">
+              {zoom.toFixed(1)}x
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoom((z) => Math.min(3.0, Number((z + 0.3).toFixed(2))))}
+              aria-label="Zoom in globe"
+              className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            {zoom !== 1 && (
+              <button
+                type="button"
+                onClick={() => setZoom(1)}
+                aria-label="Reset zoom"
+                className="px-2 py-1 border-l border-light-on-surface/20 hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </section>
+    </>
   );
 };
