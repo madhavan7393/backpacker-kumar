@@ -8,7 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { BIOME_OPTIONS } from '../data/expeditions';
-import type { BiomeId, DestinationSeries } from '../types/atlas';
+import type { DestinationSeries } from '../types/atlas';
 import { SelectPill } from './SelectPill';
 
 interface SouvenirsModalProps {
@@ -122,7 +122,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     if (open) setTab(initialTab);
   }, [open, initialTab]);
   const [countryId, setCountryId] = useState(selectedDestination.id);
-  const [postcardScene, setPostcardScene] = useState<'auto' | BiomeId>('auto');
 
   // Gang ID & VIP Season Pass state
   const [passFormat, setPassFormat] = useState<'id' | 'ticket'>('id');
@@ -176,9 +175,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     const w = (canvas.width = 1200);
     const h = (canvas.height = 800);
 
-    const targetBiome = postcardScene === 'auto' ? activeDest.biome : postcardScene;
     const biomeScene =
-      BIOME_OPTIONS.find((b) => b.id === targetBiome)?.image ??
+      BIOME_OPTIONS.find((b) => b.id === activeDest.biome)?.image ??
       '/backgrounds/tropical-beach.png';
 
     const countrySlug = activeDest.shortName
@@ -188,12 +186,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     const customWebpPath = `/postcards/${countrySlug}.webp`;
     const customJpgPath = `/postcards/${countrySlug}.jpg`;
 
-    const bgPromise =
-      postcardScene === 'auto'
-        ? loadImage(customWebpPath)
-            .catch(() => loadImage(customJpgPath))
-            .catch(() => loadImage(biomeScene))
-        : loadImage(biomeScene);
+    const bgPromise = loadImage(customWebpPath)
+      .catch(() => loadImage(customJpgPath))
+      .catch(() => loadImage(biomeScene));
 
     Promise.all([bgPromise, loadImage('/logo.jpg')])
       .then(([bg, logo]) => {
@@ -284,7 +279,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, tab, activeDest, postcardScene]);
+  }, [open, tab, activeDest]);
 
   // Render live Gang ID Card OR VIP Season Pass Ticket onto canvas
   useEffect(() => {
@@ -626,96 +621,34 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         {tab === 'postcard' && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <SelectPill
-                  aria-label="Postcard destination"
-                  value={countryId}
-                  onChange={(e) => setCountryId(e.target.value)}
-                >
-                  {destinations.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.shortName} ({d.seasonLabel})
-                    </option>
-                  ))}
-                </SelectPill>
+              <SelectPill
+                aria-label="Postcard destination"
+                value={countryId}
+                onChange={(e) => setCountryId(e.target.value)}
+              >
+                {destinations.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.shortName} ({d.seasonLabel})
+                  </option>
+                ))}
+              </SelectPill>
 
-                <SelectPill
-                  aria-label="Postcard scene artwork"
-                  value={postcardScene}
-                  onChange={(e) => setPostcardScene(e.target.value as 'auto' | BiomeId)}
-                >
-                  <option value="auto">Scene: Auto</option>
-                  {BIOME_OPTIONS.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {b.label}
-                    </option>
-                  ))}
-                </SelectPill>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const c = postcardCanvasRef.current;
-                    if (!c) return;
-                    triggerDownload(
-                      c.toDataURL('image/png'),
-                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
-                    );
-                    onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>PNG</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareCanvasToPlatform(
-                      postcardCanvasRef.current,
-                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
-                      `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel}) on @BackpackerKumar World Map!`,
-                      'x',
-                      onDownloaded
-                    )
-                  }
-                  className="px-3 py-2 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                >
-                  Share X
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareCanvasToPlatform(
-                      postcardCanvasRef.current,
-                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
-                      `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel}) on @BackpackerKumar World Map!`,
-                      'facebook',
-                      onDownloaded
-                    )
-                  }
-                  className="px-3 py-2 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                >
-                  Facebook
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareCanvasToPlatform(
-                      postcardCanvasRef.current,
-                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
-                      `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel}) on @BackpackerKumar World Map!`,
-                      'instagram',
-                      onDownloaded
-                    )
-                  }
-                  className="px-3 py-2 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                >
-                  Instagram
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const c = postcardCanvasRef.current;
+                  if (!c) return;
+                  triggerDownload(
+                    c.toDataURL('image/png'),
+                    `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
+                  );
+                  onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-sm font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download PNG</span>
+              </button>
             </div>
 
             <canvas
