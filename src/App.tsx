@@ -25,7 +25,6 @@ import type {
 import { HawaiianBackdrop } from './components/HawaiianBackdrop';
 import { InteractiveGlobe } from './components/InteractiveGlobe';
 import { MobilePlaylistRail, PlaylistDrawer } from './components/PlaylistDrawer';
-import { StickerStage } from './components/StickerStage';
 import { StampConfettiOverlay, type StampEvent } from './components/StampConfettiOverlay';
 import { GamesOverlay, type GameMode } from './components/GamesOverlay';
 import { FilterPopover } from './components/FilterPopover';
@@ -46,7 +45,6 @@ export function App() {
   const [activeContinent, setActiveContinent] = useState<ContinentId>('all');
   const [activeVibe, setActiveVibe] = useState<VibeId>('all');
   const [biomeOverride, setBiomeOverride] = useState<'auto' | BiomeId>('auto');
-  const [deskStickersVisible, setDeskStickersVisible] = useState(false);
 
   const [isNight, setIsNight] = useState<boolean>(() => {
     try {
@@ -622,14 +620,8 @@ export function App() {
             className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-bold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Postcards &amp; Gang ID</span>
+            <span>Postcards &amp; Season Pass</span>
           </button>
-
-          <StickerStage
-            visible={deskStickersVisible}
-            onToggleVisible={() => setDeskStickersVisible((v) => !v)}
-            onStickerClick={() => triggerStamp('Aloha Sticker!', 'Drag stickers anywhere on desk')}
-          />
 
           <a
             href={CHANNEL_META.playlistsUrl}

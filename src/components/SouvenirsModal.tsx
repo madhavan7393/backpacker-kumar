@@ -4,14 +4,12 @@ import {
   Download,
   IdCard,
   Image as ImageIcon,
-  Sticker,
   Ticket,
   Trash2,
   X,
 } from 'lucide-react';
 import { BIOME_OPTIONS } from '../data/expeditions';
 import type { BiomeId, DestinationSeries } from '../types/atlas';
-import { STICKER_ITEMS, StickerArtwork, type StickerKey } from './StickerStage';
 import { SelectPill } from './SelectPill';
 
 interface SouvenirsModalProps {
@@ -69,7 +67,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   onClose,
   onDownloaded,
 }) => {
-  const [tab, setTab] = useState<'postcard' | 'stickers' | 'pass'>('postcard');
+  const [tab, setTab] = useState<'postcard' | 'pass'>('postcard');
   const [countryId, setCountryId] = useState(selectedDestination.id);
   const [postcardScene, setPostcardScene] = useState<'auto' | BiomeId>('auto');
 
@@ -539,40 +537,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     };
   }, [open, tab, passFormat, explorerName, homeCity, sinceSeason, watchHours, userPhotoUrl, activeDest]);
 
-  const handleDownloadSticker = (key: StickerKey) => {
-    const svgMap: Record<StickerKey, string> = {
-      'boarding-pass':
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128"><rect x="6" y="34" width="116" height="60" rx="12" fill="#FFFFFF" stroke="#181C20" stroke-width="4"/><rect x="12" y="40" width="104" height="48" rx="8" fill="#FFD166" stroke="#181C20" stroke-width="3"/><line x1="84" y1="42" x2="84" y2="86" stroke="#181C20" stroke-width="2.5" stroke-dasharray="4 4"/><text x="22" y="61" fill="#181C20" font-size="11" font-weight="800" font-family="monospace">MAA -> WORLD</text><text x="22" y="79" fill="#AF3019" font-size="9" font-weight="800" font-family="sans-serif">BACKPACKER KUMAR</text><text x="90" y="68" fill="#AF3019" font-size="10" font-weight="800" font-family="monospace">BPK</text></svg>',
-      'vintage-camera':
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 90 90"><rect x="8" y="20" width="74" height="52" rx="14" fill="#FFFFFF" stroke="#181C20" stroke-width="3"/><rect x="14" y="26" width="62" height="40" rx="10" fill="#FE694C" stroke="#181C20" stroke-width="3"/><rect x="28" y="16" width="22" height="12" rx="4" fill="#FFD166" stroke="#181C20" stroke-width="3"/><circle cx="45" cy="46" r="14" fill="#8EE3EF" stroke="#181C20" stroke-width="3"/><circle cx="45" cy="46" r="7" fill="#005D90" stroke="#181C20" stroke-width="2"/></svg>',
-      'coconut-drink':
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 90 90"><circle cx="45" cy="52" r="28" fill="#FFFFFF" stroke="#181C20" stroke-width="3"/><path d="M50 28 L64 10 L71 14" stroke="#FE694C" stroke-width="5" stroke-linecap="round"/><circle cx="45" cy="52" r="22" fill="#8C5327" stroke="#181C20" stroke-width="3"/><ellipse cx="45" cy="36" rx="16" ry="7" fill="#FFFFFF" stroke="#181C20" stroke-width="2.5"/><circle cx="60" cy="32" r="7" fill="#FFD166" stroke="#181C20" stroke-width="2"/></svg>',
-      'tiki-mask':
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 90 90"><rect x="18" y="8" width="54" height="74" rx="16" fill="#FFFFFF" stroke="#181C20" stroke-width="3"/><rect x="24" y="14" width="42" height="62" rx="12" fill="#B56537" stroke="#181C20" stroke-width="3"/><path d="M29 29 L41 34 L29 38 Z" fill="#FFD166" stroke="#181C20" stroke-width="2"/><path d="M61 29 L49 34 L61 38 Z" fill="#FFD166" stroke="#181C20" stroke-width="2"/><rect x="31" y="51" width="28" height="14" rx="5" fill="#FFFFFF" stroke="#181C20" stroke-width="2.5"/></svg>',
-      polaroid:
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 90 90"><rect x="12" y="6" width="66" height="78" rx="8" fill="#FFFFFF" stroke="#181C20" stroke-width="4"/><rect x="19" y="13" width="52" height="44" rx="4" fill="#8EE3EF" stroke="#181C20" stroke-width="2.5"/><path d="M19 47 L37 30 L50 40 L60 32 L71 47 V57 H19 Z" fill="#058163"/><circle cx="58" cy="24" r="5" fill="#FFD166"/><text x="26" y="74" fill="#181C20" font-size="10" font-weight="800" font-family="sans-serif">ALOHA!</text></svg>',
-      'passport-stamp':
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="#FFFFFF" stroke="#181C20" stroke-width="3"/><circle cx="45" cy="45" r="32" fill="#DEFFEF" stroke="#058163" stroke-width="3.5" stroke-dasharray="6 3"/><text x="45" y="42" text-anchor="middle" fill="#058163" font-size="10" font-weight="800" font-family="monospace">VISITED</text><text x="45" y="56" text-anchor="middle" fill="#AF3019" font-size="12" font-weight="800" font-family="monospace">67/195</text></svg>',
-    };
-
-    const blob = new Blob([svgMap[key]], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    loadImage(url)
-      .then((img) => {
-        const c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 512;
-        const ctx = c.getContext('2d');
-        if (ctx) {
-          ctx.drawImage(img, 0, 0, 512, 512);
-          triggerDownload(c.toDataURL('image/png'), `backpacker-kumar-${key}.png`);
-          onDownloaded(`Downloaded ${key} sticker!`);
-        }
-        URL.revokeObjectURL(url);
-      })
-      .catch(() => URL.revokeObjectURL(url));
-  };
-
   if (!open) return null;
 
   return (
@@ -592,7 +556,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               Free Travel Collectibles
             </span>
             <h2 id="souvenirs-title" className="font-headline text-2xl sm:text-3xl">
-              Postcards, Stickers &amp; Gang Pass
+              Postcards &amp; Season Pass
             </h2>
           </div>
           <button
@@ -610,8 +574,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           {(
             [
               { id: 'postcard', label: 'Country Postcards', icon: ImageIcon },
-              { id: 'stickers', label: 'Die-Cut Stickers', icon: Sticker },
-              { id: 'pass', label: 'Gang ID & Season Pass', icon: IdCard },
+              { id: 'pass', label: 'Season Pass', icon: IdCard },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -686,32 +649,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           </div>
         )}
 
-        {/* Transparent Die-Cut Stickers Tab */}
-        {tab === 'stickers' && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {STICKER_ITEMS.map((item) => (
-              <div
-                key={item.id}
-                className="p-3.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex flex-col items-center gap-2.5 text-center"
-              >
-                <div className="h-20 flex items-center justify-center">
-                  <StickerArtwork id={item.id} size={58} />
-                </div>
-                <span className="font-title text-sm font-semibold">{item.label}</span>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadSticker(item.id)}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>PNG</span>
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Gang ID Card & VIP Season Pass Tab */}
+        {/* Season Pass & Gang ID Tab */}
         {tab === 'pass' && (
           <div className="flex flex-col gap-3">
             {/* Format Switch + Photo Upload */}
