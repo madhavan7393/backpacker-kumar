@@ -130,7 +130,18 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       BIOME_OPTIONS.find((b) => b.id === targetBiome)?.image ??
       '/backgrounds/tropical-beach.png';
 
-    Promise.all([loadImage(biomeScene), loadImage('/logo.jpg')])
+    const countrySlug = activeDest.shortName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+    const customPostcardPath = `/postcards/${countrySlug}.jpg`;
+
+    const bgPromise =
+      postcardScene === 'auto'
+        ? loadImage(customPostcardPath).catch(() => loadImage(biomeScene))
+        : loadImage(biomeScene);
+
+    Promise.all([bgPromise, loadImage('/logo.jpg')])
       .then(([bg, logo]) => {
         if (cancelled) return;
         ctx.fillStyle = '#FFFDF7';
