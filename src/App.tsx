@@ -351,7 +351,7 @@ export function App() {
         >
           {(
             [
-              { id: 'globe', label: '3D Globe', icon: Globe2 },
+              { id: 'globe', label: 'Everywhere', icon: Globe2 },
               { id: 'timeline', label: 'Seasons', icon: Calendar },
               { id: 'continents', label: 'Continents', icon: Compass },
             ] as const
@@ -426,7 +426,7 @@ export function App() {
         >
           {(
             [
-              { id: 'globe', label: 'Globe', icon: Globe2 },
+              { id: 'globe', label: 'Everywhere', icon: Globe2 },
               { id: 'timeline', label: 'Seasons', icon: Calendar },
               { id: 'continents', label: 'Continents', icon: Compass },
             ] as const

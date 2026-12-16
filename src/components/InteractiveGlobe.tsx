@@ -4,7 +4,6 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import countriesAtlas from 'world-atlas/countries-110m.json';
 import {
-  MapPin,
   Minus,
   PlaneTakeoff,
   Plus,
@@ -670,7 +669,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     }
   };
 
-  const activeCallout = hoveredDest ?? (highlightSelected ? selectedDest : null);
+  void hoveredDest;
+  void selectedDest;
 
   return (
     <>
@@ -690,21 +690,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         }`}
         aria-label="Interactive globe with Backpacker Kumar travel pins"
       />
-
-      {/* Centered Country Callout Pill */}
-      {activeCallout && !hideLabels && (
-        <div
-          className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[90vw] ${
-            drawerOpen ? 'hidden lg:flex bottom-[70px]' : 'flex bottom-[68px] sm:bottom-[70px]'
-          }`}
-        >
-          <MapPin className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary shrink-0" />
-          <span className="font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-            {activeCallout.shortName} · {activeCallout.seasonLabel} ({activeCallout.videos.length}{' '}
-            {activeCallout.videos.length === 1 ? 'video' : 'videos'})
-          </span>
-        </div>
-      )}
 
       {/* Bottom-Right Horizontal Controls (matching bottom-left dock baseline) */}
       <div
