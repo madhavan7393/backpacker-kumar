@@ -10,6 +10,7 @@ import {
 import { BIOME_OPTIONS } from '../data/expeditions';
 import type { DestinationSeries } from '../types/atlas';
 import { SelectPill } from './SelectPill';
+import { playCameraShutter, playStampThud } from '../utils/sound';
 
 interface SouvenirsModalProps {
   open: boolean;
@@ -171,6 +172,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    playCameraShutter();
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -614,15 +616,15 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="souvenirs-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
         className={`w-full ${
-          tab === 'pass' ? 'max-w-4xl' : 'max-w-3xl'
-        } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto atlas-scroll`}
+          tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
+        } h-full sm:h-auto max-h-none sm:max-h-[90dvh] rounded-none sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-0 sm:border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto atlas-scroll`}
       >
         <header className="flex items-start justify-between gap-3">
           <div>
@@ -816,6 +818,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   onClick={() => {
                     const c = passCanvasRef.current;
                     if (!c) return;
+                    playStampThud();
                     triggerDownload(
                       c.toDataURL('image/png'),
                       passFormat === 'id'

@@ -58,22 +58,24 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
   const shortLabelForSeason = (num: number) => (num === 0 ? 'Specials' : `S${num}`);
 
   return (
-    <div className="max-w-6xl w-full h-full mx-auto flex flex-col gap-3 min-h-0">
-      {/* Compact Sticky Toolbar (100-season proof) */}
-      <section className="shrink-0 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 sm:px-4 sm:py-2.5 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
-            <h1 className="font-headline text-xl sm:text-2xl text-light-on-surface dark:text-dark-on-surface">
-              Travel Seasons
-            </h1>
-            <span className="px-2 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface font-label text-[11px] font-bold">
-              {destinations.length} Playlists
+    <div className="w-full h-full flex flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 lg:gap-4 min-h-0">
+      {/* Compact Sticky Filter Panel (Top on mobile, Right Sidebar on desktop) */}
+      <section className="shrink-0 lg:order-2 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 flex flex-col gap-2.5 lg:self-start lg:max-h-full lg:overflow-y-auto atlas-scroll">
+        <div className="flex flex-wrap lg:flex-col items-center lg:items-stretch justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <Calendar className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
+              <h1 className="font-headline text-lg sm:text-xl text-light-on-surface dark:text-dark-on-surface">
+                Travel Seasons
+              </h1>
+            </div>
+            <span className="px-2 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface font-label text-[11px] font-bold shrink-0">
+              {destinations.length}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-            <label className="relative flex-1 sm:w-48 max-w-xs">
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial lg:w-full justify-end">
+            <label className="relative flex-1 sm:w-48 lg:w-full">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant" />
               <input
                 type="search"
@@ -90,6 +92,7 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
               onChange={(e) =>
                 setActiveSeason(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
+              wrapperClassName="lg:hidden"
               className="py-1 bg-light-surface-container-low dark:bg-dark-surface-container-high"
             >
               <option value="all">All Seasons</option>
@@ -102,8 +105,8 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
           </div>
         </div>
 
-        {/* Single-line horizontally scrollable pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto atlas-scroll pb-0.5">
+        {/* Season pills (Desktop Left Sidebar) */}
+        <div className="hidden lg:flex flex-wrap items-center gap-1.5 pt-0.5">
           <button
             type="button"
             onClick={() => setActiveSeason('all')}

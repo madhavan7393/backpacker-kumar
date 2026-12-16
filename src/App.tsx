@@ -14,7 +14,18 @@ import {
   Play,
   Square,
   Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import {
+  isSoundMuted,
+  playClick,
+  playCorrect,
+  playPinChime,
+  playPlaneWhoosh,
+  playWrong,
+  setSoundMuted,
+} from './utils/sound';
 import { CHANNEL_META, DESTINATIONS } from './data/expeditions';
 import type {
   AtlasView,
@@ -53,6 +64,7 @@ export function App() {
       return false;
     }
   });
+  const [soundMuted, setSoundMutedState] = useState<boolean>(() => isSoundMuted());
 
   // Modals
   const [theaterState, setTheaterState] = useState<{
@@ -222,10 +234,12 @@ export function App() {
     // Handle active Quiz guess via globe pin
     if (gamesOpen && gameMode === 'quiz' && quizStatus !== 'won' && quizStatus !== 'revealed') {
       if (clicked.countryCode === quizTarget.countryCode || clicked.id === quizTarget.id) {
+        playCorrect();
         setQuizStatus('won');
         setSelectedId(quizTarget.id);
         triggerStamp(`Stamped · ${quizTarget.shortName}!`, `${quizTarget.seasonLabel} Match`);
       } else {
+        playWrong();
         setQuizStatus('wrong');
         setQuizLastGuess(clicked.shortName);
       }
@@ -235,20 +249,25 @@ export function App() {
     // Handle active 30s Pin Hunt hit
     if (gamesOpen && gameMode === 'pin-hunt' && !huntFinished) {
       if (clicked.countryCode === huntTarget.countryCode || clicked.id === huntTarget.id) {
+        playCorrect();
         const nextHits = huntHits + 1;
         setHuntHits(nextHits);
         setSelectedId(huntTarget.id);
         triggerStamp(`Hit #${nextHits}!`, huntTarget.shortName);
         setHuntTarget(pickRandomDest());
+      } else {
+        playWrong();
       }
       return;
     }
 
+    playPinChime();
     setSelectedId(id);
     setDrawerOpen(true);
   };
 
   const handleSpinRoulette = () => {
+    playPlaneWhoosh();
     setGamesOpen(false);
     setFlyActive(false);
     setActiveView('globe');
@@ -390,7 +409,25 @@ export function App() {
 
           <button
             type="button"
-            onClick={() => setIsNight((v) => !v)}
+            onClick={() => {
+              const next = !isSoundMuted();
+              setSoundMuted(next);
+              setSoundMutedState(next);
+              if (!next) playClick();
+            }}
+            aria-label={soundMuted ? 'Unmute sound effects' : 'Mute sound effects'}
+            title={soundMuted ? 'Sound Off' : 'Sound On'}
+            className="interactive-lift w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+          >
+            {soundMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              playClick();
+              setIsNight((v) => !v);
+            }}
             aria-label={isNight ? 'Switch to Day theme' : 'Switch to Night theme'}
             className="interactive-lift w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
           >
@@ -403,7 +440,7 @@ export function App() {
       <div className="md:hidden shrink-0 relative z-30 px-3 pt-1 flex justify-center">
         <nav
           aria-label="Mobile sections"
-          className="w-full max-w-sm flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full p-1 sticker-shadow-sm"
+          className="w-full flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full p-1 sticker-shadow-sm"
         >
           {(
             [
@@ -435,7 +472,7 @@ export function App() {
           <div className="max-w-7xl w-full h-full mx-auto flex flex-col justify-between min-h-0 relative">
             {/* Active Fly Route HUD (pixel-centered under top nav) */}
             {flyActive && currentFlightLeg && (
-              <div className="pointer-events-auto fixed left-1/2 -translate-x-1/2 top-[58px] sm:top-[62px] px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
+              <div className="pointer-events-auto fixed left-1/2 -translate-x-1/2 top-[108px] md:top-[62px] px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
                 <Plane className="w-3.5 h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">
                   {currentFlightLeg.from.seasonLabel}: {currentFlightLeg.from.shortName} →{' '}
@@ -626,7 +663,7 @@ export function App() {
             href={CHANNEL_META.playlistsUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="interactive-lift hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-transparent hover:border-light-on-surface font-label text-xs font-semibold"
+            className="interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold"
           >
             <span>YouTube</span>
             <ExternalLink className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary" />

@@ -283,7 +283,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       const h = s.height;
       const isMobile = w < 1024;
       const baseR = isMobile
-        ? Math.min(w * 0.36, h * 0.24)
+        ? Math.min(w * 0.44, h * 0.33)
         : Math.min(w * 0.25, h * 0.32);
       const cx = w / 2 + s.centerOffsetX;
       const cy = isMobile ? h * 0.43 : h * 0.5;
@@ -572,7 +572,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     const s = stateRef.current;
     const isMobile = s.width < 1024;
     const baseR = isMobile
-      ? Math.min(s.width * 0.36, s.height * 0.24)
+      ? Math.min(s.width * 0.44, s.height * 0.33)
       : Math.min(s.width * 0.25, s.height * 0.32);
     const cx = s.width / 2 + s.centerOffsetX;
     const cy = isMobile ? s.height * 0.43 : s.height * 0.5;
@@ -710,7 +710,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       {/* Bottom-Right Horizontal Controls (matching bottom-left dock baseline) */}
       <div
         className={`pointer-events-auto fixed right-3 sm:right-6 z-30 flex-row items-center gap-1.5 sm:gap-2 ${
-          drawerOpen ? 'hidden lg:flex bottom-2.5' : 'flex bottom-[64px] sm:bottom-2.5'
+          drawerOpen ? 'hidden lg:flex bottom-2.5' : 'hidden md:flex bottom-2.5'
         }`}
       >
         <button

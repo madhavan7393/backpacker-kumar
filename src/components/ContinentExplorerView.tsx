@@ -24,28 +24,28 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
   const totalEpisodes = matching.reduce((acc, d) => acc + d.videos.length, 0);
 
   return (
-    <div className="max-w-6xl w-full h-full mx-auto flex flex-col gap-3 min-h-0">
-      {/* Compact Sticky Continent Toolbar */}
-      <section className="shrink-0 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 sm:px-4 sm:py-2.5 flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Compass className="w-4 h-4 text-light-tertiary dark:text-dark-tertiary" />
-            <h1 className="font-headline text-xl sm:text-2xl text-light-on-surface dark:text-dark-on-surface">
-              Continent Explorer
+    <div className="w-full h-full flex flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 lg:gap-4 min-h-0">
+      {/* Compact Sticky Continent Panel (Top on mobile, Right Sidebar on desktop) */}
+      <section className="shrink-0 lg:order-2 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 flex flex-col gap-2.5 lg:self-start">
+        <div className="flex flex-wrap lg:flex-col items-center lg:items-start justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Compass className="w-4 h-4 text-light-tertiary dark:text-dark-tertiary shrink-0" />
+            <h1 className="font-headline text-lg sm:text-xl text-light-on-surface dark:text-dark-on-surface">
+              Continents
             </h1>
           </div>
 
-          <div className="flex items-center gap-3 font-label text-xs font-semibold tabular-nums">
-            <span className="px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-on-surface">
+          <div className="flex items-center gap-1.5 font-label text-[11px] font-semibold tabular-nums">
+            <span className="px-2 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-on-surface">
               {matching.length} Series
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface">
-              {totalEpisodes} Episodes
+            <span className="px-2 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface">
+              {totalEpisodes} Eps
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 overflow-x-auto atlas-scroll pb-0.5">
+        <div className="flex lg:flex-col items-center lg:items-stretch gap-1.5 overflow-x-auto lg:overflow-visible atlas-scroll pb-0.5 lg:pb-0">
           {CONTINENT_TABS.map((tab) => {
             const count =
               tab.id === 'all'
