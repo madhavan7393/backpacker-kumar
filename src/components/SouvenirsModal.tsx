@@ -3,7 +3,6 @@ import {
   Camera,
   Download,
   IdCard,
-  Image as ImageIcon,
   Ticket,
   Trash2,
   X,
@@ -293,7 +292,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
           ctx.fillStyle = '#FFFFFF';
           ctx.font = 'bold 34px sans-serif';
-          ctx.fillText('WELCOME TO THE BACKPACKER GANG!', w / 2, 106, w - 120);
+          ctx.fillText('BACKPACKER KUMAR · TRAVELER ID', w / 2, 106, w - 120);
           ctx.textAlign = 'left';
 
           // Left Photo Box (User Uploaded Photo or Fallback Explorer Crest)
@@ -343,7 +342,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           // Right-side Metadata Fields
           ctx.fillStyle = '#404850';
           ctx.font = 'bold 16px monospace';
-          ctx.fillText('GANG MEMBER', 320, 196);
+          ctx.fillText('TRAVELER', 320, 196);
           ctx.fillStyle = '#181C20';
           ctx.font = 'bold 44px sans-serif';
           ctx.fillText(displayName, 320, 242, 610);
@@ -391,7 +390,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.fillStyle = '#181C20';
           ctx.font = 'bold 18px monospace';
           ctx.fillText(
-            `MAA  ->  ${activeDest.shortName.toUpperCase()}  |  67 COUNTRIES  |  WELCOME TO THE GANG`,
+            `MAA  ->  ${activeDest.shortName.toUpperCase()}  |  67 COUNTRIES  |  TRAVELER ID`,
             58,
             558,
             w - 116
@@ -431,7 +430,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
           ctx.fillStyle = '#181C20';
           ctx.font = 'bold 16px monospace';
-          ctx.fillText('WELCOME TO THE BACKPACKER GANG!', w / 2, 160);
+          ctx.fillText('OFFICIAL TRAVELER CREDENTIAL', w / 2, 160);
 
           // Circular User Portrait
           ctx.save();
@@ -562,7 +561,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               Free Travel Collectibles
             </span>
             <h2 id="souvenirs-title" className="font-headline text-2xl sm:text-3xl">
-              Postcards &amp; Season Pass
+              {tab === 'postcard' ? 'Country Postcards' : 'Season Pass'}
             </h2>
           </div>
           <button
@@ -575,31 +574,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           </button>
         </header>
 
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              { id: 'postcard', label: 'Country Postcards', icon: ImageIcon },
-              { id: 'pass', label: 'Season Pass', icon: IdCard },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer ${
-                tab === id
-                  ? 'bg-light-primary text-light-on-primary sticker-shadow-sm'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container-high'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Postcards Tab */}
+        {/* Postcards View */}
         {tab === 'postcard' && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -671,7 +646,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   }`}
                 >
                   <IdCard className="w-3.5 h-3.5" />
-                  <span>Gang ID Card</span>
+                  <span>Traveler ID</span>
                 </button>
                 <button
                   type="button"
