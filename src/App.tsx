@@ -524,7 +524,7 @@ export function App() {
               </div>
 
               {drawerOpen && (
-                <aside className="pointer-events-auto hidden lg:block w-[360px] xl:w-[390px] shrink-0 z-30">
+                <aside className="pointer-events-auto hidden lg:block fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 w-[360px] xl:w-[390px] z-30">
                   <PlaylistDrawer
                     destination={selectedDestination}
                     latestDestinations={DESTINATIONS.slice(0, 5)}
