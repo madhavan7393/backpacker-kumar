@@ -179,6 +179,11 @@ export function App() {
   const activeBiome: BiomeId =
     biomeOverride === 'auto' ? selectedDestination?.biome ?? 'tropical-beach' : biomeOverride;
 
+  const selectedCountrySlug = selectedDestination?.shortName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
   const pickRandomDest = () => {
     const pool = visibleDestinations.length > 0 ? visibleDestinations : DESTINATIONS;
     return pool[Math.floor(Math.random() * pool.length)] ?? DESTINATIONS[0];
@@ -291,7 +296,12 @@ export function App() {
 
   return (
     <div className="relative h-[100dvh] w-full flex flex-col overflow-hidden text-light-on-surface dark:text-dark-on-surface">
-      <HawaiianBackdrop activeBiome={activeBiome} isNight={isNight} />
+      <HawaiianBackdrop
+        activeBiome={activeBiome}
+        countrySlug={selectedCountrySlug}
+        useCountryScene={biomeOverride === 'auto'}
+        isNight={isNight}
+      />
       <StampConfettiOverlay event={stampEvent} />
 
       {/* Root-Level Full-Viewport Globe (z-10, always behind all z-30 UI bars & drawers!) */}
