@@ -80,6 +80,9 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   const [autoRotate, setAutoRotate] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [hoveredDest, setHoveredDest] = useState<DestinationSeries | null>(null);
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartDistRef = useRef<number | null>(null);
+  const pinchStartZoomRef = useRef<number>(1);
 
   const visibleDestinations = destinations.filter((d) => {
     const matchCont = activeContinent === 'all' || d.continent === activeContinent;
@@ -145,6 +148,37 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     stateRef.current.velLon = 0;
     stateRef.current.velLat = 0;
   }, [selectedId, destinations, hideLabels]);
+
+  // Smoothly auto-zoom slightly when inspecting a selected country, or reset when closed
+  useEffect(() => {
+    if (hideLabels) return;
+    setZoom((prev) => {
+      if (highlightSelected && prev < 1.35) return 1.4;
+      if (!highlightSelected && prev > 1.0 && prev <= 1.45) return 1;
+      return prev;
+    });
+  }, [highlightSelected, hideLabels]);
+
+  // Native non-passive wheel listener so Mac touchpad scroll & pinch-to-zoom work cleanly
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (e.deltaY === 0) return;
+      const sensitivity = e.ctrlKey ? 0.012 : 0.0022;
+      const next = Math.max(
+        0.85,
+        Math.min(3.0, stateRef.current.targetZoom - e.deltaY * sensitivity)
+      );
+      stateRef.current.targetZoom = next;
+      setZoom(Number(next.toFixed(2)));
+    };
+
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', onWheel);
+  }, []);
 
   useEffect(() => {
     if (!flightLeg) return;
@@ -560,6 +594,17 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    e.currentTarget.setPointerCapture(e.pointerId);
+
+    if (activePointersRef.current.size === 2) {
+      const pts = [...activePointersRef.current.values()];
+      pinchStartDistRef.current = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      pinchStartZoomRef.current = stateRef.current.targetZoom;
+      stateRef.current.isDragging = false;
+      return;
+    }
+
     const s = stateRef.current;
     s.isDragging = true;
     s.dragMoved = false;
@@ -567,10 +612,25 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     s.lastY = e.clientY;
     s.velLon = 0;
     s.velLat = 0;
-    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (activePointersRef.current.size === 2 && pinchStartDistRef.current) {
+      const pts = [...activePointersRef.current.values()];
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      const next = Math.max(
+        0.85,
+        Math.min(3.0, pinchStartZoomRef.current * (dist / pinchStartDistRef.current))
+      );
+      stateRef.current.targetZoom = next;
+      setZoom(Number(next.toFixed(2)));
+      return;
+    }
+
     const s = stateRef.current;
     if (s.isDragging) {
       const dx = e.clientX - s.lastX;
@@ -597,6 +657,10 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    activePointersRef.current.delete(e.pointerId);
+    if (activePointersRef.current.size < 2) {
+      pinchStartDistRef.current = null;
+    }
     const s = stateRef.current;
     if (!s.isDragging) return;
     s.isDragging = false;
@@ -607,11 +671,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         onSelectDestination(hit.id);
       }
     }
-  };
-
-  const handleWheel = (e: React.WheelEvent<HTMLCanvasElement>) => {
-    const delta = e.deltaY < 0 ? 0.16 : -0.16;
-    setZoom((z) => Math.max(0.85, Math.min(3.0, Number((z + delta).toFixed(2)))));
   };
 
   const activeCallout = hoveredDest ?? (highlightSelected ? selectedDest : null);
@@ -625,7 +684,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        onWheel={handleWheel}
         onPointerLeave={() => {
           stateRef.current.hoveredId = '';
           setHoveredDest(null);
@@ -639,7 +697,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       {/* Floating Bottom Controls & Callout */}
       <div
         className={`pointer-events-none fixed left-0 right-0 z-20 flex-col items-center gap-1.5 px-3 ${
-          drawerOpen ? 'hidden lg:flex bottom-16' : 'flex bottom-14 sm:bottom-16'
+          drawerOpen ? 'hidden lg:flex bottom-[72px]' : 'flex bottom-[68px] sm:bottom-[72px]'
         }`}
       >
         {activeCallout && !hideLabels && (
