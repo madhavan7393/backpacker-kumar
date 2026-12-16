@@ -74,6 +74,7 @@ async function shareCanvasToPlatform(
   }
 
   if (platform === 'facebook') {
+    navigator.clipboard?.writeText(caption).catch(() => {});
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
         pageUrl
@@ -81,7 +82,14 @@ async function shareCanvasToPlatform(
       '_blank',
       'noopener,noreferrer'
     );
-    onFeedback('Image saved! Opening Facebook to post.');
+    onFeedback('PNG saved & caption copied — paste in Facebook!');
+    return;
+  }
+
+  if (platform === 'instagram') {
+    navigator.clipboard?.writeText(caption).catch(() => {});
+    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+    onFeedback('PNG saved & caption copied — upload on Instagram!');
   }
 }
 
@@ -611,7 +619,11 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto atlas-scroll">
+      <div
+        className={`w-full ${
+          tab === 'pass' ? 'max-w-4xl' : 'max-w-3xl'
+        } rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 max-h-[90dvh] overflow-y-auto atlas-scroll`}
+      >
         <header className="flex items-start justify-between gap-3">
           <div>
             <span className="font-label text-xs font-semibold text-light-secondary dark:text-dark-secondary uppercase">
@@ -674,37 +686,39 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
         {/* Season Pass & Gang ID Tab */}
         {tab === 'pass' && (
-          <div className="flex flex-col gap-3">
-            {/* Format Switch + Photo Upload */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
+          <div className="grid grid-cols-1 md:grid-cols-[310px_1fr] gap-5 items-start">
+            {/* Left Column: Controls & Actions */}
+            <div className="flex flex-col gap-3">
+              {/* Format Toggle */}
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface">
                 <button
                   type="button"
                   onClick={() => setPassFormat('id')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${
                     passFormat === 'id'
                       ? 'bg-light-secondary text-light-on-secondary'
-                      : 'bg-light-surface-container-low dark:bg-dark-surface-container-high'
+                      : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
                   }`}
                 >
-                  <IdCard className="w-3.5 h-3.5" />
-                  <span>Traveler Passport</span>
+                  <IdCard className="w-3.5 h-3.5 shrink-0" />
+                  <span>Passport</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPassFormat('ticket')}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer ${
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${
                     passFormat === 'ticket'
                       ? 'bg-light-secondary text-light-on-secondary'
-                      : 'bg-light-surface-container-low dark:bg-dark-surface-container-high'
+                      : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
                   }`}
                 >
-                  <Ticket className="w-3.5 h-3.5" />
-                  <span>VIP Season Pass</span>
+                  <Ticket className="w-3.5 h-3.5 shrink-0" />
+                  <span>VIP Pass</span>
                 </button>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              {/* Photo Upload */}
+              <div className="flex items-center gap-2">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -715,7 +729,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   <span>{userPhotoUrl ? 'Change Photo' : 'Upload Your Photo'}</span>
@@ -725,78 +739,78 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     type="button"
                     onClick={() => setUserPhotoUrl(null)}
                     aria-label="Remove uploaded photo"
-                    className="w-8 h-8 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-light-error-container cursor-pointer"
+                    className="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-light-error-container cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
-            </div>
 
-            {/* Personalization Controls */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-              <input
-                type="text"
-                value={explorerName}
-                maxLength={22}
-                onChange={(e) => setExplorerName(e.target.value)}
-                placeholder="Your name..."
-                className="px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
-              />
-              <input
-                type="text"
-                value={homeCity}
-                maxLength={24}
-                onChange={(e) => setHomeCity(e.target.value)}
-                placeholder="City / @handle..."
-                className="px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
-              />
-              <SelectPill
-                aria-label="Watching since season"
-                value={sinceSeason}
-                onChange={(e) => setSinceSeason(Number(e.target.value))}
-                wrapperClassName="w-full"
-                className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
-              >
-                {Array.from({ length: 17 }, (_, i) => i + 1).map((s) => (
-                  <option key={s} value={s}>
-                    Watching Since S{s}
-                  </option>
-                ))}
-              </SelectPill>
-              <SelectPill
-                aria-label="Favorite expedition"
-                value={countryId}
-                onChange={(e) => setCountryId(e.target.value)}
-                wrapperClassName="w-full"
-                className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
-              >
-                {destinations.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.shortName} ({d.seasonLabel})
-                  </option>
-                ))}
-              </SelectPill>
-            </div>
-
-            {/* Travel Style + Download & Share */}
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-light-surface-container-low dark:bg-dark-surface-container-high px-3.5 py-2 rounded-xl border-2 border-light-outline-variant dark:border-dark-outline-variant">
-              <div className="flex items-center gap-2">
-                <span className="font-label text-xs font-semibold shrink-0">Travel Style:</span>
+              {/* Personalization Fields */}
+              <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={explorerName}
+                    maxLength={22}
+                    onChange={(e) => setExplorerName(e.target.value)}
+                    placeholder="Your name..."
+                    aria-label="Your name"
+                    className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={homeCity}
+                    maxLength={24}
+                    onChange={(e) => setHomeCity(e.target.value)}
+                    placeholder="Home city..."
+                    aria-label="Home city"
+                    className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
+                  />
+                </div>
+                <SelectPill
+                  aria-label="Watching since season"
+                  value={sinceSeason}
+                  onChange={(e) => setSinceSeason(Number(e.target.value))}
+                  wrapperClassName="w-full"
+                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
+                >
+                  {Array.from({ length: 17 }, (_, i) => i + 1).map((s) => (
+                    <option key={s} value={s}>
+                      Watching Since S{s}
+                    </option>
+                  ))}
+                </SelectPill>
+                <SelectPill
+                  aria-label="Favorite expedition"
+                  value={countryId}
+                  onChange={(e) => setCountryId(e.target.value)}
+                  wrapperClassName="w-full"
+                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
+                >
+                  {destinations.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.shortName} ({d.seasonLabel})
+                    </option>
+                  ))}
+                </SelectPill>
                 <SelectPill
                   aria-label="Travel style"
                   value={travelStyle}
                   onChange={(e) => setTravelStyle(e.target.value)}
+                  wrapperClassName="w-full"
+                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
                 >
                   {TRAVEL_STYLES.map((style) => (
                     <option key={style} value={style}>
-                      {style}
+                      Style: {style}
                     </option>
                   ))}
                 </SelectPill>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5">
+              {/* Download & Share */}
+              <div className="flex flex-col gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -812,73 +826,75 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                       passFormat === 'id' ? 'Downloaded Traveler Passport!' : 'Downloaded VIP Season Pass!'
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>PNG</span>
+                  <span>{passFormat === 'id' ? 'Download Passport PNG' : 'Download VIP Pass PNG'}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareCanvasToPlatform(
-                      passCanvasRef.current,
-                      passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-passport.png'
-                        : 'backpacker-kumar-vip-season-pass.png',
-                      `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
-                      'x',
-                      onDownloaded
-                    )
-                  }
-                  className="px-3 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                >
-                  Share X
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareCanvasToPlatform(
-                      passCanvasRef.current,
-                      passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-passport.png'
-                        : 'backpacker-kumar-vip-season-pass.png',
-                      `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
-                      'facebook',
-                      onDownloaded
-                    )
-                  }
-                  className="px-3 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                >
-                  Facebook
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    shareCanvasToPlatform(
-                      passCanvasRef.current,
-                      passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-passport.png'
-                        : 'backpacker-kumar-vip-season-pass.png',
-                      `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
-                      'instagram',
-                      onDownloaded
-                    )
-                  }
-                  className="px-3 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                >
-                  Instagram
-                </button>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      shareCanvasToPlatform(
+                        passCanvasRef.current,
+                        passFormat === 'id'
+                          ? 'backpacker-kumar-traveler-passport.png'
+                          : 'backpacker-kumar-vip-season-pass.png',
+                        `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
+                        'x',
+                        onDownloaded
+                      )
+                    }
+                    className="px-2.5 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                  >
+                    Share X
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      shareCanvasToPlatform(
+                        passCanvasRef.current,
+                        passFormat === 'id'
+                          ? 'backpacker-kumar-traveler-passport.png'
+                          : 'backpacker-kumar-vip-season-pass.png',
+                        `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
+                        'facebook',
+                        onDownloaded
+                      )
+                    }
+                    className="px-2.5 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                  >
+                    Facebook
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      shareCanvasToPlatform(
+                        passCanvasRef.current,
+                        passFormat === 'id'
+                          ? 'backpacker-kumar-traveler-passport.png'
+                          : 'backpacker-kumar-vip-season-pass.png',
+                        `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
+                        'instagram',
+                        onDownloaded
+                      )
+                    }
+                    className="px-2.5 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                  >
+                    Instagram
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Live Preview */}
-            <div className="flex justify-center">
+            {/* Right Column: Live Preview Stage */}
+            <div className="flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-4 min-h-[340px]">
               <canvas
                 ref={passCanvasRef}
                 className={
                   passFormat === 'id'
-                    ? 'w-full aspect-[1000/620] rounded-lg border-2 border-light-on-surface bg-sand-gold'
-                    : 'w-full max-w-[300px] aspect-[640/1020] rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
+                    ? 'w-full max-w-[480px] aspect-[1000/620] rounded-lg border-2 border-light-on-surface bg-sand-gold'
+                    : 'h-[400px] w-auto aspect-[640/1020] rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
                 }
               />
             </div>
