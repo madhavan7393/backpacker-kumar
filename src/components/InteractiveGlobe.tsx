@@ -76,7 +76,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showRoutes, setShowRoutes] = useState(true);
-  const [autoRotate, setAutoRotate] = useState(false);
+  const [autoRotate, setAutoRotate] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [hoveredDest, setHoveredDest] = useState<DestinationSeries | null>(null);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
@@ -111,7 +111,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     dragMoved: false,
     lastX: 0,
     lastY: 0,
-    autoRotate: false,
+    autoRotate: true,
     showRoutes: true,
     isNight: false,
     hideLabels: false,
