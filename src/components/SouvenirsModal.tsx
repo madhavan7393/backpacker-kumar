@@ -134,11 +134,14 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '');
-    const customPostcardPath = `/postcards/${countrySlug}.jpg`;
+    const customWebpPath = `/postcards/${countrySlug}.webp`;
+    const customJpgPath = `/postcards/${countrySlug}.jpg`;
 
     const bgPromise =
       postcardScene === 'auto'
-        ? loadImage(customPostcardPath).catch(() => loadImage(biomeScene))
+        ? loadImage(customWebpPath)
+            .catch(() => loadImage(customJpgPath))
+            .catch(() => loadImage(biomeScene))
         : loadImage(biomeScene);
 
     Promise.all([bgPromise, loadImage('/logo.jpg')])
