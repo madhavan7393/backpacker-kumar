@@ -23,7 +23,7 @@ export const HawaiianBackdrop: React.FC<HawaiianBackdropProps> = ({
             key={scene.id}
             src={scene.image}
             alt=""
-            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-500 ease-out ${
+            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
               isCurrent ? 'opacity-100' : 'opacity-0'
             }`}
           />
@@ -32,7 +32,7 @@ export const HawaiianBackdrop: React.FC<HawaiianBackdropProps> = ({
 
       {/* Soft atmosphere tint & Tiki Night moonlit overlay */}
       <div
-        className={`absolute inset-0 transition-colors duration-500 ${
+        className={`absolute inset-0 transition-colors duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
           isNight
             ? 'bg-gradient-to-b from-[#07131E]/65 via-[#0B2233]/40 to-[#050E17]/70'
             : 'bg-gradient-to-b from-white/10 via-transparent to-black/5'

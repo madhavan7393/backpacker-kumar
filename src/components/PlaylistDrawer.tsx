@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { ChevronUp, ChevronDown, ExternalLink, Film, Play } from 'lucide-react';
+import { ChevronDown, ChevronUp, ExternalLink, Film, Play, X } from 'lucide-react';
 import type { DestinationSeries, VlogEpisode } from '../types/atlas';
 
 interface PlaylistDrawerProps {
   destination: DestinationSeries;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
+  onClose: () => void;
 }
 
 export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
   destination,
   onOpenEpisode,
+  onClose,
 }) => {
   const [sortBy, setSortBy] = useState<'series' | 'recent'>('series');
 
@@ -21,9 +23,9 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
   return (
     <section
       aria-label="Destination video playlist"
-      className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-4 flex flex-col gap-3 max-h-[520px]"
+      className="rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-4 flex flex-col gap-3 max-h-[540px]"
     >
-      <header className="flex items-start justify-between gap-3 border-b-2 border-light-surface-variant dark:border-dark-outline-variant pb-3">
+      <header className="flex items-start justify-between gap-2 border-b-2 border-light-surface-variant dark:border-dark-outline-variant pb-3">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary uppercase tracking-wide">
@@ -41,9 +43,19 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
           </p>
         </div>
 
-        <span className="die-cut-sticker rotate-3 bg-sand-gold text-on-sand-gold px-2.5 py-1 rounded-md shrink-0 font-label text-xs font-bold tabular-nums">
-          {destination.videos.length} {destination.videos.length === 1 ? 'Vlog' : 'Vlogs'}
-        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="die-cut-sticker rotate-2 bg-sand-gold text-on-sand-gold px-2 py-0.5 rounded-md font-label text-xs font-bold tabular-nums">
+            {destination.videos.length} {destination.videos.length === 1 ? 'Vlog' : 'Vlogs'}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close playlist drawer"
+            className="interactive-lift w-8 h-8 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </header>
 
       <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -89,7 +101,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
             key={episode.id}
             type="button"
             onClick={() => onOpenEpisode(destination, originalIndex)}
-            className="group w-full text-left p-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:-translate-y-0.5 transition-transform duration-150 flex gap-2.5 items-center cursor-pointer"
+            className="interactive-lift group w-full text-left p-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-sm flex gap-2.5 items-center cursor-pointer"
           >
             <div className="relative w-28 h-16 rounded-sm overflow-hidden border-2 border-light-on-surface shrink-0 bg-light-inverse-surface">
               <img
@@ -135,22 +147,21 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
 interface MobilePlaylistRailProps {
   destination: DestinationSeries;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
+  onClose: () => void;
 }
 
 export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
   destination,
   onOpenEpisode,
+  onClose,
 }) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
     <section
       aria-label="Mobile destination playlist"
-      className={`lg:hidden rounded-t-2xl rounded-b-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg px-3 py-2.5 flex flex-col gap-2 transition-all duration-200 ${
-        expanded ? 'max-h-[48dvh]' : ''
-      }`}
+      className="lg:hidden rounded-t-2xl rounded-b-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg px-3 py-2.5 flex flex-col gap-2 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]"
     >
-      {/* Compact Header Row */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="px-2 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface font-label text-[10px] font-bold shrink-0">
@@ -178,15 +189,23 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
             onClick={() => setExpanded((v) => !v)}
             className="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary border border-light-on-surface font-label text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer"
           >
-            <span>{expanded ? 'Collapse' : 'All'}</span>
+            <span>{expanded ? 'Less' : 'All'}</span>
             {expanded ? <ChevronDown className="w-3 h-3" /> : <ChevronUp className="w-3 h-3" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close mobile playlist"
+            className="w-6 h-6 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-on-surface flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Horizontal Swipeable Cards (default) or Expanded Grid */}
       {expanded ? (
-        <div className="overflow-y-auto atlas-scroll grid grid-cols-1 gap-2 pr-1">
+        <div className="overflow-y-auto max-h-[36dvh] atlas-scroll grid grid-cols-1 gap-2 pr-1">
           {destination.videos.map((ep, idx) => (
             <button
               key={ep.id}

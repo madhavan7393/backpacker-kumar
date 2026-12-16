@@ -3,13 +3,14 @@ import { geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo
 import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import countriesAtlas from 'world-atlas/countries-110m.json';
-import { Navigation, RotateCw, PlaneTakeoff, MapPin } from 'lucide-react';
+import { RotateCw, PlaneTakeoff, MapPin, ZoomOut } from 'lucide-react';
 import type { ContinentId, DestinationSeries, VibeId } from '../types/atlas';
+import { NUMERIC_TO_ALPHA2 } from '../data/country-flags';
 
 interface FlightLeg {
   from: DestinationSeries;
   to: DestinationSeries;
-  progress: number; // 0 -> 1
+  progress: number;
 }
 
 interface InteractiveGlobeProps {
@@ -18,10 +19,12 @@ interface InteractiveGlobeProps {
   activeContinent: ContinentId;
   activeVibe: VibeId;
   isNight: boolean;
-  guessMode?: boolean;
+  isZoomed: boolean;
+  hideLabels?: boolean;
   spinTrigger?: number;
   flightLeg?: FlightLeg | null;
   onSelectDestination: (id: string) => void;
+  onResetZoom?: () => void;
 }
 
 const topology = countriesAtlas as unknown as Topology<{
@@ -29,6 +32,24 @@ const topology = countriesAtlas as unknown as Topology<{
 }>;
 const worldCountries = feature(topology, topology.objects.countries);
 const graticule = geoGraticule10();
+
+const flagImageCache = new Map<string, HTMLImageElement | 'loading' | 'error'>();
+
+function getFlagImage(countryCode: string): HTMLImageElement | null {
+  const alpha2 = NUMERIC_TO_ALPHA2[countryCode];
+  if (!alpha2) return null;
+  const cached = flagImageCache.get(alpha2);
+  if (cached && cached !== 'loading' && cached !== 'error') return cached;
+  if (cached === 'loading' || cached === 'error') return null;
+
+  flagImageCache.set(alpha2, 'loading');
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => flagImageCache.set(alpha2, img);
+  img.onerror = () => flagImageCache.set(alpha2, 'error');
+  img.src = `https://flagcdn.com/w320/${alpha2}.png`;
+  return null;
+}
 
 function shortestAngleDiff(target: number, current: number): number {
   return ((((target - current) % 360) + 540) % 360) - 180;
@@ -40,10 +61,12 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   activeContinent,
   activeVibe,
   isNight,
-  guessMode = false,
+  isZoomed,
+  hideLabels = false,
   spinTrigger = 0,
   flightLeg = null,
   onSelectDestination,
+  onResetZoom,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [showRoutes, setShowRoutes] = useState(true);
@@ -59,11 +82,18 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   const selectedDest =
     destinations.find((d) => d.id === selectedId) ?? destinations[0] ?? null;
 
+  const latestDestId = destinations[0]?.id ?? '';
+
+  const BASE_SCALE = 250;
+  const ZOOMED_SCALE = 315;
+
   const stateRef = useRef({
     rotLon: -36.2,
     rotLat: -33.5,
     targetLon: -36.2,
     targetLat: -33.5,
+    scale: BASE_SCALE,
+    targetScale: BASE_SCALE,
     velLon: 0,
     velLat: 0,
     isDragging: false,
@@ -73,8 +103,10 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     autoRotate: true,
     showRoutes: true,
     isNight: false,
-    guessMode: false,
+    hideLabels: false,
+    isZoomed: false,
     selectedId: '',
+    latestDestId: '',
     hoveredId: '',
     flightLeg: null as FlightLeg | null,
     destinations: [] as DestinationSeries[],
@@ -84,24 +116,25 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   stateRef.current.autoRotate = autoRotate;
   stateRef.current.showRoutes = showRoutes;
   stateRef.current.isNight = isNight;
-  stateRef.current.guessMode = guessMode;
+  stateRef.current.hideLabels = hideLabels;
+  stateRef.current.isZoomed = isZoomed;
   stateRef.current.selectedId = selectedId;
+  stateRef.current.latestDestId = latestDestId;
   stateRef.current.flightLeg = flightLeg;
   stateRef.current.destinations = destinations;
   stateRef.current.visibleDestinations = visibleDestinations;
+  stateRef.current.targetScale = isZoomed && !hideLabels ? ZOOMED_SCALE : BASE_SCALE;
 
-  // Center selected country properly using shortest longitude path
   useEffect(() => {
-    if (guessMode) return;
+    if (hideLabels) return;
     const dest = destinations.find((d) => d.id === selectedId);
     if (!dest) return;
     stateRef.current.targetLon = -dest.lon;
     stateRef.current.targetLat = Math.max(-62, Math.min(62, -dest.lat));
     stateRef.current.velLon = 0;
     stateRef.current.velLat = 0;
-  }, [selectedId, destinations, guessMode]);
+  }, [selectedId, destinations, hideLabels]);
 
-  // Follow seaplane during Fly Route challenge
   useEffect(() => {
     if (!flightLeg) return;
     const interp = geoInterpolate(
@@ -114,7 +147,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     setAutoRotate(false);
   }, [flightLeg]);
 
-  // Roulette burst spin animation
   useEffect(() => {
     if (spinTrigger <= 0) return;
     setAutoRotate(false);
@@ -128,7 +160,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     if (!ctx) return;
 
     let rafId = 0;
-    const size = 500;
+    const size = 600;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = size * dpr;
     canvas.height = size * dpr;
@@ -138,7 +170,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
 
     const projection = geoOrthographic()
       .translate([size / 2, size / 2])
-      .scale(206)
+      .scale(BASE_SCALE)
       .clipAngle(90);
 
     const path = geoPath(projection, ctx);
@@ -147,35 +179,31 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(angleRad);
-      // Drop shadow
       ctx.fillStyle = 'rgba(24,28,32,0.35)';
       ctx.beginPath();
-      ctx.ellipse(0, 6, 12, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 6, 13, 5, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Wings
       ctx.fillStyle = '#FFD166';
       ctx.strokeStyle = '#181C20';
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-5, -15, 9, 30, 4);
+      ctx.roundRect(-5, -16, 10, 32, 4);
       ctx.fill();
       ctx.stroke();
-      // Fuselage
       ctx.fillStyle = '#FE694C';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 14, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 15, 5.5, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      // Tail
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.roundRect(-14, -6, 5, 12, 2);
+      ctx.roundRect(-15, -6, 5, 12, 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
     };
 
-    const draw = () => {
+    const draw = (nowMs: number) => {
       const s = stateRef.current;
       ctx.save();
       ctx.scale(dpr, dpr);
@@ -183,21 +211,26 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
 
       const cx = size / 2;
       const cy = size / 2;
-      const radius = 206;
+      const radius = s.scale;
 
-      projection.rotate([s.rotLon, s.rotLat, 0]);
+      projection.scale(radius).rotate([s.rotLon, s.rotLat, 0]);
 
-      // Outer white cartoon sticker halo
+      // Outer white cartoon sticker halo (clipped smoothly at canvas edges when zoomed)
       ctx.beginPath();
-      ctx.arc(cx, cy, radius + 11, 0, Math.PI * 2);
+      ctx.arc(cx, cy, Math.min(size / 2 - 4, radius + 12), 0, Math.PI * 2);
       ctx.fillStyle = s.isNight ? 'rgba(28, 32, 36, 0.85)' : 'rgba(255, 255, 255, 0.88)';
       ctx.fill();
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#181C20';
       ctx.stroke();
 
-      // Ocean radial gradient
-      const oceanGrad = ctx.createRadialGradient(cx - 65, cy - 65, 24, cx, cy, radius);
+      // Clip interior of globe sphere
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.clip();
+
+      const oceanGrad = ctx.createRadialGradient(cx - 75, cy - 75, 24, cx, cy, radius);
       if (s.isNight) {
         oceanGrad.addColorStop(0, '#1D749E');
         oceanGrad.addColorStop(0.55, '#0E4870');
@@ -208,10 +241,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         oceanGrad.addColorStop(1, '#005D90');
       }
 
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fillStyle = oceanGrad;
-      ctx.fill();
+      ctx.fillRect(0, 0, size, size);
 
       // Subtle Lat/Lon graticule
       ctx.beginPath();
@@ -220,11 +251,13 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ctx.lineWidth = 0.8;
       ctx.stroke();
 
-      const selectedCountryCode = !s.guessMode
-        ? s.destinations.find((d) => d.id === s.selectedId)?.countryCode
-        : undefined;
+      const selectedDestObj =
+        !s.hideLabels && s.isZoomed
+          ? s.destinations.find((d) => d.id === s.selectedId)
+          : undefined;
+      const selectedCountryCode = selectedDestObj?.countryCode;
 
-      // Draw Countries
+      // Draw Countries (+ National Flag inside selected country polygon!)
       for (const feat of worldCountries.features) {
         const code = String(feat.id ?? '').padStart(3, '0');
         const isVisited = visitedCodes.has(code);
@@ -232,36 +265,54 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
 
         ctx.beginPath();
         path(feat);
+
         if (isSelectedCountry) {
-          ctx.fillStyle = '#FFD166';
-        } else if (isVisited) {
-          ctx.fillStyle = s.isNight ? '#2CA57B' : '#058163';
+          const flagImg = getFlagImage(code);
+          if (flagImg) {
+            const bounds = path.bounds(feat);
+            const bw = Math.max(16, bounds[1][0] - bounds[0][0]);
+            const bh = Math.max(12, bounds[1][1] - bounds[0][1]);
+            ctx.save();
+            ctx.clip();
+            ctx.drawImage(flagImg, bounds[0][0], bounds[0][1], bw, bh);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = '#FFD166';
+            ctx.fill();
+          }
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
         } else {
-          ctx.fillStyle = s.isNight ? '#28333D' : '#E7F0E4';
+          ctx.fillStyle = isVisited
+            ? s.isNight
+              ? '#2CA57B'
+              : '#058163'
+            : s.isNight
+            ? '#28333D'
+            : '#E7F0E4';
+          ctx.fill();
+          ctx.lineWidth = isVisited ? 1.2 : 0.7;
+          ctx.strokeStyle = s.isNight ? '#0B0F12' : '#181C20';
+          ctx.stroke();
         }
-        ctx.fill();
-        ctx.lineWidth = isVisited ? 1.3 : 0.7;
-        ctx.strokeStyle = s.isNight ? '#0B0F12' : '#181C20';
-        ctx.stroke();
       }
 
-      // Draw Dashed Flight Routes between seasons chronologically
+      // Flight Routes
       if (s.showRoutes && s.visibleDestinations.length > 1) {
         const ordered = [...s.visibleDestinations].sort(
           (a, b) => a.seasonNumber - b.seasonNumber
         );
         ctx.save();
         ctx.setLineDash([5, 5]);
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = 2;
         ctx.strokeStyle = '#FFD166';
         for (let i = 0; i < ordered.length - 1; i++) {
           const a = ordered[i];
           const b = ordered[i + 1];
           const interp = geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
           const coords: [number, number][] = [];
-          for (let t = 0; t <= 1; t += 0.1) {
-            coords.push(interp(t));
-          }
+          for (let t = 0; t <= 1; t += 0.1) coords.push(interp(t));
           coords.push([b.lon, b.lat]);
           ctx.beginPath();
           path({ type: 'LineString', coordinates: coords });
@@ -270,6 +321,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         ctx.restore();
       }
 
+      ctx.restore(); // end sphere clip
+
       // Crisp Globe Ink Rim
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
@@ -277,7 +330,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ctx.strokeStyle = '#181C20';
       ctx.stroke();
 
-      // Draw Destination Sticker Pins on front hemisphere
+      // Destination Sticker Pins
       const centerLonLat: [number, number] = [-s.rotLon, -s.rotLat];
       const drawnPins: { dest: DestinationSeries; x: number; y: number }[] = [];
 
@@ -296,17 +349,29 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       }
 
       drawnPins.sort((a, b) => {
-        if (!s.guessMode) {
+        if (!s.hideLabels) {
           if (a.dest.id === s.selectedId) return 1;
           if (b.dest.id === s.selectedId) return -1;
         }
         return 0;
       });
 
+      const pulse = 0.5 + 0.5 * Math.sin(nowMs / 320);
+
       for (const { dest, x, y } of drawnPins) {
-        const isSelected = !s.guessMode && dest.id === s.selectedId;
+        const isSelected = !s.hideLabels && s.isZoomed && dest.id === s.selectedId;
+        const isLatest = !s.hideLabels && dest.id === s.latestDestId;
         const isHovered = dest.id === s.hoveredId;
-        const pinR = isSelected ? 14 : isHovered ? 12.5 : 10.5;
+        const pinR = isSelected ? 15 : isHovered ? 13 : 11;
+
+        // Pulsing beacon on latest Season 17 upload
+        if (isLatest && !reducedMotion) {
+          ctx.beginPath();
+          ctx.arc(x, y, pinR + 4 + pulse * 8, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(254, 105, 76, ${0.65 - pulse * 0.5})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
 
         ctx.beginPath();
         ctx.arc(x, y + 3, pinR, 0, Math.PI * 2);
@@ -322,19 +387,19 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         ctx.stroke();
 
         ctx.fillStyle = isSelected || isHovered ? '#181C20' : '#FFFFFF';
-        ctx.font = '700 10.5px Fredoka, sans-serif';
+        ctx.font = '700 11px Fredoka, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(s.guessMode ? '?' : String(dest.videos.length), x, y + 0.5);
+        ctx.fillText(s.hideLabels ? '?' : String(dest.videos.length), x, y + 0.5);
 
-        if ((isSelected || isHovered) && !s.guessMode) {
-          const label = dest.shortName;
+        if ((isSelected || isHovered || isLatest) && !s.hideLabels) {
+          const label = isLatest && !isSelected && !isHovered ? `NEW · ${dest.shortName}` : dest.shortName;
           ctx.font = '600 12px Fredoka, sans-serif';
           const w = ctx.measureText(label).width + 18;
           const bx = Math.max(12, Math.min(size - w - 12, x - w / 2));
-          const by = Math.max(12, y - 36);
+          const by = Math.max(12, y - 38);
 
-          ctx.fillStyle = '#FFFFFF';
+          ctx.fillStyle = isLatest && !isSelected && !isHovered ? '#FE694C' : '#FFFFFF';
           ctx.strokeStyle = '#181C20';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -342,12 +407,11 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = '#181C20';
+          ctx.fillStyle = isLatest && !isSelected && !isHovered ? '#FFFFFF' : '#181C20';
           ctx.fillText(label, bx + w / 2, by + 11.5);
         }
       }
 
-      // Draw animated Seaplane when Fly Route challenge is active
       if (s.flightLeg) {
         const interp = geoInterpolate(
           [s.flightLeg.from.lon, s.flightLeg.from.lat],
@@ -366,19 +430,18 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ctx.restore();
     };
 
-    const tick = () => {
+    const tick = (now: number) => {
       const s = stateRef.current;
+      s.scale += (s.targetScale - s.scale) * 0.1;
+
       if (!s.isDragging) {
         if (Math.abs(s.velLon) > 0.08 || Math.abs(s.velLat) > 0.08) {
           s.rotLon += s.velLon;
           s.rotLat = Math.max(-62, Math.min(62, s.rotLat + s.velLat));
           s.velLon *= 0.92;
           s.velLat *= 0.92;
-          if (Math.abs(s.velLon) <= 0.08 && !s.autoRotate) {
-            // settle toward target
-          }
         } else {
-          if (s.autoRotate && !reducedMotion && !s.flightLeg) {
+          if (s.autoRotate && !reducedMotion && !s.flightLeg && !s.isZoomed) {
             s.targetLon -= 0.12;
           }
           const dLon = shortestAngleDiff(s.targetLon, s.rotLon);
@@ -386,7 +449,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           s.rotLat += (s.targetLat - s.rotLat) * 0.1;
         }
       }
-      draw();
+      draw(now);
       rafId = requestAnimationFrame(tick);
     };
 
@@ -398,13 +461,13 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const x = ((clientX - rect.left) / rect.width) * 500;
-    const y = ((clientY - rect.top) / rect.height) * 500;
+    const x = ((clientX - rect.left) / rect.width) * 600;
+    const y = ((clientY - rect.top) / rect.height) * 600;
 
     const s = stateRef.current;
     const projection = geoOrthographic()
-      .translate([250, 250])
-      .scale(206)
+      .translate([300, 300])
+      .scale(s.scale)
       .clipAngle(90)
       .rotate([s.rotLon, s.rotLat, 0]);
 
@@ -423,7 +486,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       const pt = projection([dest.lon, dest.lat]);
       if (!pt) continue;
       const dist = Math.hypot(x - pt[0], y - pt[1]);
-      if (dist < 24 && (!best || dist < best.dist)) {
+      if (dist < 26 && (!best || dist < best.dist)) {
         best = { dest, dist };
       }
     }
@@ -450,12 +513,12 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         s.dragMoved = true;
         if (autoRotate) setAutoRotate(false);
       }
-      s.rotLon += dx * 0.42;
-      s.rotLat = Math.max(-62, Math.min(62, s.rotLat - dy * 0.42));
+      s.rotLon += dx * 0.38;
+      s.rotLat = Math.max(-62, Math.min(62, s.rotLat - dy * 0.38));
       s.targetLon = s.rotLon;
       s.targetLat = s.rotLat;
-      s.velLon = dx * 0.22;
-      s.velLat = -dy * 0.22;
+      s.velLon = dx * 0.2;
+      s.velLat = -dy * 0.2;
       s.lastX = e.clientX;
       s.lastY = e.clientY;
       return;
@@ -479,25 +542,21 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     }
   };
 
-  const activeCallout = hoveredDest ?? selectedDest;
+  const activeCallout = hoveredDest ?? (isZoomed ? selectedDest : null);
 
   return (
     <section
       aria-label="Interactive 3D travel globe"
-      className="flex flex-col items-center justify-center relative"
+      className="flex flex-col items-center justify-center relative w-full"
     >
-      {/* Hint Pill */}
-      <div className="mb-1.5 hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm">
-        <Navigation className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary" />
-        <span className="font-label text-xs font-medium text-light-on-surface dark:text-dark-on-surface">
-          {guessMode
-            ? 'Quiz Active: Click the matching country pin!'
-            : 'Drag to spin · Click any pin to open playlist'}
-        </span>
-      </div>
-
-      {/* Globe Canvas */}
-      <div className="relative w-full max-w-[275px] sm:max-w-[390px] lg:max-w-[440px] aspect-square flex items-center justify-center">
+      {/* Large Hero Globe Canvas */}
+      <div
+        className={`relative aspect-square flex items-center justify-center transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          isZoomed
+            ? 'w-full max-w-[330px] sm:max-w-[440px] lg:max-w-[520px]'
+            : 'w-full max-w-[360px] sm:max-w-[500px] lg:max-w-[590px]'
+        }`}
+      >
         <canvas
           ref={canvasRef}
           onPointerDown={handlePointerDown}
@@ -514,11 +573,10 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           aria-label="Interactive globe with Backpacker Kumar travel pins"
         />
 
-        {/* Active / Hovered Pin Callout */}
-        {activeCallout && !guessMode && (
-          <div className="pointer-events-none absolute bottom-1.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[92%]">
+        {activeCallout && !hideLabels && (
+          <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[92%]">
             <MapPin className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary shrink-0" />
-            <span className="font-label text-[11px] sm:text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+            <span className="font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
               {activeCallout.shortName} · {activeCallout.seasonLabel} ({activeCallout.videos.length}{' '}
               {activeCallout.videos.length === 1 ? 'video' : 'videos'})
             </span>
@@ -526,16 +584,16 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         )}
       </div>
 
-      {/* Globe Controls */}
-      <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2">
+      {/* Slim Globe Controls */}
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"
           aria-pressed={showRoutes}
           onClick={() => setShowRoutes((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
             showRoutes
               ? 'bg-light-primary text-light-on-primary'
-              : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
           }`}
         >
           <PlaneTakeoff className="w-3.5 h-3.5" />
@@ -546,15 +604,26 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           type="button"
           aria-pressed={autoRotate}
           onClick={() => setAutoRotate((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
             autoRotate
               ? 'bg-sand-gold text-on-sand-gold'
-              : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
           }`}
         >
           <RotateCw className="w-3.5 h-3.5" />
           <span>Spin: {autoRotate ? 'ON' : 'OFF'}</span>
         </button>
+
+        {isZoomed && onResetZoom && (
+          <button
+            type="button"
+            onClick={onResetZoom}
+            className="interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+            <span>Reset View</span>
+          </button>
+        )}
       </div>
     </section>
   );

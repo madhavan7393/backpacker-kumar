@@ -129,19 +129,18 @@ export const StickerStage: React.FC<StickerStageProps> = ({
 
   return (
     <>
-      {/* Sticker Drawer Control Pill */}
-      <div className="hidden lg:flex items-center gap-2">
+      <div className="hidden lg:inline-flex items-center gap-1.5">
         <button
           type="button"
           onClick={onToggleVisible}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer transition-colors duration-150 ${
+          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
             visible
               ? 'bg-sand-gold text-on-sand-gold'
-              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface'
+              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>{visible ? 'Hide Desk Stickers' : 'Desk Stickers (Drag Me)'}</span>
+          <span>{visible ? 'Hide Stickers' : 'Desk Stickers'}</span>
         </button>
 
         {visible && (
@@ -150,14 +149,13 @@ export const StickerStage: React.FC<StickerStageProps> = ({
             onClick={handleReset}
             aria-label="Reset sticker positions"
             title="Reset sticker positions"
-            className="w-8 h-8 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm flex items-center justify-center hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
+            className="interactive-lift w-7 h-7 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm flex items-center justify-center hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
         )}
       </div>
 
-      {/* Draggable Floating Stickers on Desktop Canvas */}
       {visible && (
         <div className="hidden lg:block fixed inset-0 pointer-events-none z-30">
           {STICKER_ITEMS.map((item) => {
@@ -172,7 +170,10 @@ export const StickerStage: React.FC<StickerStageProps> = ({
                 style={{
                   transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${
                     isDragging ? 0 : item.rotate
-                  }deg) scale(${isDragging ? 1.08 : 1})`,
+                  }deg) scale(${isDragging ? 1.07 : 1})`,
+                  transition: isDragging
+                    ? 'none'
+                    : 'transform 160ms cubic-bezier(0.23, 1, 0.32, 1)',
                 }}
                 onPointerDown={(e) => {
                   e.currentTarget.setPointerCapture(e.pointerId);
@@ -208,10 +209,10 @@ export const StickerStage: React.FC<StickerStageProps> = ({
                   setDraggingId(null);
                   dragRef.current = null;
                 }}
-                className="pointer-events-auto absolute top-0 left-0 cursor-grab active:cursor-grabbing select-none drop-shadow-[0_4px_0_rgba(24,28,32,0.45)] hover:drop-shadow-[0_7px_0_rgba(24,28,32,0.5)] transition-transform duration-100"
+                className="pointer-events-auto absolute top-0 left-0 cursor-grab active:cursor-grabbing select-none drop-shadow-[0_4px_0_rgba(24,28,32,0.45)]"
               >
                 <div className="p-1 rounded-xl bg-white/95 border-2 border-light-on-surface">
-                  <StickerArtwork id={item.id} size={52} />
+                  <StickerArtwork id={item.id} size={50} />
                 </div>
               </div>
             );

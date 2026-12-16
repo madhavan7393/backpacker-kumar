@@ -86,11 +86,11 @@ export const StampConfettiOverlay: React.FC<StampConfettiOverlayProps> = ({ even
   if (!event) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-40 flex items-start justify-center pt-20">
+    <div className="pointer-events-none fixed inset-0 z-40 flex items-start justify-center pt-16">
       <canvas ref={canvasRef} className="fixed inset-0 w-full h-full" />
       <div
         key={event.id}
-        className="relative px-5 py-2.5 rounded-xl bg-light-surface-container-lowest border-[3px] border-light-secondary text-light-secondary sticker-shadow-lg -rotate-3 flex flex-col items-center text-center"
+        className="animate-stamp-pop relative px-5 py-2.5 rounded-xl bg-light-surface-container-lowest border-[3px] border-light-secondary text-light-secondary sticker-shadow-lg flex flex-col items-center text-center"
       >
         <span className="font-headline text-xl tracking-wider uppercase">
           {event.title}
