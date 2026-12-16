@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BookOpen,
   Calendar,
   Compass,
   Dices,
@@ -318,7 +317,7 @@ export function App() {
 
       {/* Minimal Top Bar (z-30 always above globe) */}
       <header className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
-        {/* Top-Left Brand + 67/195 Counter */}
+        {/* Top-Left Brand */}
         <div className="pointer-events-auto flex items-center gap-2">
           <div className="flex items-center gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full pl-1 pr-3 py-1 sticker-shadow">
             <img
@@ -332,16 +331,6 @@ export function App() {
               Backpacker Kumar
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setPassportOpen(true)}
-            className="interactive-lift hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-tertiary text-light-on-tertiary border-2 border-light-on-surface sticker-shadow font-label text-xs font-bold tabular-nums cursor-pointer"
-            title="World Countries Passport"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>{CHANNEL_META.countriesFilmedCount}/195</span>
-          </button>
         </div>
 
         {/* Center 3-Tab Switcher */}
@@ -589,7 +578,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setPassportOpen(true)}
-            className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-transparent hover:border-light-on-surface font-label text-[11px] sm:text-xs font-semibold cursor-pointer"
+            className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-semibold cursor-pointer"
           >
             <Globe2 className="w-3.5 h-3.5 text-light-tertiary dark:text-dark-tertiary" />
             <span>Countries ({CHANNEL_META.countriesFilmedCount})</span>
