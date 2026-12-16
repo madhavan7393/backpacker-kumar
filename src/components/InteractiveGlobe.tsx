@@ -691,94 +691,102 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         aria-label="Interactive globe with Backpacker Kumar travel pins"
       />
 
-      {/* Floating Bottom Controls & Callout (z-30 always above globe!) */}
+      {/* Centered Country Callout Pill */}
+      {activeCallout && !hideLabels && (
+        <div
+          className={`pointer-events-none fixed left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[90vw] ${
+            drawerOpen ? 'hidden lg:flex bottom-[70px]' : 'flex bottom-[68px] sm:bottom-[70px]'
+          }`}
+        >
+          <MapPin className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary shrink-0" />
+          <span className="font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+            {activeCallout.shortName} · {activeCallout.seasonLabel} ({activeCallout.videos.length}{' '}
+            {activeCallout.videos.length === 1 ? 'video' : 'videos'})
+          </span>
+        </div>
+      )}
+
+      {/* Google Maps-style Bottom-Right Vertical Controls */}
       <div
-        className={`pointer-events-none fixed left-0 right-0 z-30 flex-col items-center gap-1.5 px-3 ${
-          drawerOpen ? 'hidden lg:flex bottom-[72px]' : 'flex bottom-[68px] sm:bottom-[72px]'
+        className={`pointer-events-auto fixed right-3 sm:right-5 z-30 flex-col items-end gap-2 ${
+          drawerOpen ? 'hidden lg:flex bottom-5' : 'flex bottom-[70px] sm:bottom-5'
         }`}
       >
-        {activeCallout && !hideLabels && (
-          <div className="px-3.5 py-1 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow flex items-center gap-1.5 max-w-[90vw]">
-            <MapPin className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary shrink-0" />
-            <span className="font-label text-xs font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
-              {activeCallout.shortName} · {activeCallout.seasonLabel} ({activeCallout.videos.length}{' '}
-              {activeCallout.videos.length === 1 ? 'video' : 'videos'})
-            </span>
-          </div>
-        )}
-
-        <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+        <div className="flex flex-col items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-2xl sticker-shadow-sm overflow-hidden">
           <button
             type="button"
-            aria-pressed={showRoutes}
-            onClick={() => setShowRoutes((v) => !v)}
-            className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
-              showRoutes
-                ? 'bg-light-primary text-light-on-primary'
-                : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-            }`}
+            onClick={() => {
+              const next = Math.min(3.5, Number((stateRef.current.targetZoom + 0.35).toFixed(2)));
+              stateRef.current.targetZoom = next;
+              setZoom(next);
+            }}
+            aria-label="Zoom in globe"
+            title="Zoom in"
+            className="w-9 h-8 flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
           >
-            <PlaneTakeoff className="w-3.5 h-3.5" />
-            <span>Routes: {showRoutes ? 'ON' : 'OFF'}</span>
+            <Plus className="w-4 h-4" />
           </button>
-
+          <span className="w-full text-center py-0.5 border-y border-light-on-surface/15 font-mono text-[10px] font-bold tabular-nums">
+            {zoom.toFixed(1)}x
+          </span>
           <button
             type="button"
-            aria-pressed={autoRotate}
-            onClick={() => setAutoRotate((v) => !v)}
-            className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
-              autoRotate
-                ? 'bg-sand-gold text-on-sand-gold'
-                : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-            }`}
+            onClick={() => {
+              const next = Math.max(0.85, Number((stateRef.current.targetZoom - 0.35).toFixed(2)));
+              stateRef.current.targetZoom = next;
+              setZoom(next);
+            }}
+            aria-label="Zoom out globe"
+            title="Zoom out"
+            className="w-9 h-8 flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
           >
-            <RotateCw className="w-3.5 h-3.5" />
-            <span>Spin: {autoRotate ? 'ON' : 'OFF'}</span>
+            <Minus className="w-4 h-4" />
           </button>
-
-          <div className="inline-flex items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-full sticker-shadow-sm overflow-hidden">
+          {zoom !== 1 && (
             <button
               type="button"
               onClick={() => {
-                const next = Math.max(0.85, Number((stateRef.current.targetZoom - 0.35).toFixed(2)));
-                stateRef.current.targetZoom = next;
-                setZoom(next);
+                stateRef.current.targetZoom = 1;
+                setZoom(1);
               }}
-              aria-label="Zoom out globe"
-              className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+              aria-label="Reset zoom"
+              title="Reset zoom"
+              className="w-9 h-7 border-t border-light-on-surface/15 flex items-center justify-center hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
             >
-              <Minus className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" />
             </button>
-            <span className="px-1.5 font-mono text-[11px] font-bold tabular-nums">
-              {zoom.toFixed(1)}x
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                const next = Math.min(3.5, Number((stateRef.current.targetZoom + 0.35).toFixed(2)));
-                stateRef.current.targetZoom = next;
-                setZoom(next);
-              }}
-              aria-label="Zoom in globe"
-              className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-            </button>
-            {zoom !== 1 && (
-              <button
-                type="button"
-                onClick={() => {
-                  stateRef.current.targetZoom = 1;
-                  setZoom(1);
-                }}
-                aria-label="Reset zoom"
-                className="px-2 py-1 border-l border-light-on-surface/20 hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+          )}
         </div>
+
+        <button
+          type="button"
+          aria-pressed={showRoutes}
+          onClick={() => setShowRoutes((v) => !v)}
+          title="Toggle flight routes"
+          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
+            showRoutes
+              ? 'bg-light-primary text-light-on-primary'
+              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+          }`}
+        >
+          <PlaneTakeoff className="w-3.5 h-3.5" />
+          <span>Routes</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={autoRotate}
+          onClick={() => setAutoRotate((v) => !v)}
+          title="Toggle auto-spin"
+          className={`interactive-lift inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold cursor-pointer ${
+            autoRotate
+              ? 'bg-sand-gold text-on-sand-gold'
+              : 'bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+          }`}
+        >
+          <RotateCw className="w-3.5 h-3.5" />
+          <span>Spin</span>
+        </button>
       </div>
     </>
   );
