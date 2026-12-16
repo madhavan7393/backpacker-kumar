@@ -38,6 +38,46 @@ function triggerDownload(dataUrl: string, filename: string) {
   a.click();
 }
 
+async function shareCanvasToPlatform(
+  canvas: HTMLCanvasElement | null,
+  filename: string,
+  caption: string,
+  platform: 'x' | 'facebook' | 'instagram',
+  onFeedback: (msg: string) => void
+) {
+  if (!canvas) return;
+  const pageUrl = typeof window !== 'undefined' ? window.location.href : 'https://youtube.com/@BackpackerKumar';
+
+  if (platform === 'instagram') {
+    triggerDownload(canvas.toDataURL('image/png'), filename);
+    try {
+      await navigator.clipboard.writeText(caption);
+      onFeedback('Saved PNG & copied caption for Instagram!');
+    } catch {
+      onFeedback('Saved PNG! Ready to post on Instagram.');
+    }
+    return;
+  }
+
+  // Download PNG first so the user can attach it to their post
+  triggerDownload(canvas.toDataURL('image/png'), filename);
+
+  if (platform === 'x') {
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    onFeedback('Image saved! Opening X to post.');
+    return;
+  }
+
+  if (platform === 'facebook') {
+    const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+      pageUrl
+    )}&quote=${encodeURIComponent(caption)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    onFeedback('Image saved! Opening Facebook to post.');
+  }
+}
+
 function drawCoverImage(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
@@ -630,22 +670,70 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 </SelectPill>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const c = postcardCanvasRef.current;
-                  if (!c) return;
-                  triggerDownload(
-                    c.toDataURL('image/png'),
-                    `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
-                  );
-                  onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-sm font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Postcard PNG</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const c = postcardCanvasRef.current;
+                    if (!c) return;
+                    triggerDownload(
+                      c.toDataURL('image/png'),
+                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
+                    );
+                    onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>PNG</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareCanvasToPlatform(
+                      postcardCanvasRef.current,
+                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
+                      `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel}) on @BackpackerKumar World Map!`,
+                      'x',
+                      onDownloaded
+                    )
+                  }
+                  className="px-3 py-2 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                >
+                  Share X
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareCanvasToPlatform(
+                      postcardCanvasRef.current,
+                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
+                      `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel}) on @BackpackerKumar World Map!`,
+                      'facebook',
+                      onDownloaded
+                    )
+                  }
+                  className="px-3 py-2 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                >
+                  Facebook
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareCanvasToPlatform(
+                      postcardCanvasRef.current,
+                      `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`,
+                      `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel}) on @BackpackerKumar World Map!`,
+                      'instagram',
+                      onDownloaded
+                    )
+                  }
+                  className="px-3 py-2 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                >
+                  Instagram
+                </button>
+              </div>
             </div>
 
             <canvas
@@ -779,26 +867,80 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 </span>
               </label>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const c = passCanvasRef.current;
-                  if (!c) return;
-                  triggerDownload(
-                    c.toDataURL('image/png'),
-                    passFormat === 'id'
-                      ? 'backpacker-gang-id-card.png'
-                      : 'backpacker-kumar-vip-season-pass.png'
-                  );
-                  onDownloaded(
-                    passFormat === 'id' ? 'Downloaded Gang ID Card!' : 'Downloaded VIP Season Pass!'
-                  );
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-sm font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download {passFormat === 'id' ? 'ID Card' : 'Season Pass'} PNG</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const c = passCanvasRef.current;
+                    if (!c) return;
+                    triggerDownload(
+                      c.toDataURL('image/png'),
+                      passFormat === 'id'
+                        ? 'backpacker-gang-id-card.png'
+                        : 'backpacker-kumar-vip-season-pass.png'
+                    );
+                    onDownloaded(
+                      passFormat === 'id' ? 'Downloaded Gang ID Card!' : 'Downloaded VIP Season Pass!'
+                    );
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>PNG</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareCanvasToPlatform(
+                      passCanvasRef.current,
+                      passFormat === 'id'
+                        ? 'backpacker-gang-id-card.png'
+                        : 'backpacker-kumar-vip-season-pass.png',
+                      `Joined the @BackpackerKumar World Explorer Gang! Watching since Season ${sinceSeason} (${watchHours}+ hrs).`,
+                      'x',
+                      onDownloaded
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                >
+                  Share X
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareCanvasToPlatform(
+                      passCanvasRef.current,
+                      passFormat === 'id'
+                        ? 'backpacker-gang-id-card.png'
+                        : 'backpacker-kumar-vip-season-pass.png',
+                      `Joined the @BackpackerKumar World Explorer Gang! Watching since Season ${sinceSeason} (${watchHours}+ hrs).`,
+                      'facebook',
+                      onDownloaded
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                >
+                  Facebook
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    shareCanvasToPlatform(
+                      passCanvasRef.current,
+                      passFormat === 'id'
+                        ? 'backpacker-gang-id-card.png'
+                        : 'backpacker-kumar-vip-season-pass.png',
+                      `Joined the @BackpackerKumar World Explorer Gang! Watching since Season ${sinceSeason} (${watchHours}+ hrs).`,
+                      'instagram',
+                      onDownloaded
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+                >
+                  Instagram
+                </button>
+              </div>
             </div>
 
             {/* Live Preview */}
