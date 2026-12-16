@@ -151,25 +151,30 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     stateRef.current.velLat = 0;
   }, [selectedId, destinations, hideLabels]);
 
-  // Native non-passive wheel listener so Mac touchpad scroll & pinch-to-zoom work cleanly
+  // Window-level non-passive wheel listener so Mac touchpad scroll & pinch zoom the globe
+  // immediately from anywhere on the landing page (while preserving playlist/modal scrolling).
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
     const onWheel = (e: WheelEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.atlas-scroll, [role="dialog"]')) {
+        return;
+      }
       e.preventDefault();
       if (e.deltaY === 0) return;
-      const sensitivity = e.ctrlKey ? 0.01 : 0.0018;
+
+      const lineScale = e.deltaMode === 1 ? 24 : 1;
+      const dy = e.deltaY * lineScale;
+      const sensitivity = e.ctrlKey ? 0.016 : 0.0055;
       const next = Math.max(
         0.85,
-        Math.min(3.5, stateRef.current.targetZoom - e.deltaY * sensitivity)
+        Math.min(3.5, stateRef.current.targetZoom - dy * sensitivity)
       );
       stateRef.current.targetZoom = next;
       setZoom(Number(next.toFixed(2)));
     };
 
-    canvas.addEventListener('wheel', onWheel, { passive: false });
-    return () => canvas.removeEventListener('wheel', onWheel);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    return () => window.removeEventListener('wheel', onWheel);
   }, []);
 
   useEffect(() => {
