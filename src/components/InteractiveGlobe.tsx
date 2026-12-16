@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ContinentId, DestinationSeries, VibeId } from '../types/atlas';
 import { NUMERIC_TO_ALPHA2 } from '../data/country-flags';
+import indiaOfficial from '../data/india-official.json';
 
 interface FlightLeg {
   from: DestinationSeries;
@@ -39,34 +40,20 @@ const topology = countriesAtlas as unknown as Topology<{
 const worldCountries = feature(topology, topology.objects.countries);
 const graticule = geoGraticule10();
 
-// Complete northern India (Jammu & Kashmir + Ladakh + Aksai Chin) crown matching Google Maps India
-const INDIA_NORTH_CROWN: [number, number][] = [
-  [74.4, 32.5],
-  [73.8, 33.4],
-  [73.5, 34.4],
-  [72.6, 35.4],
-  [72.5, 36.85],
-  [74.5, 37.08],
-  [76.2, 36.6],
-  [77.9, 35.7],
-  [79.6, 35.1],
-  [79.9, 34.2],
-  [79.1, 33.3],
-  [78.9, 32.4],
-  [78.6, 31.5],
-  [77.5, 31.8],
-  [75.8, 32.1],
-  [74.4, 32.5],
-];
-
-// Draw India (356) after neighboring countries so its full northern border sits cleanly on top
-const orderedFeatures = [...worldCountries.features].sort((a, b) => {
-  const ca = String(a.id ?? '').padStart(3, '0');
-  const cb = String(b.id ?? '').padStart(3, '0');
-  if (ca === '356' && cb !== '356') return 1;
-  if (cb === '356' && ca !== '356') return -1;
-  return 0;
-});
+// Replace Natural Earth's clipped India (356) with the unified official composite boundary
+// and sort it last so neighboring borders never cut across Jammu & Kashmir or Ladakh.
+const orderedFeatures = worldCountries.features
+  .map((feat) => {
+    const code = String(feat.id ?? '').padStart(3, '0');
+    return code === '356' ? (indiaOfficial as unknown as typeof feat) : feat;
+  })
+  .sort((a, b) => {
+    const ca = String(a.id ?? '').padStart(3, '0');
+    const cb = String(b.id ?? '').padStart(3, '0');
+    if (ca === '356' && cb !== '356') return 1;
+    if (cb === '356' && ca !== '356') return -1;
+    return 0;
+  });
 
 const flagImageCache = new Map<string, HTMLImageElement | 'loading' | 'error'>();
 
@@ -383,16 +370,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
 
         ctx.beginPath();
         path(feat);
-        if (code === '356') {
-          path({
-            type: 'Feature',
-            properties: {},
-            geometry: {
-              type: 'Polygon',
-              coordinates: [INDIA_NORTH_CROWN],
-            },
-          });
-        }
 
         if (isSelectedCountry) {
           const flagImg = getFlagImage(code);
@@ -407,10 +384,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           } else {
             ctx.fillStyle = '#FFD166';
             ctx.fill();
-          }
-          if (code === '356') {
-            ctx.beginPath();
-            path(feat);
           }
           ctx.lineWidth = 2.4;
           ctx.strokeStyle = '#FFFFFF';
