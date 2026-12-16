@@ -1,0 +1,213 @@
+import React, { useMemo, useState } from 'react';
+import { Calendar, Globe2, Play, Search } from 'lucide-react';
+import type { DestinationSeries } from '../types/atlas';
+import { SelectPill } from './SelectPill';
+
+interface SeasonsTimelineViewProps {
+  destinations: DestinationSeries[];
+  onJumpToGlobe: (destId: string) => void;
+  onOpenEpisode: (dest: DestinationSeries, epIndex: number) => void;
+}
+
+export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
+  destinations,
+  onJumpToGlobe,
+  onOpenEpisode,
+}) => {
+  const [activeSeason, setActiveSeason] = useState<number | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const seasonGroups = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const map = new Map<number, DestinationSeries[]>();
+    for (const d of destinations) {
+      if (
+        q &&
+        !d.shortName.toLowerCase().includes(q) &&
+        !d.name.toLowerCase().includes(q) &&
+        !d.continentLabel.toLowerCase().includes(q)
+      ) {
+        continue;
+      }
+      const list = map.get(d.seasonNumber) ?? [];
+      list.push(d);
+      map.set(d.seasonNumber, list);
+    }
+    return [...map.entries()].sort((a, b) => {
+      if (a[0] === 0) return 1; // Specials at end when viewing All
+      if (b[0] === 0) return -1;
+      return b[0] - a[0];
+    });
+  }, [destinations, searchQuery]);
+
+  const allSeasonNumbers = useMemo(() => {
+    const nums = [...new Set(destinations.map((d) => d.seasonNumber))];
+    return nums.sort((a, b) => {
+      if (a === 0) return 1;
+      if (b === 0) return -1;
+      return b - a;
+    });
+  }, [destinations]);
+
+  const filteredGroups =
+    activeSeason === 'all'
+      ? seasonGroups
+      : seasonGroups.filter(([num]) => num === activeSeason);
+
+  const labelForSeason = (num: number) => (num === 0 ? 'Specials' : `Season ${num}`);
+  const shortLabelForSeason = (num: number) => (num === 0 ? 'Specials' : `S${num}`);
+
+  return (
+    <div className="max-w-6xl w-full h-full mx-auto flex flex-col gap-3 min-h-0">
+      {/* Compact Sticky Toolbar (100-season proof) */}
+      <section className="shrink-0 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 sm:px-4 sm:py-2.5 flex flex-col gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Calendar className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
+            <h1 className="font-headline text-xl sm:text-2xl text-light-on-surface dark:text-dark-on-surface">
+              Travel Seasons
+            </h1>
+            <span className="px-2 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface font-label text-[11px] font-bold">
+              {destinations.length} Playlists
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
+            <label className="relative flex-1 sm:w-48 max-w-xs">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter country..."
+                className="w-full pl-8 pr-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs focus:outline-none focus:ring-2 focus:ring-light-primary"
+              />
+            </label>
+
+            <SelectPill
+              aria-label="Jump to season"
+              value={activeSeason}
+              onChange={(e) =>
+                setActiveSeason(e.target.value === 'all' ? 'all' : Number(e.target.value))
+              }
+              className="py-1 bg-light-surface-container-low dark:bg-dark-surface-container-high"
+            >
+              <option value="all">All Seasons</option>
+              {allSeasonNumbers.map((num) => (
+                <option key={num} value={num}>
+                  {labelForSeason(num)}
+                </option>
+              ))}
+            </SelectPill>
+          </div>
+        </div>
+
+        {/* Single-line horizontally scrollable pills */}
+        <div className="flex items-center gap-1.5 overflow-x-auto atlas-scroll pb-0.5">
+          <button
+            type="button"
+            onClick={() => setActiveSeason('all')}
+            className={`shrink-0 px-3 py-1 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer ${
+              activeSeason === 'all'
+                ? 'bg-light-primary text-light-on-primary'
+                : 'bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+            }`}
+          >
+            All
+          </button>
+          {allSeasonNumbers.map((num) => (
+            <button
+              key={num}
+              type="button"
+              onClick={() => setActiveSeason(num)}
+              className={`shrink-0 px-3 py-1 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer ${
+                activeSeason === num
+                  ? 'bg-sand-gold text-on-sand-gold'
+                  : 'bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+              }`}
+            >
+              {shortLabelForSeason(num)}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Internally Scrollable Season Grid */}
+      <div className="flex-1 min-h-0 overflow-y-auto atlas-scroll pr-1 pb-4 flex flex-col gap-5">
+        {filteredGroups.map(([seasonNum, items]) => (
+          <section key={seasonNum} className="flex flex-col gap-2.5">
+            <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm">
+              <span className="font-headline text-lg">{labelForSeason(seasonNum)}</span>
+              <span className="font-label text-xs font-semibold">
+                · {items.length} {items.length === 1 ? 'Playlist' : 'Playlists'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              {items.map((dest) => {
+                const cover = dest.videos[0]?.thumb;
+                return (
+                  <article
+                    key={dest.id}
+                    className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3.5 flex flex-col gap-2.5"
+                  >
+                    {cover && (
+                      <div className="relative h-36 rounded-md overflow-hidden border-2 border-light-on-surface bg-black">
+                        <img
+                          src={cover}
+                          alt={dest.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="die-cut-sticker absolute top-2 right-2 bg-sand-gold text-on-sand-gold px-2 py-0.5 rounded-full font-label text-[11px] font-bold">
+                          {dest.videos.length} eps
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="flex flex-col gap-0.5 flex-1">
+                      <span className="font-label text-[11px] font-semibold text-light-primary dark:text-dark-primary uppercase">
+                        {dest.continentLabel}
+                      </span>
+                      <h2 className="font-title text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+                        {dest.name}
+                      </h2>
+                      <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-1">
+                        {dest.videos[0]?.title}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onOpenEpisode(dest, 0)}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold hover:-translate-y-0.5 transition-transform duration-150 cursor-pointer"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>Watch Ep 1</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onJumpToGlobe(dest.id)}
+                        className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
+                      >
+                        <Globe2 className="w-3.5 h-3.5" />
+                        <span>Pin</span>
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        {filteredGroups.length === 0 && (
+          <div className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface p-8 text-center font-body text-sm">
+            No seasons matched &ldquo;{searchQuery}&rdquo;.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

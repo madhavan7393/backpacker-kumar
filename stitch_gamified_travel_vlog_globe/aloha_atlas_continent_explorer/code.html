@@ -1,0 +1,763 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aloha Atlas — Continent Explorer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sand-gold': '#FFD166',
+        'on-sand-gold': '#2E1E00',
+        'lagoon-sky': '#8EE3EF',
+        'on-lagoon-sky': '#002B36',
+        'light-primary': '#005D90',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0077B6',
+        'light-on-primary-container': '#F3F7FF',
+        'light-secondary': '#AF3019',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE694C',
+        'light-on-secondary-container': '#650B00',
+        'light-tertiary': '#00664D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#058163',
+        'light-on-tertiary-container': '#DEFFEF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FF',
+        'light-on-background': '#181C20',
+        'light-surface': '#F7F9FF',
+        'light-surface-dim': '#D7DAE0',
+        'light-surface-bright': '#F7F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F9',
+        'light-surface-container': '#EBEEF4',
+        'light-surface-container-high': '#E6E8EE',
+        'light-surface-container-highest': '#E0E2E8',
+        'light-on-surface': '#181C20',
+        'light-surface-variant': '#DCE3EE',
+        'light-on-surface-variant': '#404850',
+        'light-outline': '#707881',
+        'light-outline-variant': '#BFC7D1',
+        'light-inverse-surface': '#2D3135',
+        'light-inverse-on-surface': '#EEF1F6',
+        'light-inverse-primary': '#94CCFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#94CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#0077B6',
+        'dark-on-primary-container': '#F3F7FF',
+        'dark-secondary': '#FFB4A5',
+        'dark-on-secondary': '#650B00',
+        'dark-secondary-container': '#901904',
+        'dark-on-secondary-container': '#FF9F8C',
+        'dark-tertiary': '#76D9B5',
+        'dark-on-tertiary': '#003829',
+        'dark-tertiary-container': '#058163',
+        'dark-on-tertiary-container': '#DEFFEF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101418',
+        'dark-on-background': '#E0E2E8',
+        'dark-surface': '#101418',
+        'dark-surface-dim': '#101418',
+        'dark-surface-bright': '#36393E',
+        'dark-surface-container-lowest': '#0B0F12',
+        'dark-surface-container-low': '#181C20',
+        'dark-surface-container': '#1C2024',
+        'dark-surface-container-high': '#272A2F',
+        'dark-surface-container-highest': '#31353A',
+        'dark-on-surface': '#E0E2E8',
+        'dark-surface-variant': '#404850',
+        'dark-on-surface-variant': '#BFC7D1',
+        'dark-outline': '#8A919B',
+        'dark-outline-variant': '#404850',
+        'dark-inverse-surface': '#E0E2E8',
+        'dark-inverse-on-surface': '#2D3135',
+        'dark-inverse-primary': '#006399',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Fredoka"', 'sans-serif'],
+        'body': ['"Fredoka"', 'sans-serif'],
+        'label': ['"Fredoka"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&amp;family=Fredoka:wght@400;500;600;700&amp;family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sticker-shadow {
+      box-shadow: 0 4px 0 #181C20;
+    }
+    .sticker-shadow-lg {
+      box-shadow: 0 6px 0 #181C20;
+    }
+    .sticker-shadow-sm {
+      box-shadow: 0 2px 0 #181C20;
+    }
+    .die-cut-sticker {
+      border: 3px solid #FFFFFF;
+      outline: 2px solid #181C20;
+      box-shadow: 0 5px 0 rgba(24, 28, 32, 0.28);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .atlas-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .atlas-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .atlas-scroll::-webkit-scrollbar-thumb {
+      background: #BFC7D1;
+      border-radius: 9999px;
+    }
+    dialog::backdrop {
+      background: rgba(24, 28, 32, 0.58);
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="relative min-h-[1024px] w-full flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Hawaiian Cartoon Island Backdrop -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmq_bbGI4DEZHjeLssy1fbTfkBfMzm7m3TJy5ksLQ54dllWMg2VAhMBVOdcGI3rUZuXJYBGTB3gVWP4W8r7PhNMS1IPEXe1Qx4lmU-5F9atT9gurmKgS9i4sVp26EnLnkBjNG3IdaJXvk1XITiVnCph09nyvHMLpnnXdSeeD9Lsp_MF_nGlUnFCUYewPmWq_mmnsz6-cFjiJo8u3_MX82DWUt6eiSICXJphqhNGY9bBdO96mWXUUE1SiyLKosSIMUEXg" alt="Sunny Hawaiian cartoon island beaches, turquoise lagoon, and volcanic mountains" class="w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-lagoon-sky/25 via-transparent to-light-primary/20"></div>
+    </div>
+
+    <!-- Top Gamified Navigation Bar (matching Aloha Atlas shell) -->
+    <header class="relative z-20 px-page-margin pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <!-- Brand & Vlogger Identity Sticker -->
+      <div class="flex items-center gap-gutter-sm bg-light-surface-container-lowest border-2 border-light-on-surface rounded-full pl-gutter-xs pr-gutter-md py-gutter-xs sticker-shadow">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrASNp9G9Xaqp67zQc46wRUisve4pc8XgTSn-KQB1pl3Q48AR1MelUz9TNyEYZ6g28v9uDP7GomO-WS4yWeYuzjK5-4NnstNWNrXJjdrqtnzqvWHLbCMIM0DJRUFPFAIyfpsV7Kq_G9T_rvnTYmjB4jUuwFuaHtHrrFX9TmaGWZX1qfq8ju-g5IWVHBmCTEHjO7biQBxEg00qIll7b0B37JkQfhmwsxT_jdS3b30sKub8w8ouYAIarmdZg" alt="Kai Ventures cartoon avatar" class="w-10 h-10 rounded-full object-cover border-2 border-light-on-surface">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Kai&#39;s World Map</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-light-tertiary text-light-on-tertiary border border-light-on-surface">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">ROUTE MAP</span>
+            </span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Continent Explorer • Animated Routes</span>
+        </div>
+      </div>
+
+      <!-- Continent Selector Tabs -->
+      <nav aria-label="Continent route selector" class="flex flex-wrap items-center gap-gutter-sm bg-light-surface-container-lowest/95 border-2 border-light-on-surface rounded-full px-gutter-sm py-gutter-xs sticker-shadow">
+        <button type="button" data-continent="asia" class="continent-tab px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Asia Quest</span>
+        </button>
+        <button type="button" data-continent="oceania" class="continent-tab px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Hawaii &amp; Pacific</span>
+        </button>
+        <button type="button" data-continent="europe" class="continent-tab px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Europe Coast</span>
+        </button>
+        <button type="button" data-continent="americas" class="continent-tab px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Americas Trail</span>
+        </button>
+      </nav>
+
+      <!-- Gamified XP & Globe Link -->
+      <div class="flex items-center gap-gutter-sm">
+        <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">emoji_events</span>
+          <span id="xp-counter" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">4,850 XP</span>
+        </div>
+
+        <a href="../aloha-atlas-globe/AlohaAtlasGlobe.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow hover:bg-lagoon-sky transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">public</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">3D Globe</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Continent Explorer Stage -->
+    <main class="relative z-10 flex-1 px-page-margin py-gutter-md grid grid-cols-1 lg:grid-cols-12 items-stretch gap-gutter-lg">
+      <!-- Left/Center (8 cols): Illustrated Animated Route Map -->
+      <section aria-label="Animated continent route map" class="lg:col-span-8 flex flex-col gap-gutter-sm">
+        <div class="relative flex-1 min-h-[520px] rounded-xl bg-light-surface-container-lowest/95 border-2 border-light-on-surface sticker-shadow-lg overflow-hidden flex flex-col">
+          <!-- Map Top Bar -->
+          <div class="px-gutter-md py-gutter-sm bg-light-surface-container-low border-b-2 border-light-on-surface flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="w-3 h-3 rounded-full bg-light-secondary"></span>
+              <h1 id="map-title" data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Asia Street Food &amp; Mountain Quest</h1>
+              <span id="map-stats-badge" class="px-gutter-sm py-0.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border border-light-on-surface">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">5 Stops • 8,420 km</span>
+              </span>
+            </div>
+
+            <!-- Route Animation Controls -->
+            <div class="flex items-center gap-gutter-xs">
+              <button id="play-route-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change">
+                <span id="play-route-icon" class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">pause</span>
+                <span id="play-route-label" data-design-text-token="label-sm" class="font-label text-label-sm">Animating Route</span>
+              </button>
+
+              <button id="speed-btn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm">
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">1x</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Route Map Canvas -->
+          <div class="relative flex-1 bg-lagoon-sky/35">
+            <canvas id="continent-canvas" width="820" height="480" class="w-full h-full object-contain cursor-pointer select-none" aria-label="Interactive continent map with animated travel routes"></canvas>
+
+            <!-- Floating Live Leg Indicator Sticker -->
+            <div class="absolute bottom-4 left-4 die-cut-sticker -rotate-1 bg-light-surface-container-lowest px-gutter-md py-gutter-xs rounded-lg flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">flight_takeoff</span>
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Current Leg</span>
+                <span id="current-leg-label" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Tokyo → Kyoto</span>
+              </div>
+            </div>
+
+            <!-- Floating Compass Sticker -->
+            <div class="absolute top-4 right-4 die-cut-sticker rotate-6 bg-sand-gold text-on-sand-gold px-gutter-sm py-gutter-xs rounded-full flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">explore</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Click any pin</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (4 cols): Route Stops & Destination Episodes -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+        <!-- Route Stops Stepper Card -->
+        <section aria-label="Continent route stops" class="rounded-xl bg-light-surface-container-lowest/95 border-2 border-light-on-surface sticker-shadow-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Expedition Stops</h2>
+            <span id="route-progress-pill" class="px-gutter-sm py-0.5 rounded-full bg-light-tertiary text-light-on-tertiary">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">1 / 5</span>
+            </span>
+          </header>
+
+          <div id="stops-list" class="flex flex-col gap-gutter-xs max-h-48 overflow-y-auto atlas-scroll pr-gutter-xs">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Active Stop Episodes Card -->
+        <section aria-label="Selected stop YouTube videos" class="flex-1 rounded-xl bg-light-surface-container-lowest/95 border-2 border-light-on-surface sticker-shadow-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <header class="flex items-center justify-between border-b-2 border-light-surface-variant pb-gutter-xs">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary uppercase">Stop Playlist</span>
+              <h2 id="stop-playlist-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Tokyo, Japan</h2>
+            </div>
+            <span class="die-cut-sticker rotate-3 bg-sand-gold text-on-sand-gold px-gutter-sm py-0.5 rounded-md">
+              <span id="stop-ep-badge" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">2 Vlogs</span>
+            </span>
+          </header>
+
+          <div id="episodes-list" class="flex flex-col gap-gutter-sm overflow-y-auto atlas-scroll pr-gutter-xs max-h-64">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- YouTube Video Player Modal -->
+  <dialog id="video-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="video-modal-title" class="w-full max-w-3xl rounded-xl bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-lg p-gutter-lg">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span id="video-modal-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary uppercase">Tokyo • Episode 01</span>
+        <h2 id="video-modal-title" data-design-text-token="headline-md" class="font-title text-headline-md text-light-on-surface">24 Hours in Tokyo Street Food Alleys</h2>
+      </div>
+      <button id="close-video-modal" type="button" aria-label="Close video player" class="w-10 h-10 rounded-full bg-light-surface-container-low border-2 border-light-on-surface flex items-center justify-center hover:bg-sand-gold">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="relative rounded-lg overflow-hidden border-2 border-light-on-surface mb-gutter-md bg-light-inverse-surface">
+      <img id="video-modal-thumb" src="https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-" alt="Video preview" class="w-full aspect-video object-cover">
+      <div class="absolute inset-0 bg-light-scrim/30 flex items-center justify-center">
+        <button type="button" class="w-16 h-16 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-surface-container-lowest sticker-shadow flex items-center justify-center" aria-label="Play YouTube episode">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+        </button>
+      </div>
+    </div>
+
+    <footer class="flex flex-wrap items-center justify-between gap-gutter-sm">
+      <button id="claim-xp-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">verified</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">Stamp Episode (+150 XP)</span>
+      </button>
+      <span id="video-modal-views" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">4.1M views • 24:10</span>
+    </footer>
+  </dialog>
+
+  <script data-stitch-original-script="b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||f351091902768a7a===../../images/thumb_bali_temple.jpg|||f351091902768a7a===../../images/thumb_bali_temple.jpg|||f351091902768a7a===../../images/thumb_bali_temple.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||f351091902768a7a===../../images/thumb_bali_temple.jpg|||6d45ca8dcf0e3de0===../../images/thumb_iceland_falls.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||f351091902768a7a===../../images/thumb_bali_temple.jpg|||6d45ca8dcf0e3de0===../../images/thumb_iceland_falls.jpg|||dd197abbccb27796===../../images/thumb_brazil_rio.jpg">
+    (function () {
+      const CONTINENTS_DATA = {
+        asia: {
+          title: 'Asia Street Food & Mountain Quest',
+          stats: '5 Stops • 8,420 km',
+          landPolys: [
+            [[110, 60], [320, 40], [520, 70], [680, 120], [720, 220], [640, 320], [520, 380], [390, 410], [260, 360], [160, 270], [95, 170]],
+            [[650, 140], [700, 130], [715, 190], [670, 220]],
+            [[540, 395], [640, 390], [660, 435], [560, 440]]
+          ],
+          stops: [
+            { name: 'Tokyo, Japan', x: 685, y: 175, mode: 'flight', km: '0 km', videos: [
+              { title: '24 Hours in Tokyo Street Food Alleys', ep: 'EP 01', views: '4.1M views', duration: '24:10', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-' },
+              { title: 'Cycling Around Lake Kawaguchiko', ep: 'EP 02', views: '2.8M views', duration: '19:33', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-' }
+            ]},
+            { name: 'Seoul, South Korea', x: 565, y: 165, mode: 'flight', km: '1,150 km', videos: [
+              { title: 'Midnight Markets in Myeongdong', ep: 'EP 03', views: '2.5M views', duration: '18:05', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-' }
+            ]},
+            { name: 'Chengdu, China', x: 405, y: 215, mode: 'train', km: '2,040 km', videos: [
+              { title: 'Spicy Hotpot & Giant Panda Sanctuary', ep: 'EP 04', views: '3.1M views', duration: '21:40', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-' }
+            ]},
+            { name: 'Bangkok, Thailand', x: 425, y: 335, mode: 'flight', km: '2,180 km', videos: [
+              { title: 'Floating Markets & Tuk-Tuk Race', ep: 'EP 05', views: '3.9M views', duration: '20:12', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrCuFFTBwNFJBGa6B0FSZpXLYtVuVpFZEUkhTN3POmrfhL4gU9gLNr8j5yKMPUQ5j4vgtvPnCg9oB3fgm543TYcKk1RZ0fbHKTn0OWZW-udkOk6ZVe4N753-WWJN03c70GggIkxutJM6P_kK30AqEallCD7SpxtzYul43zEkt1I-DMxZN5kJGVtkutD_LaNIWstfGTCCoo7uE8JeLAjHLDYOixWzD7P7notANswV4X-8zQFAcMsjH-zyEeT0vw' }
+            ]},
+            { name: 'Ubud, Bali', x: 605, y: 415, mode: 'sailing', km: '3,050 km', videos: [
+              { title: 'Cliffside Sunset at Uluwatu Temple', ep: 'EP 06', views: '3.2M views', duration: '20:45', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrCuFFTBwNFJBGa6B0FSZpXLYtVuVpFZEUkhTN3POmrfhL4gU9gLNr8j5yKMPUQ5j4vgtvPnCg9oB3fgm543TYcKk1RZ0fbHKTn0OWZW-udkOk6ZVe4N753-WWJN03c70GggIkxutJM6P_kK30AqEallCD7SpxtzYul43zEkt1I-DMxZN5kJGVtkutD_LaNIWstfGTCCoo7uE8JeLAjHLDYOixWzD7P7notANswV4X-8zQFAcMsjH-zyEeT0vw' },
+              { title: 'Hidden Jungle Rice Terraces', ep: 'EP 07', views: '1.7M views', duration: '17:20', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrCuFFTBwNFJBGa6B0FSZpXLYtVuVpFZEUkhTN3POmrfhL4gU9gLNr8j5yKMPUQ5j4vgtvPnCg9oB3fgm543TYcKk1RZ0fbHKTn0OWZW-udkOk6ZVe4N753-WWJN03c70GggIkxutJM6P_kK30AqEallCD7SpxtzYul43zEkt1I-DMxZN5kJGVtkutD_LaNIWstfGTCCoo7uE8JeLAjHLDYOixWzD7P7notANswV4X-8zQFAcMsjH-zyEeT0vw' }
+            ]}
+          ]
+        },
+        oceania: {
+          title: 'Hawaii & South Pacific Island Hop',
+          stats: '4 Stops • 5,940 km',
+          landPolys: [
+            [[140, 120], [210, 105], [225, 155], [160, 175]],
+            [[285, 165], [360, 155], [380, 210], [310, 225]],
+            [[450, 250], [540, 235], [565, 305], [475, 320]],
+            [[610, 330], [720, 305], [745, 390], [625, 410]]
+          ],
+          stops: [
+            { name: 'Oahu, Hawaii', x: 185, y: 140, mode: 'surfing', km: '0 km', videos: [
+              { title: 'Surfing Waimea Bay at Dawn', ep: 'EP 01', views: '2.4M views', duration: '18:42', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q' }
+            ]},
+            { name: 'Maui, Hawaii', x: 330, y: 190, mode: 'directions_car', km: '170 km', videos: [
+              { title: 'Road to Hana: 7 Secret Waterfalls', ep: 'EP 02', views: '1.9M views', duration: '22:15', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q' }
+            ]},
+            { name: 'Bora Bora, Tahiti', x: 510, y: 280, mode: 'sailing', km: '4,420 km', videos: [
+              { title: 'Lagoon Shark & Ray Lagoon Dive', ep: 'EP 03', views: '2.7M views', duration: '19:10', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q' }
+            ]},
+            { name: 'Nadi, Fiji', x: 680, y: 360, mode: 'flight', km: '1,350 km', videos: [
+              { title: 'Sleeping in an Overwater Island Bure', ep: 'EP 04', views: '2.1M views', duration: '16:55', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrCuFFTBwNFJBGa6B0FSZpXLYtVuVpFZEUkhTN3POmrfhL4gU9gLNr8j5yKMPUQ5j4vgtvPnCg9oB3fgm543TYcKk1RZ0fbHKTn0OWZW-udkOk6ZVe4N753-WWJN03c70GggIkxutJM6P_kK30AqEallCD7SpxtzYul43zEkt1I-DMxZN5kJGVtkutD_LaNIWstfGTCCoo7uE8JeLAjHLDYOixWzD7P7notANswV4X-8zQFAcMsjH-zyEeT0vw' }
+            ]}
+          ]
+        },
+        europe: {
+          title: 'Europe Coastline & Volcano Trail',
+          stats: '4 Stops • 4,880 km',
+          landPolys: [
+            [[110, 90], [200, 75], [220, 135], [125, 145]],
+            [[260, 175], [340, 155], [360, 230], [275, 240]],
+            [[390, 210], [560, 170], [640, 240], [590, 350], [450, 360], [385, 285]],
+            [[560, 360], [670, 350], [690, 425], [585, 430]]
+          ],
+          stops: [
+            { name: 'Reykjavik, Iceland', x: 165, y: 110, mode: 'directions_car', km: '0 km', videos: [
+              { title: 'Chasing 10 Waterfalls in 48 Hours', ep: 'EP 01', views: '3.6M views', duration: '25:02', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAXi7Su8KA9nZD2lvWcqP4qSG1qbwH9h2nfUVI1mr7OnDPWpkKkJt7ukO4VxYs4GQ_zd_dUn5vHVGVFMr_Q9A_1oc-Ie9GY7aDArB1ST-38yKqtfidFJ3HWB1K1pV1W0ivNNb6d2Vsquhul7R_lmMD2zU8b4qchOlRRD4r-Dyiu4mUMPq4Vv05staXMSZjoYvlXkoS9nLgbmoMUkBbapo3LtUpxOUHNNkh0Vb2LaH4Xdw1WG-eccH2alaOLkjc' }
+            ]},
+            { name: 'London, UK', x: 310, y: 200, mode: 'flight', km: '1,890 km', videos: [
+              { title: '24 Hours on London’s Borough Market', ep: 'EP 02', views: '1.8M views', duration: '15:30', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw' }
+            ]},
+            { name: 'Amalfi Coast, Italy', x: 525, y: 305, mode: 'train', km: '1,910 km', videos: [
+              { title: 'Vespa Road Trip Down Amalfi Coast', ep: 'EP 03', views: '2.9M views', duration: '21:14', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw' }
+            ]},
+            { name: 'Santorini, Greece', x: 640, y: 390, mode: 'sailing', km: '1,080 km', videos: [
+              { title: 'Cliffside Sunset Sail in Oia', ep: 'EP 04', views: '2.3M views', duration: '17:45', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw' }
+            ]}
+          ]
+        },
+        americas: {
+          title: 'Pan-American Coast & Jungle Run',
+          stats: '4 Stops • 9,610 km',
+          landPolys: [
+            [[130, 80], [290, 75], [320, 175], [220, 220], [140, 165]],
+            [[290, 230], [385, 225], [405, 280], [315, 290]],
+            [[415, 270], [585, 250], [670, 340], [560, 440], [435, 420], [395, 340]]
+          ],
+          stops: [
+            { name: 'Big Sur, California', x: 190, y: 135, mode: 'directions_car', km: '0 km', videos: [
+              { title: 'Pacific Coast Highway Van Life', ep: 'EP 01', views: '2.6M views', duration: '20:05', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q' }
+            ]},
+            { name: 'Cancun, Mexico', x: 350, y: 255, mode: 'flight', km: '3,410 km', videos: [
+              { title: 'Swimming Inside Secret Mayan Cenotes', ep: 'EP 02', views: '3.1M views', duration: '18:22', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrCuFFTBwNFJBGa6B0FSZpXLYtVuVpFZEUkhTN3POmrfhL4gU9gLNr8j5yKMPUQ5j4vgtvPnCg9oB3fgm543TYcKk1RZ0fbHKTn0OWZW-udkOk6ZVe4N753-WWJN03c70GggIkxutJM6P_kK30AqEallCD7SpxtzYul43zEkt1I-DMxZN5kJGVtkutD_LaNIWstfGTCCoo7uE8JeLAjHLDYOixWzD7P7notANswV4X-8zQFAcMsjH-zyEeT0vw' }
+            ]},
+            { name: 'Cusco, Peru', x: 470, y: 355, mode: 'flight', km: '3,100 km', videos: [
+              { title: 'Train Through the Clouds to Machu Picchu', ep: 'EP 03', views: '2.9M views', duration: '23:18', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAXi7Su8KA9nZD2lvWcqP4qSG1qbwH9h2nfUVI1mr7OnDPWpkKkJt7ukO4VxYs4GQ_zd_dUn5vHVGVFMr_Q9A_1oc-Ie9GY7aDArB1ST-38yKqtfidFJ3HWB1K1pV1W0ivNNb6d2Vsquhul7R_lmMD2zU8b4qchOlRRD4r-Dyiu4mUMPq4Vv05staXMSZjoYvlXkoS9nLgbmoMUkBbapo3LtUpxOUHNNkh0Vb2LaH4Xdw1WG-eccH2alaOLkjc' }
+            ]},
+            { name: 'Rio de Janeiro, Brazil', x: 615, y: 355, mode: 'flight', km: '3,100 km', videos: [
+              { title: 'Hang Gliding Over Rio’s Beaches', ep: 'EP 04', views: '5.1M views', duration: '19:18', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAIzsPF_6_5lejeOKQh9JgAZSdmDuKr5qwo5vrHMoU-N0TXqtAJkieMQR1zuk6WciEoUSMuAzoNs94zql0hef1aFL5qEyJU9bQ123y2jgZuJsrKZvHL14May11KYfapzEnfrssWF-tebsZoJKSM3Z-glf6-Dfld0lAMi941oPQH2pE1mVa7s0YHRsUx35_FAPuiZS4bLdj5YmHDdo7O5PQasenFQ0HyyS4yuFgriWuV2rDFBeu1k8jeI0qX' }
+            ]}
+          ]
+        }
+      };
+
+      let activeContinent = 'asia';
+      let selectedStopIdx = 0;
+      let isPlaying = true;
+      let speed = 1;
+      let routeProgress = 0; // 0 to stops.length - 1
+      let xp = 4850;
+
+      const canvas = document.getElementById('continent-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function drawMap() {
+        const data = CONTINENTS_DATA[activeContinent];
+        const stops = data.stops;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Ocean Waves Pattern
+        ctx.strokeStyle = 'rgba(0, 93, 144, 0.14)';
+        ctx.lineWidth = 2;
+        for (let y = 30; y < canvas.height; y += 45) {
+          ctx.beginPath();
+          for (let x = 0; x <= canvas.width; x += 40) {
+            const wy = y + Math.sin((x + routeProgress * 25) * 0.03) * 4;
+            if (x === 0) ctx.moveTo(x, wy);
+            else ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+        }
+
+        // Stylized Cartoon Landmasses
+        data.landPolys.forEach(poly => {
+          // Drop shadow
+          ctx.save();
+          ctx.beginPath();
+          poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x + 4, y + 6) : ctx.lineTo(x + 4, y + 6));
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(24, 28, 32, 0.18)';
+          ctx.fill();
+          ctx.restore();
+
+          // Land fill
+          ctx.beginPath();
+          poly.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+          ctx.closePath();
+          ctx.fillStyle = '#3BA181';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#181C20';
+          ctx.stroke();
+        });
+
+        // Draw Base Dashed Route Lines
+        for (let i = 0; i < stops.length - 1; i++) {
+          const a = stops[i];
+          const b = stops[i + 1];
+          const mx = (a.x + b.x) / 2;
+          const my = (a.y + b.y) / 2 - 42;
+
+          // Background dashed path
+          ctx.save();
+          ctx.setLineDash([8, 8]);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(mx, my, b.x, b.y);
+          ctx.stroke();
+          ctx.restore();
+
+          // Highlighted active leg
+          const legIndex = Math.floor(routeProgress);
+          if (i < legIndex || i === legIndex) {
+            const tMax = i < legIndex ? 1 : routeProgress - legIndex;
+            ctx.save();
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = '#FE694C';
+            ctx.beginPath();
+            for (let t = 0; t <= tMax; t += 0.04) {
+              const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
+              const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
+              if (t === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // Draw Moving Traveler Marker along current Bezier leg
+        const legIdx = Math.min(Math.floor(routeProgress), stops.length - 2);
+        const t = Math.min(1, Math.max(0, routeProgress - legIdx));
+        const a = stops[legIdx];
+        const b = stops[legIdx + 1];
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2 - 42;
+        const curX = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
+        const curY = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
+
+        document.getElementById('current-leg-label').textContent = `${a.name.split(',')[0]} → ${b.name.split(',')[0]}`;
+
+        // Draw Stop Sticker Pins
+        stops.forEach((s, idx) => {
+          const isSelected = idx === selectedStopIdx;
+          const r = isSelected ? 17 : 13;
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y + 3, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#181C20';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = isSelected ? '#FFD166' : '#005D90';
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+
+          ctx.fillStyle = isSelected ? '#2E1E00' : '#FFFFFF';
+          ctx.font = 'bold 12px Fredoka, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(idx + 1), s.x, s.y + 0.5);
+
+          // City Pill Label
+          const short = s.name.split(',')[0];
+          ctx.font = '600 12px Fredoka, sans-serif';
+          const tw = ctx.measureText(short).width + 16;
+          ctx.fillStyle = isSelected ? '#FFD166' : '#FFFFFF';
+          ctx.strokeStyle = '#181C20';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(s.x - tw / 2, s.y + r + 6, tw, 22, 11);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#181C20';
+          ctx.fillText(short, s.x, s.y + r + 17.5);
+        });
+
+        // Draw Moving Airplane / Traveler Sticker on top
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(curX, curY, 14, 0, Math.PI * 2);
+        ctx.fillStyle = '#FE694C';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 13px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('✈', curX, curY + 1);
+        ctx.restore();
+      }
+
+      function tick() {
+        const maxLeg = CONTINENTS_DATA[activeContinent].stops.length - 1;
+        if (isPlaying) {
+          routeProgress += 0.006 * speed;
+          if (routeProgress >= maxLeg) routeProgress = 0;
+        }
+        drawMap();
+        requestAnimationFrame(tick);
+      }
+
+      function renderSidebar() {
+        const data = CONTINENTS_DATA[activeContinent];
+        const stops = data.stops;
+        const activeStop = stops[selectedStopIdx];
+
+        document.getElementById('map-title').textContent = data.title;
+        document.getElementById('map-stats-badge').querySelector('span').textContent = data.stats;
+        document.getElementById('route-progress-pill').querySelector('span').textContent = `${selectedStopIdx + 1} / ${stops.length}`;
+
+        const stopsList = document.getElementById('stops-list');
+        stopsList.innerHTML = stops.map((s, idx) => {
+          const isSel = idx === selectedStopIdx;
+          return `
+            <button
+              type="button"
+              data-stop-idx="${idx}"
+              class="stop-row w-full p-gutter-sm rounded-md border-2 flex items-center justify-between text-left transition-colors duration-state-change ${isSel ? 'bg-sand-gold text-on-sand-gold border-light-on-surface sticker-shadow-sm' : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-on-surface'}"
+            >
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-6 h-6 rounded-full bg-light-surface-container-lowest border border-light-on-surface flex items-center justify-center">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface tabular-nums">${idx + 1}</span>
+                </span>
+                <span data-design-text-token="title-md" class="font-title text-title-md">${s.name}</span>
+              </div>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">${s.km}</span>
+            </button>
+          `;
+        }).join('');
+
+        stopsList.querySelectorAll('.stop-row').forEach(row => {
+          row.addEventListener('click', () => {
+            selectedStopIdx = Number(row.dataset.stopIdx);
+            routeProgress = Math.min(selectedStopIdx, stops.length - 1.01);
+            renderSidebar();
+          });
+        });
+
+        // Episodes for selected stop
+        document.getElementById('stop-playlist-title').textContent = activeStop.name;
+        document.getElementById('stop-ep-badge').textContent = `${activeStop.videos.length} ${activeStop.videos.length === 1 ? 'Vlog' : 'Vlogs'}`;
+
+        const epList = document.getElementById('episodes-list');
+        epList.innerHTML = activeStop.videos.map((v, vIdx) => `
+          <div
+            role="button"
+            tabindex="0"
+            data-vid-idx="${vIdx}"
+            class="ep-card p-gutter-sm rounded-md bg-light-surface-container-low border-2 border-light-on-surface sticker-shadow-sm hover:-translate-y-0.5 transition-transform duration-state-change cursor-pointer flex items-center gap-gutter-sm"
+          >
+            <img src="${v.thumb}" alt="${v.title}" class="w-24 h-16 rounded-sm object-cover border border-light-on-surface shrink-0" />
+            <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="px-gutter-sm py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">${v.ep}</span>
+                </span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant tabular-nums">${v.views}</span>
+              </div>
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface leading-snug">${v.title}</h3>
+            </div>
+          </div>
+        `).join('');
+
+        const modal = document.getElementById('video-modal');
+        epList.querySelectorAll('.ep-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const v = activeStop.videos[Number(card.dataset.vidIdx)];
+            document.getElementById('video-modal-meta').textContent = `${activeStop.name} • ${v.ep}`;
+            document.getElementById('video-modal-title').textContent = v.title;
+            document.getElementById('video-modal-thumb').src = v.thumb;
+            document.getElementById('video-modal-views').textContent = `${v.views} • ${v.duration}`;
+            modal.showModal();
+          });
+        });
+      }
+
+      // Interactions
+      document.querySelectorAll('.continent-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeContinent = tab.dataset.continent;
+          selectedStopIdx = 0;
+          routeProgress = 0;
+          document.querySelectorAll('.continent-tab').forEach(t => {
+            t.className = t === tab
+              ? 'continent-tab px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface transition-colors duration-state-change'
+              : 'continent-tab px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change';
+          });
+          renderSidebar();
+        });
+      });
+
+      document.getElementById('play-route-btn').addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        document.getElementById('play-route-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+        document.getElementById('play-route-label').textContent = isPlaying ? 'Animating Route' : 'Paused';
+      });
+
+      document.getElementById('speed-btn').addEventListener('click', (e) => {
+        speed = speed === 1 ? 2 : 1;
+        e.currentTarget.querySelector('span').textContent = `${speed}x`;
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+        const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+        const stops = CONTINENTS_DATA[activeContinent].stops;
+        stops.forEach((s, idx) => {
+          if (Math.hypot(mx - s.x, my - s.y) < 26) {
+            selectedStopIdx = idx;
+            routeProgress = Math.min(idx, stops.length - 1.01);
+            renderSidebar();
+          }
+        });
+      });
+
+      document.getElementById('close-video-modal').addEventListener('click', () => document.getElementById('video-modal').close());
+      document.getElementById('claim-xp-btn').addEventListener('click', () => {
+        xp += 150;
+        document.getElementById('xp-counter').textContent = `${xp.toLocaleString()} XP`;
+        document.getElementById('video-modal').close();
+      });
+
+      renderSidebar();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+
+</body></html>

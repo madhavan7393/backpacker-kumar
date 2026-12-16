@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aloha Atlas — Mobile Explorer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sand-gold': '#FFD166',
+        'on-sand-gold': '#2E1E00',
+        'lagoon-sky': '#8EE3EF',
+        'on-lagoon-sky': '#002B36',
+        'light-primary': '#005D90',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0077B6',
+        'light-on-primary-container': '#F3F7FF',
+        'light-secondary': '#AF3019',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE694C',
+        'light-on-secondary-container': '#650B00',
+        'light-tertiary': '#00664D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#058163',
+        'light-on-tertiary-container': '#DEFFEF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FF',
+        'light-on-background': '#181C20',
+        'light-surface': '#F7F9FF',
+        'light-surface-dim': '#D7DAE0',
+        'light-surface-bright': '#F7F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F9',
+        'light-surface-container': '#EBEEF4',
+        'light-surface-container-high': '#E6E8EE',
+        'light-surface-container-highest': '#E0E2E8',
+        'light-on-surface': '#181C20',
+        'light-surface-variant': '#DCE3EE',
+        'light-on-surface-variant': '#404850',
+        'light-outline': '#707881',
+        'light-outline-variant': '#BFC7D1',
+        'light-inverse-surface': '#2D3135',
+        'light-inverse-on-surface': '#EEF1F6',
+        'light-inverse-primary': '#94CCFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#94CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#0077B6',
+        'dark-on-primary-container': '#F3F7FF',
+        'dark-secondary': '#FFB4A5',
+        'dark-on-secondary': '#650B00',
+        'dark-secondary-container': '#901904',
+        'dark-on-secondary-container': '#FF9F8C',
+        'dark-tertiary': '#76D9B5',
+        'dark-on-tertiary': '#003829',
+        'dark-tertiary-container': '#058163',
+        'dark-on-tertiary-container': '#DEFFEF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101418',
+        'dark-on-background': '#E0E2E8',
+        'dark-surface': '#101418',
+        'dark-surface-dim': '#101418',
+        'dark-surface-bright': '#36393E',
+        'dark-surface-container-lowest': '#0B0F12',
+        'dark-surface-container-low': '#181C20',
+        'dark-surface-container': '#1C2024',
+        'dark-surface-container-high': '#272A2F',
+        'dark-surface-container-highest': '#31353A',
+        'dark-on-surface': '#E0E2E8',
+        'dark-surface-variant': '#404850',
+        'dark-on-surface-variant': '#BFC7D1',
+        'dark-outline': '#8A919B',
+        'dark-outline-variant': '#404850',
+        'dark-inverse-surface': '#E0E2E8',
+        'dark-inverse-on-surface': '#2D3135',
+        'dark-inverse-primary': '#006399',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Fredoka"', 'sans-serif'],
+        'body': ['"Fredoka"', 'sans-serif'],
+        'label': ['"Fredoka"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&amp;family=Fredoka:wght@400;500;600;700&amp;family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sticker-shadow {
+      box-shadow: 0 3px 0 #181C20;
+    }
+    .sticker-shadow-sm {
+      box-shadow: 0 2px 0 #181C20;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    dialog::backdrop { background: rgba(24, 28, 32, 0.58); }
+  </style>
+</head>
+<body class="min-h-[884px] bg-light-surface text-light-on-surface font-body overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="relative min-h-[884px] w-full flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Hawaiian Cartoon Island Backdrop -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrC0tb5yvmnJfBF9XzJNhZurbRjyqBu7EN6ZloczbkgJ7usr8k_O0DD232Wnw15Hy2LhIDw1duHK25UMRmcrryQdxDZkmmFHHMkFhej4qg4ixH16LqZh9Lfmlc6Nzulc1a5ilayyTHkbFjJdONXfwFMeIhBTFgWrRpiQ5PzOmjSGLuv6K56w6z8z6dnRwP68hNZn_pwYTRzlp0G6VeIg4SaZI3sm_d3LEv4vGFDwkWiVuAUqXy5gwdP_w0obwZSi1J4_xQ" alt="Sunny Hawaiian cartoon island beaches and mountains" class="w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-lagoon-sky/30 via-transparent to-light-primary/25"></div>
+    </div>
+
+    <!-- Compact Mobile Header -->
+    <header class="relative z-20 px-gutter-md pt-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm bg-light-surface-container-lowest border-2 border-light-on-surface rounded-full pl-1 pr-gutter-md py-1 sticker-shadow">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrASNp9G9Xaqp67zQc46wRUisve4pc8XgTSn-KQB1pl3Q48AR1MelUz9TNyEYZ6g28v9uDP7GomO-WS4yWeYuzjK5-4NnstNWNrXJjdrqtnzqvWHLbCMIM0DJRUFPFAIyfpsV7Kq_G9T_rvnTYmjB4jUuwFuaHtHrrFX9TmaGWZX1qfq8ju-g5IWVHBmCTEHjO7biQBxEg00qIll7b0B37JkQfhmwsxT_jdS3b30sKub8w8ouYAIarmdZg" alt="Kai Ventures avatar" class="w-8 h-8 rounded-full object-cover border-2 border-light-on-surface">
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface whitespace-nowrap">Kai&#39;s Atlas</span>
+      </div>
+
+      <button id="random-trip-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">casino</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm whitespace-nowrap">Spin Trip</span>
+      </button>
+    </header>
+
+    <!-- Horizontally Scrollable Continent Chips -->
+    <div class="relative z-20 px-gutter-md pt-gutter-sm flex items-center gap-gutter-xs overflow-x-auto no-scrollbar">
+      <button type="button" data-continent="all" class="m-continent px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">All</span>
+      </button>
+      <button type="button" data-continent="oceania" class="m-continent px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Hawaii</span>
+      </button>
+      <button type="button" data-continent="asia" class="m-continent px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Asia</span>
+      </button>
+      <button type="button" data-continent="europe" class="m-continent px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Europe</span>
+      </button>
+      <button type="button" data-continent="americas" class="m-continent px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface shrink-0">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Americas</span>
+      </button>
+    </div>
+
+    <!-- Center Interactive Touch Globe -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-gutter-md py-gutter-sm gap-gutter-sm">
+      <div class="relative w-[290px] h-[290px] flex items-center justify-center">
+        <canvas id="mobile-globe" width="290" height="290" class="w-full h-full select-none touch-none" aria-label="Interactive mobile travel globe"></canvas>
+      </div>
+
+      <!-- Bottom Playlist Sheet Card -->
+      <section aria-label="Destination YouTube playlist" class="w-full rounded-xl bg-light-surface-container-lowest/95 border-2 border-light-on-surface sticker-shadow p-gutter-md flex flex-col gap-gutter-sm">
+        <header class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col min-w-0">
+            <span id="m-continent-label" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary uppercase">Oceania • USA</span>
+            <h1 id="m-place-title" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface">Oahu &amp; Maui, Hawaii</h1>
+          </div>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface shrink-0">
+            <span id="m-ep-count" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">3 Vlogs</span>
+          </span>
+        </header>
+
+        <div id="m-playlist" class="flex flex-col gap-gutter-xs">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav aria-label="Mobile navigation" class="relative z-20 mx-gutter-md mb-gutter-md bg-light-surface-container-lowest border-2 border-light-on-surface rounded-full px-gutter-sm py-gutter-xs sticker-shadow flex items-center justify-around">
+      <span class="inline-flex flex-col items-center px-gutter-sm py-0.5 rounded-full bg-lagoon-sky text-on-lagoon-sky">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">public</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Globe</span>
+      </span>
+      <a href="../continent-explorer/ContinentExplorer.html" class="inline-flex flex-col items-center px-gutter-sm py-0.5 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">flight_takeoff</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Routes</span>
+      </a>
+      <a href="../sticker-book/StickerBook.html" class="inline-flex flex-col items-center px-gutter-sm py-0.5 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Stickers</span>
+      </a>
+      <a href="../trip-timeline/TripTimeline.html" class="inline-flex flex-col items-center px-gutter-sm py-0.5 text-light-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">timeline</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Timeline</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Mobile Video Player Modal -->
+  <dialog id="m-video-modal" class="w-[92%] max-w-sm rounded-xl bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow p-gutter-md">
+    <header class="flex items-start justify-between gap-gutter-sm mb-gutter-sm">
+      <div class="flex flex-col">
+        <span id="mv-meta" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary uppercase">Hawaii • EP 01</span>
+        <h2 id="mv-title" data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Surfing Waimea Bay at Dawn</h2>
+      </div>
+      <button id="mv-close" type="button" aria-label="Close video" class="w-9 h-9 rounded-full bg-light-surface-container-low border-2 border-light-on-surface flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+    <div class="relative rounded-lg overflow-hidden border-2 border-light-on-surface mb-gutter-sm">
+      <img id="mv-thumb" src="https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q" alt="Video preview" class="w-full aspect-video object-cover">
+      <div class="absolute inset-0 bg-light-scrim/30 flex items-center justify-center">
+        <span class="w-12 h-12 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-surface-container-lowest flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+        </span>
+      </div>
+    </div>
+    <p id="mv-views" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">2.4M views • 18:42</p>
+  </dialog>
+
+  <script data-stitch-original-script="649f548333883643===../../images/thumb_hawaii_surf.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||dd197abbccb27796===../../images/thumb_brazil_rio.jpg|||dd197abbccb27796===../../images/thumb_brazil_rio.jpg">
+    (function () {
+      const DESTINATIONS = [
+        {
+          id: 'hawaii', name: 'Oahu & Maui, Hawaii', shortName: 'Hawaii', continent: 'oceania', continentLabel: 'Oceania • USA', lat: 21.3, lon: -157.8,
+          videos: [
+            { title: 'Surfing Waimea Bay at Dawn', ep: 'EP 01', views: '2.4M views', duration: '18:42', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q' },
+            { title: 'Road to Hana Waterfalls', ep: 'EP 02', views: '1.9M views', duration: '22:15', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q' }
+          ]
+        },
+        {
+          id: 'japan', name: 'Tokyo & Mt. Fuji', shortName: 'Japan', continent: 'asia', continentLabel: 'Asia • Japan', lat: 35.6, lon: 139.7,
+          videos: [
+            { title: '24 Hours in Tokyo Alleys', ep: 'EP 01', views: '4.1M views', duration: '24:10', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-' },
+            { title: 'Cycling Lake Kawaguchiko', ep: 'EP 02', views: '2.8M views', duration: '19:33', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-' }
+          ]
+        },
+        {
+          id: 'italy', name: 'Amalfi Coast, Italy', shortName: 'Italy', continent: 'europe', continentLabel: 'Europe • Italy', lat: 40.6, lon: 14.6,
+          videos: [
+            { title: 'Vespa Road Trip Down Amalfi', ep: 'EP 01', views: '2.9M views', duration: '21:14', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw' },
+            { title: 'Capri Sea Caves Boat Day', ep: 'EP 02', views: '1.4M views', duration: '15:50', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw' }
+          ]
+        },
+        {
+          id: 'brazil', name: 'Rio de Janeiro, Brazil', shortName: 'Brazil', continent: 'americas', continentLabel: 'Americas • Brazil', lat: -22.9, lon: -43.2,
+          videos: [
+            { title: 'Hang Gliding Over Rio', ep: 'EP 01', views: '5.1M views', duration: '19:18', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAIzsPF_6_5lejeOKQh9JgAZSdmDuKr5qwo5vrHMoU-N0TXqtAJkieMQR1zuk6WciEoUSMuAzoNs94zql0hef1aFL5qEyJU9bQ123y2jgZuJsrKZvHL14May11KYfapzEnfrssWF-tebsZoJKSM3Z-glf6-Dfld0lAMi941oPQH2pE1mVa7s0YHRsUx35_FAPuiZS4bLdj5YmHDdo7O5PQasenFQ0HyyS4yuFgriWuV2rDFBeu1k8jeI0qX' },
+            { title: 'Ipanema Beach Soccer', ep: 'EP 02', views: '2.2M views', duration: '16:40', thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAIzsPF_6_5lejeOKQh9JgAZSdmDuKr5qwo5vrHMoU-N0TXqtAJkieMQR1zuk6WciEoUSMuAzoNs94zql0hef1aFL5qEyJU9bQ123y2jgZuJsrKZvHL14May11KYfapzEnfrssWF-tebsZoJKSM3Z-glf6-Dfld0lAMi941oPQH2pE1mVa7s0YHRsUx35_FAPuiZS4bLdj5YmHDdo7O5PQasenFQ0HyyS4yuFgriWuV2rDFBeu1k8jeI0qX' }
+          ]
+        }
+      ];
+
+      let selectedId = 'hawaii';
+      let activeContinent = 'all';
+      let rotLon = 157.8;
+      let rotLat = -18;
+      let targetLon = 157.8;
+      let targetLat = -18;
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      const canvas = document.getElementById('mobile-globe');
+      const ctx = canvas.getContext('2d');
+      const cx = 145;
+      const cy = 145;
+      const radius = 118;
+
+      const CONTINENTS = [
+        [[-168,65],[-140,70],[-125,60],[-105,68],[-80,62],[-65,50],[-75,35],[-82,25],[-95,28],[-105,20],[-85,10],[-78,9],[-90,15],[-110,23],[-125,40],[-135,55],[-165,60]],
+        [[-78,10],[-62,10],[-50,0],[-35,-6],[-38,-18],[-46,-25],[-58,-38],[-68,-54],[-75,-45],[-72,-20],[-80,-5]],
+        [[-10,36],[0,38],[5,43],[15,40],[22,38],[28,41],[32,48],[25,58],[18,65],[10,62],[5,58],[-5,54],[-10,44]],
+        [[-17,15],[-6,35],[10,37],[32,31],[42,12],[50,11],[40,-5],[35,-25],[20,-35],[14,-22],[10,-5],[0,5],[-15,10]],
+        [[35,42],[60,55],[90,68],[135,66],[165,62],[142,45],[128,36],[120,25],[108,15],[102,2],[96,16],[80,8],[70,22],[55,25],[40,35]],
+        [[114,-22],[130,-12],[145,-15],[153,-28],[145,-38],[130,-33],[116,-34]]
+      ];
+
+      function project(lon, lat) {
+        const phi = (lat * Math.PI) / 180;
+        const lam = ((lon + rotLon) * Math.PI) / 180;
+        const rotPhi = (rotLat * Math.PI) / 180;
+        const x1 = Math.cos(phi) * Math.sin(lam);
+        const y1 = Math.sin(phi);
+        const z1 = Math.cos(phi) * Math.cos(lam);
+        const y2 = y1 * Math.cos(rotPhi) - z1 * Math.sin(rotPhi);
+        const z2 = y1 * Math.sin(rotPhi) + z1 * Math.cos(rotPhi);
+        return { x: cx + x1 * radius, y: cy - y2 * radius, z: z2 };
+      }
+
+      function drawGlobe() {
+        ctx.clearRect(0, 0, 290, 290);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#181C20';
+        ctx.stroke();
+        ctx.restore();
+
+        const oceanGrad = ctx.createRadialGradient(cx - 35, cy - 35, 15, cx, cy, radius);
+        oceanGrad.addColorStop(0, '#8EE3EF');
+        oceanGrad.addColorStop(0.55, '#147DBC');
+        oceanGrad.addColorStop(1, '#005D90');
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.fillStyle = oceanGrad;
+        ctx.fill();
+        ctx.clip();
+
+        CONTINENTS.forEach(poly => {
+          const pts = poly.map(([lon, lat]) => project(lon, lat));
+          if (!pts.some(p => p.z > 0)) return;
+          ctx.beginPath();
+          pts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+          ctx.closePath();
+          ctx.fillStyle = '#3BA181';
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = '#003829';
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#181C20';
+        ctx.stroke();
+
+        const visible = DESTINATIONS.filter(d => activeContinent === 'all' || d.continent === activeContinent);
+        visible.forEach(dest => {
+          const p = project(dest.lon, dest.lat);
+          if (p.z <= 0.08) return;
+          const isSel = dest.id === selectedId;
+          const r = isSel ? 12 : 9;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? '#FFD166' : '#FE694C';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+        });
+      }
+
+      function tick() {
+        if (!isDragging) {
+          targetLon -= 0.12;
+          rotLon += (targetLon - rotLon) * 0.08;
+          rotLat += (targetLat - rotLat) * 0.08;
+        }
+        drawGlobe();
+        requestAnimationFrame(tick);
+      }
+
+      function focusDest(id) {
+        const dest = DESTINATIONS.find(d => d.id === id);
+        if (!dest) return;
+        selectedId = dest.id;
+        targetLon = -dest.lon;
+        targetLat = dest.lat * 0.7;
+
+        document.getElementById('m-continent-label').textContent = dest.continentLabel;
+        document.getElementById('m-place-title').textContent = dest.name;
+        document.getElementById('m-ep-count').textContent = `${dest.videos.length} Vlogs`;
+
+        const list = document.getElementById('m-playlist');
+        list.innerHTML = dest.videos.map((v, idx) => `
+          <button
+            type="button"
+            data-vid-idx="${idx}"
+            class="m-ep w-full text-left p-gutter-xs rounded-md bg-light-surface-container-low border-2 border-light-on-surface flex items-center gap-gutter-sm"
+          >
+            <img src="${v.thumb}" alt="${v.title}" class="w-20 h-12 rounded-sm object-cover border border-light-on-surface shrink-0" />
+            <div class="flex-1 min-w-0 flex flex-col">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">${v.ep} • ${v.views}</span>
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">${v.title}</span>
+            </div>
+          </button>
+        `).join('');
+
+        const modal = document.getElementById('m-video-modal');
+        list.querySelectorAll('.m-ep').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = dest.videos[Number(btn.dataset.vidIdx)];
+            document.getElementById('mv-meta').textContent = `${dest.shortName} • ${v.ep}`;
+            document.getElementById('mv-title').textContent = v.title;
+            document.getElementById('mv-thumb').src = v.thumb;
+            document.getElementById('mv-views').textContent = `${v.views} • ${v.duration}`;
+            modal.showModal();
+          });
+        });
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        rotLon += (e.clientX - lastX) * 0.55;
+        rotLat = Math.max(-55, Math.min(55, rotLat + (e.clientY - lastY) * 0.55));
+        targetLon = rotLon;
+        targetLat = rotLat;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = (e.clientX - rect.left) * (290 / rect.width);
+        const my = (e.clientY - rect.top) * (290 / rect.height);
+        for (const d of DESTINATIONS) {
+          const p = project(d.lon, d.lat);
+          if (p.z > 0.08 && Math.hypot(mx - p.x, my - p.y) < 20) {
+            focusDest(d.id);
+            break;
+          }
+        }
+      });
+
+      document.querySelectorAll('.m-continent').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeContinent = btn.dataset.continent;
+          document.querySelectorAll('.m-continent').forEach(b => {
+            b.className = b === btn
+              ? 'm-continent px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface shrink-0'
+              : 'm-continent px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface shrink-0';
+          });
+          if (activeContinent !== 'all') {
+            const match = DESTINATIONS.find(d => d.continent === activeContinent);
+            if (match) focusDest(match.id);
+          }
+        });
+      });
+
+      document.getElementById('random-trip-btn').addEventListener('click', () => {
+        const others = DESTINATIONS.filter(d => d.id !== selectedId);
+        focusDest(others[Math.floor(Math.random() * others.length)].id);
+      });
+      document.getElementById('mv-close').addEventListener('click', () => document.getElementById('m-video-modal').close());
+
+      focusDest('hawaii');
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+
+</body></html>

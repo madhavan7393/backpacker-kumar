@@ -1,0 +1,99 @@
+/* Aloha Atlas Design System - Backpacker Kumar World Map */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ink: #181C20;
+    --sticker-white: #FFFFFF;
+  }
+
+  .dark {
+    --ink: #0B0F12;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.sticker-shadow {
+  box-shadow: 0 4px 0 #181C20;
+}
+
+.sticker-shadow-lg {
+  box-shadow: 0 6px 0 #181C20;
+}
+
+.sticker-shadow-sm {
+  box-shadow: 0 2px 0 #181C20;
+}
+
+.die-cut-sticker {
+  border: 3px solid #FFFFFF;
+  outline: 2px solid #181C20;
+  box-shadow: 0 5px 0 rgba(24, 28, 32, 0.28);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.atlas-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.atlas-scroll::-webkit-scrollbar-thumb {
+  background: #BFC7D1;
+  border-radius: 9999px;
+}
+
+.dark .atlas-scroll::-webkit-scrollbar-thumb {
+  background: #404850;
+}
+
+@keyframes gentle-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentle-bob 4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes palm-sway {
+  0%, 100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+.animate-palm-sway {
+  transform-origin: bottom center;
+  animation: palm-sway 6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}

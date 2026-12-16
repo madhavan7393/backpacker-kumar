@@ -1,0 +1,151 @@
+import React, { useEffect, useState } from 'react';
+import { X, CheckCircle2, Search, MapPin } from 'lucide-react';
+import type { DestinationSeries } from '../types/atlas';
+
+interface PassportModalProps {
+  open: boolean;
+  destinations: DestinationSeries[];
+  countriesFilmedCount: number;
+  onClose: () => void;
+  onSelectDestination: (id: string) => void;
+}
+
+export const PassportModal: React.FC<PassportModalProps> = ({
+  open,
+  destinations,
+  countriesFilmedCount,
+  onClose,
+  onSelectDestination,
+}) => {
+  const [query, setQuery] = useState('');
+  const [continentFilter, setContinentFilter] = useState('all');
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const filtered = destinations.filter((d) => {
+    const q = query.trim().toLowerCase();
+    const matchQuery =
+      !q ||
+      d.shortName.toLowerCase().includes(q) ||
+      d.name.toLowerCase().includes(q) ||
+      d.continentLabel.toLowerCase().includes(q);
+    const matchCont = continentFilter === 'all' || d.continent === continentFilter;
+    return matchQuery && matchCont;
+  });
+
+  const progressPct = Math.min(100, Math.round((countriesFilmedCount / 195) * 100));
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="passport-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="w-full max-w-2xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-lg p-5 sm:p-6 flex flex-col gap-4 max-h-[88vh]">
+        <header className="flex items-start justify-between gap-3">
+          <div>
+            <span className="font-label text-xs font-semibold text-light-tertiary dark:text-dark-tertiary uppercase">
+              World Passport
+            </span>
+            <div className="flex items-baseline gap-2">
+              <h2 id="passport-title" className="font-headline text-3xl tabular-nums">
+                {countriesFilmedCount} of 195
+              </h2>
+              <span className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                countries mapped from playlists
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close passport"
+            className="w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </header>
+
+        {/* Progress Bar */}
+        <div className="w-full h-3.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-on-surface overflow-hidden">
+          <div
+            className="h-full bg-light-tertiary-container rounded-full"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Search + Filter */}
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search country or season..."
+              className="w-full pl-9 pr-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
+            />
+          </label>
+
+          {(['all', 'asia', 'africa', 'oceania', 'americas', 'europe'] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setContinentFilter(c)}
+              className={`px-3 py-1 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold capitalize cursor-pointer ${
+                continentFilter === c
+                  ? 'bg-light-primary text-light-on-primary'
+                  : 'bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
+        {/* Country List */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto atlas-scroll pr-1">
+          {filtered.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => {
+                onSelectDestination(d.id);
+                onClose();
+              }}
+              className="p-2.5 rounded-md border-2 border-light-on-surface bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-lagoon-sky/40 flex items-center justify-between text-left cursor-pointer transition-colors duration-150"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <CheckCircle2 className="w-4 h-4 text-light-tertiary dark:text-dark-tertiary shrink-0" />
+                <div className="flex flex-col min-w-0">
+                  <span className="font-title text-sm font-semibold truncate">{d.shortName}</span>
+                  <span className="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                    {d.seasonLabel} · {d.videos.length} videos
+                  </span>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 font-label text-xs font-semibold text-light-primary dark:text-dark-primary shrink-0">
+                <MapPin className="w-3.5 h-3.5" />
+                Fly
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

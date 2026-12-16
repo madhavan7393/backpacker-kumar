@@ -1,0 +1,643 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aloha Atlas — YouTube Series Theater</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sand-gold': '#FFD166',
+        'on-sand-gold': '#2E1E00',
+        'lagoon-sky': '#8EE3EF',
+        'on-lagoon-sky': '#002B36',
+        'light-primary': '#005D90',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0077B6',
+        'light-on-primary-container': '#F3F7FF',
+        'light-secondary': '#AF3019',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE694C',
+        'light-on-secondary-container': '#650B00',
+        'light-tertiary': '#00664D',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#058163',
+        'light-on-tertiary-container': '#DEFFEF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F9FF',
+        'light-on-background': '#181C20',
+        'light-surface': '#F7F9FF',
+        'light-surface-dim': '#D7DAE0',
+        'light-surface-bright': '#F7F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F4F9',
+        'light-surface-container': '#EBEEF4',
+        'light-surface-container-high': '#E6E8EE',
+        'light-surface-container-highest': '#E0E2E8',
+        'light-on-surface': '#181C20',
+        'light-surface-variant': '#DCE3EE',
+        'light-on-surface-variant': '#404850',
+        'light-outline': '#707881',
+        'light-outline-variant': '#BFC7D1',
+        'light-inverse-surface': '#2D3135',
+        'light-inverse-on-surface': '#EEF1F6',
+        'light-inverse-primary': '#94CCFF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#94CCFF',
+        'dark-on-primary': '#003352',
+        'dark-primary-container': '#0077B6',
+        'dark-on-primary-container': '#F3F7FF',
+        'dark-secondary': '#FFB4A5',
+        'dark-on-secondary': '#650B00',
+        'dark-secondary-container': '#901904',
+        'dark-on-secondary-container': '#FF9F8C',
+        'dark-tertiary': '#76D9B5',
+        'dark-on-tertiary': '#003829',
+        'dark-tertiary-container': '#058163',
+        'dark-on-tertiary-container': '#DEFFEF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101418',
+        'dark-on-background': '#E0E2E8',
+        'dark-surface': '#101418',
+        'dark-surface-dim': '#101418',
+        'dark-surface-bright': '#36393E',
+        'dark-surface-container-lowest': '#0B0F12',
+        'dark-surface-container-low': '#181C20',
+        'dark-surface-container': '#1C2024',
+        'dark-surface-container-high': '#272A2F',
+        'dark-surface-container-highest': '#31353A',
+        'dark-on-surface': '#E0E2E8',
+        'dark-surface-variant': '#404850',
+        'dark-on-surface-variant': '#BFC7D1',
+        'dark-outline': '#8A919B',
+        'dark-outline-variant': '#404850',
+        'dark-inverse-surface': '#E0E2E8',
+        'dark-inverse-on-surface': '#2D3135',
+        'dark-inverse-primary': '#006399',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Boogaloo"', 'sans-serif'],
+        'headline': ['"Boogaloo"', 'sans-serif'],
+        'title': ['"Fredoka"', 'sans-serif'],
+        'body': ['"Fredoka"', 'sans-serif'],
+        'label': ['"Fredoka"', 'sans-serif'],
+        'mono': ['"Fragment Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Boogaloo&amp;family=Fredoka:wght@400;500;600;700&amp;family=Fragment+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .sticker-shadow {
+      box-shadow: 0 4px 0 #181C20;
+    }
+    .sticker-shadow-lg {
+      box-shadow: 0 6px 0 #181C20;
+    }
+    .sticker-shadow-sm {
+      box-shadow: 0 2px 0 #181C20;
+    }
+    .die-cut-sticker {
+      border: 3px solid #FFFFFF;
+      outline: 2px solid #181C20;
+      box-shadow: 0 5px 0 rgba(24, 28, 32, 0.28);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .atlas-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .atlas-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .atlas-scroll::-webkit-scrollbar-thumb {
+      background: #BFC7D1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="relative min-h-[1024px] w-full flex flex-col overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Hawaiian Cartoon Island Backdrop -->
+    <div class="absolute inset-0 z-0 pointer-events-none select-none">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCmq_bbGI4DEZHjeLssy1fbTfkBfMzm7m3TJy5ksLQ54dllWMg2VAhMBVOdcGI3rUZuXJYBGTB3gVWP4W8r7PhNMS1IPEXe1Qx4lmU-5F9atT9gurmKgS9i4sVp26EnLnkBjNG3IdaJXvk1XITiVnCph09nyvHMLpnnXdSeeD9Lsp_MF_nGlUnFCUYewPmWq_mmnsz6-cFjiJo8u3_MX82DWUt6eiSICXJphqhNGY9bBdO96mWXUUE1SiyLKosSIMUEXg" alt="Sunny Hawaiian cartoon island beaches, turquoise lagoon, and volcanic mountains" class="w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-lagoon-sky/30 via-light-surface/15 to-light-primary/20"></div>
+    </div>
+
+    <!-- Top Gamified Navigation Bar (matching Aloha Atlas shell) -->
+    <header class="relative z-20 px-page-margin pt-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm bg-light-surface-container-lowest border-2 border-light-on-surface rounded-full pl-gutter-xs pr-gutter-md py-gutter-xs sticker-shadow">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrASNp9G9Xaqp67zQc46wRUisve4pc8XgTSn-KQB1pl3Q48AR1MelUz9TNyEYZ6g28v9uDP7GomO-WS4yWeYuzjK5-4NnstNWNrXJjdrqtnzqvWHLbCMIM0DJRUFPFAIyfpsV7Kq_G9T_rvnTYmjB4jUuwFuaHtHrrFX9TmaGWZX1qfq8ju-g5IWVHBmCTEHjO7biQBxEg00qIll7b0B37JkQfhmwsxT_jdS3b30sKub8w8ouYAIarmdZg" alt="Kai Ventures cartoon avatar" class="w-10 h-10 rounded-full object-cover border-2 border-light-on-surface">
+        <div class="flex flex-col">
+          <div class="flex items-center gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Kai&#39;s World Map</span>
+            <span class="px-gutter-sm py-0.5 rounded-full bg-light-secondary text-light-on-secondary border border-light-on-surface">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">THEATER</span>
+            </span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">YouTube Series Player</span>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <nav aria-label="View switcher" class="flex flex-wrap items-center gap-gutter-sm bg-light-surface-container-lowest/95 border-2 border-light-on-surface rounded-full px-gutter-sm py-gutter-xs sticker-shadow">
+        <a href="../aloha-atlas-globe/AlohaAtlasGlobe.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">public</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">3D Globe</span>
+        </a>
+        <a href="../continent-explorer/ContinentExplorer.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md text-light-tertiary" aria-hidden="true">flight_takeoff</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Route Map</span>
+        </a>
+        <a href="../sticker-book/StickerBook.html" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-transparent hover:border-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md text-light-secondary" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Sticker Book</span>
+        </a>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_circle</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Theater</span>
+        </span>
+      </nav>
+
+      <!-- Playlist Selector Quick Pill -->
+      <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">playlist_play</span>
+        <span id="header-series-count" data-design-text-token="label-lg" class="font-label text-label-lg tabular-nums">5 Country Series</span>
+      </div>
+    </header>
+
+    <!-- Series Switcher Strip -->
+    <div class="relative z-20 px-page-margin pt-gutter-md max-w-6xl w-full mx-auto flex flex-wrap items-center gap-gutter-sm">
+      <button type="button" data-series="hawaii" class="series-pill px-gutter-md py-gutter-xs rounded-full bg-light-on-surface text-light-surface-container-lowest border-2 border-light-on-surface sticker-shadow-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Hawaii Series</span>
+      </button>
+      <button type="button" data-series="japan" class="series-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:bg-lagoon-sky">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Japan Quest</span>
+      </button>
+      <button type="button" data-series="italy" class="series-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:bg-lagoon-sky">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Amalfi Coast</span>
+      </button>
+      <button type="button" data-series="iceland" class="series-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:bg-lagoon-sky">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Iceland Falls</span>
+      </button>
+      <button type="button" data-series="brazil" class="series-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:bg-lagoon-sky">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Rio Beach Run</span>
+      </button>
+    </div>
+
+    <!-- Main Theater Grid -->
+    <main class="relative z-10 flex-1 px-page-margin py-gutter-md max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 items-start gap-gutter-lg">
+      <!-- Left/Center (8 cols): Video Player Stage + Chapter Stickers -->
+      <section aria-label="YouTube video theater" class="lg:col-span-8 flex flex-col gap-gutter-md">
+        <!-- Video Frame Card -->
+        <div class="rounded-xl bg-light-surface-container-lowest border-2 border-light-on-surface sticker-shadow-lg overflow-hidden flex flex-col">
+          <div class="relative aspect-video bg-light-inverse-surface">
+            <img id="player-thumb" src="https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q" alt="Active YouTube episode preview" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-light-scrim/25 flex items-center justify-center">
+              <button id="play-btn" type="button" aria-label="Play or pause episode" class="w-20 h-20 rounded-full bg-light-secondary text-light-on-secondary border-4 border-light-surface-container-lowest sticker-shadow-lg flex items-center justify-center hover:scale-105 transition-transform duration-state-change">
+                <span id="play-icon" class="material-symbols-outlined text-display-lg" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+              </button>
+            </div>
+
+            <!-- Top-Left Episode Sticker -->
+            <div class="absolute top-4 left-4 die-cut-sticker -rotate-2 bg-sand-gold text-on-sand-gold px-gutter-md py-gutter-xs rounded-full">
+              <span id="player-ep-badge" data-design-text-token="label-lg" class="font-label text-label-lg">EP 01 • Hawaii</span>
+            </div>
+
+            <!-- Bottom Scrub Bar Overlay -->
+            <div class="absolute bottom-3 left-3 right-3 bg-light-inverse-surface/90 text-light-inverse-on-surface px-gutter-md py-gutter-sm rounded-lg flex flex-col gap-gutter-xs">
+              <div class="w-full h-2 rounded-full bg-light-surface-variant/40 overflow-hidden">
+                <div id="scrub-fill" class="h-full bg-sand-gold w-1/3 rounded-full"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span id="player-chapter-now" data-design-text-token="label-sm" class="font-label text-label-sm">Chapter: Waimea Bay Dawn</span>
+                <span id="player-time" data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums">06:14 / 18:42</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Episode Info & Prev/Next Controls -->
+          <div class="p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs flex-1 min-w-0">
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="player-meta" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-primary tabular-nums">2.4M views • Uploaded Dec 2026</span>
+                </div>
+                <h1 id="player-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Surfing Waimea Bay at Dawn</h1>
+              </div>
+
+              <div class="flex items-center gap-gutter-xs shrink-0">
+                <button id="prev-ep-btn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:bg-sand-gold">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Prev</span>
+                </button>
+                <button id="next-ep-btn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary border-2 border-light-on-surface sticker-shadow-sm">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Next Ep</span>
+                </button>
+              </div>
+            </div>
+
+            <p id="player-desc" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              Catching first light on the North Shore before hiking up to the emerald ridge overlooking Kahana Valley.
+            </p>
+
+            <!-- Clickable Chapter Location Stickers -->
+            <div class="pt-gutter-xs flex flex-wrap items-center gap-gutter-sm">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase">Jump to Chapter:</span>
+              <div id="chapter-stickers" class="flex flex-wrap items-center gap-gutter-sm">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column (4 cols): YouTube Playlist Queue + Trip Telemetry -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+        <!-- Playlist Queue Card -->
+        <section aria-label="YouTube playlist queue" class="rounded-xl bg-light-surface-container-lowest/95 border-2 border-light-on-surface sticker-shadow-lg p-gutter-md flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between border-b-2 border-light-surface-variant pb-gutter-sm">
+            <div class="flex flex-col">
+              <span id="queue-country" data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary uppercase">Oceania • USA</span>
+              <h2 id="queue-title" data-design-text-token="headline-md" class="font-title text-headline-md text-light-on-surface">Oahu &amp; Maui, Hawaii</h2>
+            </div>
+            <span class="die-cut-sticker rotate-3 bg-lagoon-sky text-on-lagoon-sky px-gutter-sm py-0.5 rounded-md">
+              <span id="queue-views" data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">5.8M views</span>
+            </span>
+          </header>
+
+          <div id="queue-list" class="flex flex-col gap-gutter-sm max-h-80 overflow-y-auto atlas-scroll pr-gutter-xs">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- YouTube Trip Coordinates Card -->
+        <article class="rounded-xl bg-light-surface-container-lowest/95 border-2 border-light-on-surface sticker-shadow-lg p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Filmed Coordinates</span>
+            <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">location_on</span>
+          </div>
+          <div class="bg-light-surface-container-low rounded-lg border-2 border-light-outline-variant p-gutter-sm flex items-center justify-between">
+            <span id="coord-text" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">21.3069° N, 157.8583° W</span>
+            <a href="../aloha-atlas-globe/AlohaAtlasGlobe.html" class="px-gutter-sm py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Pin on Globe</span>
+            </a>
+          </div>
+        </article>
+      </aside>
+    </main>
+  </div>
+
+  <script data-stitch-original-script="649f548333883643===../../images/thumb_hawaii_surf.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||649f548333883643===../../images/thumb_hawaii_surf.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||b991f4ea29d681e0===../../images/thumb_japan_neon.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||fce63396a3cc4ce0===../../images/thumb_italy_coast.jpg|||6d45ca8dcf0e3de0===../../images/thumb_iceland_falls.jpg|||dd197abbccb27796===../../images/thumb_brazil_rio.jpg|||dd197abbccb27796===../../images/thumb_brazil_rio.jpg">
+    (function () {
+      const SERIES = {
+        hawaii: {
+          country: 'Oceania • USA',
+          title: 'Oahu & Maui, Hawaii',
+          totalViews: '5.8M views',
+          coords: '21.3069° N, 157.8583° W',
+          episodes: [
+            {
+              ep: 'EP 01',
+              title: 'Surfing Waimea Bay at Dawn',
+              views: '2.4M views • Uploaded Dec 2026',
+              duration: '18:42',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q',
+              desc: 'Catching first light on the North Shore before hiking up to the emerald ridge overlooking Kahana Valley.',
+              chapters: [
+                { time: '00:00', label: 'Waimea Bay Dawn', pct: '12%' },
+                { time: '06:14', label: 'North Shore Reef', pct: '35%' },
+                { time: '12:40', label: 'Kahana Ridge Hike', pct: '70%' }
+              ]
+            },
+            {
+              ep: 'EP 02',
+              title: 'Road to Hana: 7 Secret Waterfalls',
+              views: '1.9M views • Uploaded Dec 2026',
+              duration: '22:15',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q',
+              desc: 'Camping in a vintage campervan along Maui’s lush bamboo forests and black sand beaches.',
+              chapters: [
+                { time: '00:00', label: 'Twin Falls Start', pct: '10%' },
+                { time: '09:30', label: 'Bamboo Forest', pct: '45%' },
+                { time: '16:20', label: 'Black Sand Cove', pct: '78%' }
+              ]
+            },
+            {
+              ep: 'EP 03',
+              title: 'Volcano Crater Sunrise Trek',
+              views: '1.5M views • Uploaded Nov 2026',
+              duration: '16:08',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBGOmDWQpxZG7Wchj2meAVz9E7-DnbWmVJLn70TChw8V5FJiO69M1N38Q4XPmwwxX5cPorzVQEsxo5FxOqra8hPHONYnT_NETrS6I1wakB57xY_zvYLK-YwJFmSYfElIMJWGXyMlXBqS7Dk-hAi80-tksTx33GWKy1Kpr_SMfb66U6__P17ntwNgqLocuoeuuChbcOEXKkyh-RaU4-qPGkLdxbqL1Eld8OObA9KoFXASicGBSK6rMBBjOsE_Q',
+              desc: 'Above the clouds at Haleakala followed by fresh malasadas in Paia town.',
+              chapters: [
+                { time: '00:00', label: 'Haleakala Summit', pct: '15%' },
+                { time: '08:10', label: 'Lava Trail', pct: '52%' }
+              ]
+            }
+          ]
+        },
+        japan: {
+          country: 'Asia • Japan',
+          title: 'Tokyo & Mt. Fuji, Japan',
+          totalViews: '6.9M views',
+          coords: '35.6762° N, 139.6503° E',
+          episodes: [
+            {
+              ep: 'EP 01',
+              title: '24 Hours in Tokyo Street Food Alleys',
+              views: '4.1M views • Uploaded Nov 2026',
+              duration: '24:10',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-',
+              desc: 'Exploring Omoide Yokocho yakitori stalls, Tsukiji outer market, and late-night arcades.',
+              chapters: [
+                { time: '00:00', label: 'Tsukiji Breakfast', pct: '14%' },
+                { time: '10:05', label: 'Shinjuku Lanterns', pct: '48%' },
+                { time: '18:30', label: 'Shibuya Arcade', pct: '80%' }
+              ]
+            },
+            {
+              ep: 'EP 02',
+              title: 'Cycling Around Lake Kawaguchiko',
+              views: '2.8M views • Uploaded Nov 2026',
+              duration: '19:33',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrD4c8ZkSLuouakqfOX6mO04jxYo1CQXOqXRcFZlSieiKcNwSUuLlQEm9YRKrXKElSSem7Fje2vcDiEqBxKWL_le_uYv8K_-PBZy4jlBMZBBss5FxZUhlT2gR-al-bdJxDGAo2AiIqCorpaBU5dpyvOWWyA_jNl5kUiVMvnAdHvnPyxio45t7Oa_trrPx6bMErO1zgez1Scef54kLWUeRM45Cioc8ebUycriQYGntEJXv7OCwvfgefawvXN-',
+              desc: 'Chasing crystal-clear reflections of Mount Fuji and soaking in an outdoor onsen.',
+              chapters: [
+                { time: '00:00', label: 'Fuji Sunrise', pct: '20%' },
+                { time: '11:45', label: 'Mountain Onsen', pct: '65%' }
+              ]
+            }
+          ]
+        },
+        italy: {
+          country: 'Europe • Italy',
+          title: 'Amalfi Coast, Italy',
+          totalViews: '4.3M views',
+          coords: '40.6333° N, 14.6029° E',
+          episodes: [
+            {
+              ep: 'EP 01',
+              title: 'Vespa Road Trip Down Amalfi Coast',
+              views: '2.9M views • Uploaded Oct 2026',
+              duration: '21:14',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw',
+              desc: 'Cruising from Positano to Ravello with handmade gelato and cliffside sea swims.',
+              chapters: [
+                { time: '00:00', label: 'Positano Cliffs', pct: '18%' },
+                { time: '11:20', label: 'Lemon Groves', pct: '55%' }
+              ]
+            },
+            {
+              ep: 'EP 02',
+              title: 'Boat Day Around Capri’s Sea Caves',
+              views: '1.4M views • Uploaded Oct 2026',
+              duration: '15:50',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrBZa47dg3-hqvxGry4ya7OAt9EWkdeb4ok-fZrP2kK44uhPyEBk9MBXIW7lDO3z8zUFc0jI28OLr59HIfp3NEHc_1lx809ZtXLER--BWNGJN-LlyRnNRcjK9E1m-3223zkh8rCxYJptskifyka92kA2747QDFxw_JGM9Mzia3s6hx0xRG4oFrPjprO1ozGhtvQQw9d_NzGVtgKWGT4OnskNdPbpHZfQJPhBUBt1HCqe64iYxE6Twd7v0hHGTw',
+              desc: 'Dropping anchor near the Faraglioni rocks and cooking fresh pasta on deck.',
+              chapters: [
+                { time: '00:00', label: 'Blue Grotto', pct: '25%' },
+                { time: '09:10', label: 'Deck Pasta', pct: '68%' }
+              ]
+            }
+          ]
+        },
+        iceland: {
+          country: 'Europe • Iceland',
+          title: 'Ring Road, Iceland',
+          totalViews: '3.6M views',
+          coords: '64.1466° N, 21.9426° W',
+          episodes: [
+            {
+              ep: 'EP 01',
+              title: 'Chasing 10 Waterfalls in 48 Hours',
+              views: '3.6M views • Uploaded Sep 2026',
+              duration: '25:02',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAXi7Su8KA9nZD2lvWcqP4qSG1qbwH9h2nfUVI1mr7OnDPWpkKkJt7ukO4VxYs4GQ_zd_dUn5vHVGVFMr_Q9A_1oc-Ie9GY7aDArB1ST-38yKqtfidFJ3HWB1K1pV1W0ivNNb6d2Vsquhul7R_lmMD2zU8b4qchOlRRD4r-Dyiu4mUMPq4Vv05staXMSZjoYvlXkoS9nLgbmoMUkBbapo3LtUpxOUHNNkh0Vb2LaH4Xdw1WG-eccH2alaOLkjc',
+              desc: 'Driving a 4x4 camper past Skogafoss, Seljalandsfoss, and black sand volcanic beaches.',
+              chapters: [
+                { time: '00:00', label: 'Skogafoss Mist', pct: '15%' },
+                { time: '12:30', label: 'Black Sand Beach', pct: '54%' },
+                { time: '20:10', label: 'Geothermal Pool', pct: '85%' }
+              ]
+            }
+          ]
+        },
+        brazil: {
+          country: 'Americas • Brazil',
+          title: 'Rio de Janeiro, Brazil',
+          totalViews: '7.3M views',
+          coords: '22.9068° S, 43.1729° W',
+          episodes: [
+            {
+              ep: 'EP 01',
+              title: 'Hang Gliding Over Rio’s Beaches',
+              views: '5.1M views • Uploaded Aug 2026',
+              duration: '19:18',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAIzsPF_6_5lejeOKQh9JgAZSdmDuKr5qwo5vrHMoU-N0TXqtAJkieMQR1zuk6WciEoUSMuAzoNs94zql0hef1aFL5qEyJU9bQ123y2jgZuJsrKZvHL14May11KYfapzEnfrssWF-tebsZoJKSM3Z-glf6-Dfld0lAMi941oPQH2pE1mVa7s0YHRsUx35_FAPuiZS4bLdj5YmHDdo7O5PQasenFQ0HyyS4yuFgriWuV2rDFBeu1k8jeI0qX',
+              desc: 'Launching from Pedra Bonita and landing right on the golden sand of Sao Conrado.',
+              chapters: [
+                { time: '00:00', label: 'Pedra Bonita Launch', pct: '22%' },
+                { time: '10:40', label: 'Beach Landing', pct: '62%' }
+              ]
+            },
+            {
+              ep: 'EP 02',
+              title: 'Street Food & Beach Soccer in Ipanema',
+              views: '2.2M views • Uploaded Aug 2026',
+              duration: '16:40',
+              thumb: 'https://lh3.googleusercontent.com/aida/ALJJyrAIzsPF_6_5lejeOKQh9JgAZSdmDuKr5qwo5vrHMoU-N0TXqtAJkieMQR1zuk6WciEoUSMuAzoNs94zql0hef1aFL5qEyJU9bQ123y2jgZuJsrKZvHL14May11KYfapzEnfrssWF-tebsZoJKSM3Z-glf6-Dfld0lAMi941oPQH2pE1mVa7s0YHRsUx35_FAPuiZS4bLdj5YmHDdo7O5PQasenFQ0HyyS4yuFgriWuV2rDFBeu1k8jeI0qX',
+              desc: 'Fresh acai bowls, sunset applause at Arpoador, and live samba in Lapa.',
+              chapters: [
+                { time: '00:00', label: 'Ipanema Match', pct: '20%' },
+                { time: '11:05', label: 'Arpoador Sunset', pct: '72%' }
+              ]
+            }
+          ]
+        }
+      };
+
+      let activeSeriesKey = 'hawaii';
+      let activeEpIdx = 0;
+      let isPlaying = false;
+
+      function renderTheater() {
+        const s = SERIES[activeSeriesKey];
+        const ep = s.episodes[activeEpIdx];
+
+        document.getElementById('player-thumb').src = ep.thumb;
+        document.getElementById('player-ep-badge').textContent = `${ep.ep} • ${s.title.split(',')[0]}`;
+        document.getElementById('player-meta').textContent = ep.views;
+        document.getElementById('player-title').textContent = ep.title;
+        document.getElementById('player-desc').textContent = ep.desc;
+        document.getElementById('player-time').textContent = `${ep.chapters[0].time} / ${ep.duration}`;
+        document.getElementById('player-chapter-now').textContent = `Chapter: ${ep.chapters[0].label}`;
+        document.getElementById('scrub-fill').style.width = ep.chapters[0].pct;
+
+        // Chapter Stickers
+        const chapEl = document.getElementById('chapter-stickers');
+        chapEl.innerHTML = ep.chapters.map((c, idx) => `
+          <button
+            type="button"
+            data-chap-idx="${idx}"
+            class="chap-btn px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface sticker-shadow-sm transition-colors duration-state-change ${idx === 0 ? 'bg-sand-gold text-on-sand-gold' : 'bg-light-surface-container-low text-light-on-surface hover:bg-lagoon-sky'}"
+          >
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">${c.time} • ${c.label}</span>
+          </button>
+        `).join('');
+
+        chapEl.querySelectorAll('.chap-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const c = ep.chapters[Number(btn.dataset.chapIdx)];
+            document.getElementById('player-time').textContent = `${c.time} / ${ep.duration}`;
+            document.getElementById('player-chapter-now').textContent = `Chapter: ${c.label}`;
+            document.getElementById('scrub-fill').style.width = c.pct;
+            chapEl.querySelectorAll('.chap-btn').forEach(b => {
+              b.className = b === btn
+                ? 'chap-btn px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface sticker-shadow-sm transition-colors duration-state-change bg-sand-gold text-on-sand-gold'
+                : 'chap-btn px-gutter-md py-gutter-xs rounded-full border-2 border-light-on-surface sticker-shadow-sm transition-colors duration-state-change bg-light-surface-container-low text-light-on-surface hover:bg-lagoon-sky';
+            });
+          });
+        });
+
+        // Queue Sidebar
+        document.getElementById('queue-country').textContent = s.country;
+        document.getElementById('queue-title').textContent = s.title;
+        document.getElementById('queue-views').textContent = s.totalViews;
+        document.getElementById('coord-text').textContent = s.coords;
+
+        const qEl = document.getElementById('queue-list');
+        qEl.innerHTML = s.episodes.map((item, idx) => {
+          const isCur = idx === activeEpIdx;
+          return `
+            <button
+              type="button"
+              data-ep-idx="${idx}"
+              class="q-row w-full text-left p-gutter-sm rounded-md border-2 flex items-center gap-gutter-sm transition-colors duration-state-change ${isCur ? 'bg-sand-gold text-on-sand-gold border-light-on-surface sticker-shadow-sm' : 'bg-light-surface-container-low text-light-on-surface border-light-outline-variant hover:border-light-on-surface'}"
+            >
+              <img src="${item.thumb}" alt="${item.title}" class="w-20 h-14 rounded-sm object-cover border border-light-on-surface shrink-0" />
+              <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">${item.ep} • ${item.duration}</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md leading-snug">${item.title}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        qEl.querySelectorAll('.q-row').forEach(row => {
+          row.addEventListener('click', () => {
+            activeEpIdx = Number(row.dataset.epIdx);
+            renderTheater();
+          });
+        });
+      }
+
+      document.querySelectorAll('.series-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          activeSeriesKey = pill.dataset.series;
+          activeEpIdx = 0;
+          document.querySelectorAll('.series-pill').forEach(p => {
+            p.className = p === pill
+              ? 'series-pill px-gutter-md py-gutter-xs rounded-full bg-light-on-surface text-light-surface-container-lowest border-2 border-light-on-surface sticker-shadow-sm'
+              : 'series-pill px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border-2 border-light-on-surface sticker-shadow-sm hover:bg-lagoon-sky';
+          });
+          renderTheater();
+        });
+      });
+
+      document.getElementById('prev-ep-btn').addEventListener('click', () => {
+        const len = SERIES[activeSeriesKey].episodes.length;
+        activeEpIdx = (activeEpIdx - 1 + len) % len;
+        renderTheater();
+      });
+
+      document.getElementById('next-ep-btn').addEventListener('click', () => {
+        const len = SERIES[activeSeriesKey].episodes.length;
+        activeEpIdx = (activeEpIdx + 1) % len;
+        renderTheater();
+      });
+
+      document.getElementById('play-btn').addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        document.getElementById('play-icon').textContent = isPlaying ? 'pause' : 'play_arrow';
+      });
+
+      renderTheater();
+    })();
+  </script>
+
+
+</body></html>
