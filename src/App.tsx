@@ -28,7 +28,6 @@ import { InteractiveGlobe } from './components/InteractiveGlobe';
 import { MobilePlaylistRail, PlaylistDrawer } from './components/PlaylistDrawer';
 import { StampConfettiOverlay, type StampEvent } from './components/StampConfettiOverlay';
 import { GamesOverlay, type GameMode } from './components/GamesOverlay';
-import { FilterPopover } from './components/FilterPopover';
 import { VideoTheaterModal } from './components/VideoTheaterModal';
 import { PassportModal } from './components/PassportModal';
 import { SouvenirsModal } from './components/SouvenirsModal';
@@ -45,7 +44,7 @@ export function App() {
   );
   const [activeContinent, setActiveContinent] = useState<ContinentId>('all');
   const [activeVibe, setActiveVibe] = useState<VibeId>('all');
-  const [biomeOverride, setBiomeOverride] = useState<'auto' | BiomeId>('auto');
+  const biomeOverride = 'auto' as const;
 
   const [isNight, setIsNight] = useState<boolean>(() => {
     try {
@@ -374,25 +373,8 @@ export function App() {
           })}
         </nav>
 
-        {/* Top-Right Controls: Filters Popover + Play Games + Night Mode */}
+        {/* Top-Right Controls: Play Games + Night Mode */}
         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-          <FilterPopover
-            activeContinent={activeContinent}
-            activeVibe={activeVibe}
-            biomeOverride={biomeOverride}
-            onSelectContinent={(c) => {
-              setActiveContinent(c);
-              const first = DESTINATIONS.find((d) => c === 'all' || d.continent === c);
-              if (first && c !== 'all') setSelectedId(first.id);
-            }}
-            onSelectVibe={(v) => {
-              setActiveVibe(v);
-              const first = DESTINATIONS.find((d) => v === 'all' || d.vibes.includes(v));
-              if (first && v !== 'all') setSelectedId(first.id);
-            }}
-            onSelectBiome={setBiomeOverride}
-          />
-
           <button
             type="button"
             onClick={handleOpenGames}
