@@ -101,11 +101,20 @@ function drawCoverImage(
   ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
 }
 
-function getGangRank(sinceSeason: number, watchHours: number): string {
-  if (sinceSeason <= 4 || watchHours >= 100) return 'DAY-1 BACKPACKER OG';
-  if (sinceSeason <= 10 || watchHours >= 40) return 'BORDER CROSSER';
-  if (watchHours >= 15) return 'BUDGET NOMAD';
-  return 'NEW CREW MEMBER';
+const TRAVEL_STYLES = [
+  'Budget Backpacker',
+  'Solo Explorer',
+  'Mountain & Snow',
+  'Island Hopper',
+  'Food & Culture',
+] as const;
+
+function makePassportCode(name: string, sinceSeason: number): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) % 9000;
+  }
+  return `BPK-S${String(sinceSeason).padStart(2, '0')}-${String(1000 + hash)}`;
 }
 
 export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
@@ -123,12 +132,12 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   }, [open, initialTab]);
   const [countryId, setCountryId] = useState(selectedDestination.id);
 
-  // Gang ID & VIP Season Pass state
+  // Traveler Passport & VIP Season Pass state
   const [passFormat, setPassFormat] = useState<'id' | 'ticket'>('id');
-  const [explorerName, setExplorerName] = useState('Madhavan');
-  const [homeCity, setHomeCity] = useState('Chennai, India');
-  const [sinceSeason, setSinceSeason] = useState(1);
-  const [watchHours, setWatchHours] = useState(45);
+  const [explorerName, setExplorerName] = useState('R Manikandan');
+  const [homeCity, setHomeCity] = useState('Pondicherry');
+  const [sinceSeason, setSinceSeason] = useState(12);
+  const [travelStyle, setTravelStyle] = useState<string>(TRAVEL_STYLES[0]);
   const [userPhotoUrl, setUserPhotoUrl] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -290,10 +299,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     if (!ctx) return;
 
     let cancelled = false;
-    const rank = getGangRank(sinceSeason, watchHours);
     const displayName = (explorerName.trim() || 'Traveler').slice(0, 22);
     const displayCity = (homeCity.trim() || 'Earth').slice(0, 24);
-    const watchSummary = `${watchHours}+ HRS · SINCE S${sinceSeason}`;
+    const passportCode = makePassportCode(displayName, sinceSeason);
+    const styleBadge = travelStyle.toUpperCase();
 
     const photoPromise = userPhotoUrl
       ? loadImage(userPhotoUrl).catch(() => null)
@@ -331,11 +340,11 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.fillStyle = '#FFD166';
           ctx.font = 'bold 17px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText('OFFICIAL CREW CREDENTIAL · @BACKPACKERKUMAR', w / 2, 60);
+          ctx.fillText(`PASSPORT NO. ${passportCode} · @BACKPACKERKUMAR`, w / 2, 60);
 
           ctx.fillStyle = '#FFFFFF';
           ctx.font = 'bold 34px sans-serif';
-          ctx.fillText('BACKPACKER KUMAR · TRAVELER ID', w / 2, 106, w - 120);
+          ctx.fillText('BACKPACKER KUMAR · TRAVELER PASSPORT', w / 2, 106, w - 120);
           ctx.textAlign = 'left';
 
           // Left Photo Box (User Uploaded Photo or Fallback Explorer Crest)
@@ -368,7 +377,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.drawImage(logo, 226, 356, 80, 80);
           ctx.restore();
 
-          // Gang Rank Pill under photo
+          // Travel Style Pill under photo
           ctx.fillStyle = '#FE694C';
           ctx.strokeStyle = '#181C20';
           ctx.lineWidth = 3;
@@ -377,9 +386,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = 'bold 15px monospace';
+          ctx.font = 'bold 14px monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(rank, 168, 460, 200);
+          ctx.fillText(styleBadge, 168, 460, 200);
           ctx.textAlign = 'left';
 
           // Right-side Metadata Fields
@@ -399,12 +408,12 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
           ctx.fillStyle = '#404850';
           ctx.font = 'bold 16px monospace';
-          ctx.fillText('FAVORITE STOP', 655, 286);
+          ctx.fillText('DREAM DESTINATION', 655, 286);
           ctx.fillStyle = '#AF3019';
           ctx.font = 'bold 24px sans-serif';
           ctx.fillText(activeDest.shortName, 655, 318, 290);
 
-          // Watch Time Telemetry Box
+          // Fan Tenure & Series Stamp Box
           ctx.fillStyle = '#F1F4F9';
           ctx.strokeStyle = '#181C20';
           ctx.lineWidth = 3;
@@ -415,10 +424,15 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
           ctx.fillStyle = '#058163';
           ctx.font = 'bold 15px monospace';
-          ctx.fillText('VERIFIED WATCH TIME & TENURE', 344, 384);
+          ctx.fillText('FAN TENURE & FAVORITE SERIES', 344, 384);
           ctx.fillStyle = '#181C20';
-          ctx.font = 'bold 30px monospace';
-          ctx.fillText(watchSummary, 344, 424, 570);
+          ctx.font = 'bold 28px monospace';
+          ctx.fillText(
+            `FAN SINCE S${sinceSeason} · ${activeDest.seasonLabel.toUpperCase()}`,
+            344,
+            424,
+            570
+          );
 
           // Bottom Perforation + Boarding Barcode Strip
           ctx.setLineDash([8, 6]);
@@ -433,7 +447,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.fillStyle = '#181C20';
           ctx.font = 'bold 18px monospace';
           ctx.fillText(
-            `MAA  ->  ${activeDest.shortName.toUpperCase()}  |  67 COUNTRIES  |  TRAVELER ID`,
+            `FROM ${displayCity.toUpperCase()}  ->  ${activeDest.shortName.toUpperCase()}  |  ${passportCode}`,
             58,
             558,
             w - 116
@@ -500,7 +514,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.font = 'bold 20px sans-serif';
           ctx.fillText(displayCity, w / 2, 478, w - 96);
 
-          // Rank Pill
+          // Style Pill
           ctx.fillStyle = '#058163';
           ctx.strokeStyle = '#181C20';
           ctx.lineWidth = 3;
@@ -509,8 +523,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = 'bold 16px monospace';
-          ctx.fillText(rank, w / 2, 532, 260);
+          ctx.font = 'bold 15px monospace';
+          ctx.fillText(styleBadge, w / 2, 532, 260);
 
           // Ticket Info Grid
           ctx.textAlign = 'left';
@@ -527,13 +541,13 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.fillStyle = '#404850';
           ctx.font = 'bold 14px monospace';
           ctx.fillText('BOARDING SEASON', boxX + 24, 612);
-          ctx.fillText('WATCH TIME', boxX + 280, 612);
+          ctx.fillText('FAN SINCE', boxX + 280, 612);
 
           ctx.fillStyle = '#005D90';
           ctx.font = 'bold 24px sans-serif';
           ctx.fillText(activeDest.seasonLabel, boxX + 24, 646, 230);
           ctx.fillStyle = '#AF3019';
-          ctx.fillText(`${watchHours}+ Hours`, boxX + 280, 646, 210);
+          ctx.fillText(`Season ${sinceSeason}`, boxX + 280, 646, 210);
 
           ctx.fillStyle = '#404850';
           ctx.font = 'bold 14px monospace';
@@ -583,7 +597,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, tab, passFormat, explorerName, homeCity, sinceSeason, watchHours, userPhotoUrl, activeDest]);
+  }, [open, tab, passFormat, explorerName, homeCity, sinceSeason, travelStyle, userPhotoUrl, activeDest]);
 
   if (!open) return null;
 
@@ -674,7 +688,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   }`}
                 >
                   <IdCard className="w-3.5 h-3.5" />
-                  <span>Traveler ID</span>
+                  <span>Traveler Passport</span>
                 </button>
                 <button
                   type="button"
@@ -765,22 +779,22 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               </SelectPill>
             </div>
 
-            {/* Watch Time Slider + Download */}
+            {/* Travel Style + Download & Share */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-light-surface-container-low dark:bg-dark-surface-container-high px-3.5 py-2 rounded-xl border-2 border-light-outline-variant dark:border-dark-outline-variant">
-              <label className="flex items-center gap-2.5 flex-1 min-w-[200px] font-label text-xs font-semibold">
-                <span className="shrink-0">Watch Time:</span>
-                <input
-                  type="range"
-                  min={1}
-                  max={200}
-                  value={watchHours}
-                  onChange={(e) => setWatchHours(Number(e.target.value))}
-                  className="flex-1 accent-light-primary cursor-pointer"
-                />
-                <span className="font-mono text-xs font-bold tabular-nums shrink-0">
-                  {watchHours}+ hrs
-                </span>
-              </label>
+              <div className="flex items-center gap-2">
+                <span className="font-label text-xs font-semibold shrink-0">Travel Style:</span>
+                <SelectPill
+                  aria-label="Travel style"
+                  value={travelStyle}
+                  onChange={(e) => setTravelStyle(e.target.value)}
+                >
+                  {TRAVEL_STYLES.map((style) => (
+                    <option key={style} value={style}>
+                      {style}
+                    </option>
+                  ))}
+                </SelectPill>
+              </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -791,11 +805,11 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     triggerDownload(
                       c.toDataURL('image/png'),
                       passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-id.png'
+                        ? 'backpacker-kumar-traveler-passport.png'
                         : 'backpacker-kumar-vip-season-pass.png'
                     );
                     onDownloaded(
-                      passFormat === 'id' ? 'Downloaded Traveler ID!' : 'Downloaded VIP Season Pass!'
+                      passFormat === 'id' ? 'Downloaded Traveler Passport!' : 'Downloaded VIP Season Pass!'
                     );
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
@@ -809,9 +823,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     shareCanvasToPlatform(
                       passCanvasRef.current,
                       passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-id.png'
+                        ? 'backpacker-kumar-traveler-passport.png'
                         : 'backpacker-kumar-vip-season-pass.png',
-                      `Joined @BackpackerKumar World Explorer! Watching since Season ${sinceSeason} (${watchHours}+ hrs).`,
+                      `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
                       'x',
                       onDownloaded
                     )
@@ -826,9 +840,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     shareCanvasToPlatform(
                       passCanvasRef.current,
                       passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-id.png'
+                        ? 'backpacker-kumar-traveler-passport.png'
                         : 'backpacker-kumar-vip-season-pass.png',
-                      `Joined @BackpackerKumar World Explorer! Watching since Season ${sinceSeason} (${watchHours}+ hrs).`,
+                      `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
                       'facebook',
                       onDownloaded
                     )
@@ -843,9 +857,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     shareCanvasToPlatform(
                       passCanvasRef.current,
                       passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-id.png'
+                        ? 'backpacker-kumar-traveler-passport.png'
                         : 'backpacker-kumar-vip-season-pass.png',
-                      `Joined @BackpackerKumar World Explorer! Watching since Season ${sinceSeason} (${watchHours}+ hrs).`,
+                      `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
                       'instagram',
                       onDownloaded
                     )
