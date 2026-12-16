@@ -706,58 +706,12 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         </div>
       )}
 
-      {/* Google Maps-style Bottom-Right Vertical Controls */}
+      {/* Bottom-Right Horizontal Controls (matching bottom-left dock baseline) */}
       <div
-        className={`pointer-events-auto fixed right-3 sm:right-5 z-30 flex-col items-end gap-2 ${
-          drawerOpen ? 'hidden lg:flex bottom-5' : 'flex bottom-[70px] sm:bottom-5'
+        className={`pointer-events-auto fixed right-3 sm:right-6 z-30 flex-row items-center gap-1.5 sm:gap-2 ${
+          drawerOpen ? 'hidden lg:flex bottom-2.5' : 'flex bottom-[64px] sm:bottom-2.5'
         }`}
       >
-        <div className="flex flex-col items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-2xl sticker-shadow-sm overflow-hidden">
-          <button
-            type="button"
-            onClick={() => {
-              const next = Math.min(3.5, Number((stateRef.current.targetZoom + 0.35).toFixed(2)));
-              stateRef.current.targetZoom = next;
-              setZoom(next);
-            }}
-            aria-label="Zoom in globe"
-            title="Zoom in"
-            className="w-9 h-8 flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-          </button>
-          <span className="w-full text-center py-0.5 border-y border-light-on-surface/15 font-mono text-[10px] font-bold tabular-nums">
-            {zoom.toFixed(1)}x
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              const next = Math.max(0.85, Number((stateRef.current.targetZoom - 0.35).toFixed(2)));
-              stateRef.current.targetZoom = next;
-              setZoom(next);
-            }}
-            aria-label="Zoom out globe"
-            title="Zoom out"
-            className="w-9 h-8 flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
-          >
-            <Minus className="w-4 h-4" />
-          </button>
-          {zoom !== 1 && (
-            <button
-              type="button"
-              onClick={() => {
-                stateRef.current.targetZoom = 1;
-                setZoom(1);
-              }}
-              aria-label="Reset zoom"
-              title="Reset zoom"
-              className="w-9 h-7 border-t border-light-on-surface/15 flex items-center justify-center hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
-
         <button
           type="button"
           aria-pressed={showRoutes}
@@ -787,6 +741,52 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           <RotateCw className="w-3.5 h-3.5" />
           <span>Spin</span>
         </button>
+
+        <div className="inline-flex items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-full sticker-shadow-sm overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              const next = Math.max(0.85, Number((stateRef.current.targetZoom - 0.35).toFixed(2)));
+              stateRef.current.targetZoom = next;
+              setZoom(next);
+            }}
+            aria-label="Zoom out globe"
+            title="Zoom out"
+            className="px-2.5 py-1.5 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+          <span className="px-1.5 font-mono text-[11px] font-bold tabular-nums">
+            {zoom.toFixed(1)}x
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              const next = Math.min(3.5, Number((stateRef.current.targetZoom + 0.35).toFixed(2)));
+              stateRef.current.targetZoom = next;
+              setZoom(next);
+            }}
+            aria-label="Zoom in globe"
+            title="Zoom in"
+            className="px-2.5 py-1.5 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          {zoom !== 1 && (
+            <button
+              type="button"
+              onClick={() => {
+                stateRef.current.targetZoom = 1;
+                setZoom(1);
+              }}
+              aria-label="Reset zoom"
+              title="Reset zoom"
+              className="px-2 py-1.5 border-l border-light-on-surface/15 hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       </div>
     </>
   );

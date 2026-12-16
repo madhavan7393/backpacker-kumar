@@ -583,8 +583,8 @@ export function App() {
         )}
       </main>
 
-      {/* Single Bottom Floating Dock (z-30 always above globe) */}
-      <footer className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center">
+      {/* Left-Aligned Bottom Floating Dock (z-30 always above globe) */}
+      <footer className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center lg:justify-start">
         <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
           <button
             type="button"
