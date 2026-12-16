@@ -39,21 +39,24 @@ const topology = countriesAtlas as unknown as Topology<{
 const worldCountries = feature(topology, topology.objects.countries);
 const graticule = geoGraticule10();
 
-// Complete northern India (Jammu & Kashmir + Ladakh) crown polygon so India's full map renders intact
+// Complete northern India (Jammu & Kashmir + Ladakh + Aksai Chin) crown matching Google Maps India
 const INDIA_NORTH_CROWN: [number, number][] = [
-  [73.75, 32.55],
-  [73.4, 33.8],
-  [72.8, 35.1],
-  [72.5, 36.6],
-  [74.2, 37.08],
-  [75.8, 36.8],
-  [77.8, 35.6],
-  [79.6, 34.4],
-  [79.2, 32.7],
-  [78.5, 31.8],
-  [76.8, 32.2],
-  [75.1, 32.4],
-  [73.75, 32.55],
+  [74.4, 32.5],
+  [73.8, 33.4],
+  [73.5, 34.4],
+  [72.6, 35.4],
+  [72.5, 36.85],
+  [74.5, 37.08],
+  [76.2, 36.6],
+  [77.9, 35.7],
+  [79.6, 35.1],
+  [79.9, 34.2],
+  [79.1, 33.3],
+  [78.9, 32.4],
+  [78.6, 31.5],
+  [77.5, 31.8],
+  [75.8, 32.1],
+  [74.4, 32.5],
 ];
 
 // Draw India (356) after neighboring countries so its full northern border sits cleanly on top
@@ -404,6 +407,10 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           } else {
             ctx.fillStyle = '#FFD166';
             ctx.fill();
+          }
+          if (code === '356') {
+            ctx.beginPath();
+            path(feat);
           }
           ctx.lineWidth = 2.4;
           ctx.strokeStyle = '#FFFFFF';
