@@ -139,6 +139,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   stateRef.current.visibleDestinations = visibleDestinations;
   stateRef.current.targetZoom = zoom;
 
+  // Keep normal 1.0x size unless user explicitly zooms via +/- or touchpad;
+  // only smoothly center on selected destination.
   useEffect(() => {
     if (hideLabels) return;
     const dest = destinations.find((d) => d.id === selectedId);
@@ -149,16 +151,6 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     stateRef.current.velLat = 0;
   }, [selectedId, destinations, hideLabels]);
 
-  // Smoothly auto-zoom slightly when inspecting a selected country, or reset when closed
-  useEffect(() => {
-    if (hideLabels) return;
-    setZoom((prev) => {
-      if (highlightSelected && prev < 1.35) return 1.4;
-      if (!highlightSelected && prev > 1.0 && prev <= 1.45) return 1;
-      return prev;
-    });
-  }, [highlightSelected, hideLabels]);
-
   // Native non-passive wheel listener so Mac touchpad scroll & pinch-to-zoom work cleanly
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -167,10 +159,10 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       if (e.deltaY === 0) return;
-      const sensitivity = e.ctrlKey ? 0.012 : 0.0022;
+      const sensitivity = e.ctrlKey ? 0.01 : 0.0018;
       const next = Math.max(
         0.85,
-        Math.min(3.0, stateRef.current.targetZoom - e.deltaY * sensitivity)
+        Math.min(3.5, stateRef.current.targetZoom - e.deltaY * sensitivity)
       );
       stateRef.current.targetZoom = next;
       setZoom(Number(next.toFixed(2)));
@@ -271,8 +263,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       const h = s.height;
       const isMobile = w < 1024;
       const baseR = isMobile
-        ? Math.min(w * 0.38, h * 0.25)
-        : Math.min(w * 0.27, h * 0.34);
+        ? Math.min(w * 0.36, h * 0.24)
+        : Math.min(w * 0.25, h * 0.32);
       const cx = w / 2 + s.centerOffsetX;
       const cy = isMobile ? h * 0.43 : h * 0.5;
       const radius = baseR * s.zoom;
@@ -560,8 +552,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     const s = stateRef.current;
     const isMobile = s.width < 1024;
     const baseR = isMobile
-      ? Math.min(s.width * 0.38, s.height * 0.25)
-      : Math.min(s.width * 0.27, s.height * 0.34);
+      ? Math.min(s.width * 0.36, s.height * 0.24)
+      : Math.min(s.width * 0.25, s.height * 0.32);
     const cx = s.width / 2 + s.centerOffsetX;
     const cy = isMobile ? s.height * 0.43 : s.height * 0.5;
 
@@ -694,9 +686,9 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         aria-label="Interactive globe with Backpacker Kumar travel pins"
       />
 
-      {/* Floating Bottom Controls & Callout */}
+      {/* Floating Bottom Controls & Callout (z-30 always above globe!) */}
       <div
-        className={`pointer-events-none fixed left-0 right-0 z-20 flex-col items-center gap-1.5 px-3 ${
+        className={`pointer-events-none fixed left-0 right-0 z-30 flex-col items-center gap-1.5 px-3 ${
           drawerOpen ? 'hidden lg:flex bottom-[72px]' : 'flex bottom-[68px] sm:bottom-[72px]'
         }`}
       >
@@ -742,7 +734,11 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           <div className="inline-flex items-center bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-high border-2 border-light-on-surface rounded-full sticker-shadow-sm overflow-hidden">
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.3).toFixed(2))))}
+              onClick={() => {
+                const next = Math.max(0.85, Number((stateRef.current.targetZoom - 0.35).toFixed(2)));
+                stateRef.current.targetZoom = next;
+                setZoom(next);
+              }}
               aria-label="Zoom out globe"
               className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
             >
@@ -753,7 +749,11 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => setZoom((z) => Math.min(3.0, Number((z + 0.3).toFixed(2))))}
+              onClick={() => {
+                const next = Math.min(3.5, Number((stateRef.current.targetZoom + 0.35).toFixed(2)));
+                stateRef.current.targetZoom = next;
+                setZoom(next);
+              }}
               aria-label="Zoom in globe"
               className="px-2.5 py-1 hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
             >
@@ -762,7 +762,10 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
             {zoom !== 1 && (
               <button
                 type="button"
-                onClick={() => setZoom(1)}
+                onClick={() => {
+                  stateRef.current.targetZoom = 1;
+                  setZoom(1);
+                }}
                 aria-label="Reset zoom"
                 className="px-2 py-1 border-l border-light-on-surface/20 hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
               >

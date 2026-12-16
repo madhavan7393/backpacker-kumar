@@ -140,7 +140,7 @@ export function App() {
       const dt = (now - lastTime) / 1000;
       lastTime = now;
       setFlyProgress((prev) => {
-        const next = prev + dt * 0.65 * flySpeed;
+        const next = prev + dt * 0.42 * flySpeed;
         if (next >= 1) {
           setFlyIndex((idx) => {
             const nextIdx = idx + 1;
@@ -264,7 +264,6 @@ export function App() {
 
   const handleStartFlyRoute = () => {
     setGamesOpen(false);
-    setDrawerOpen(false);
     setActiveContinent('all');
     setActiveVibe('all');
     setActiveView('globe');
@@ -272,6 +271,10 @@ export function App() {
       setFlyActive(false);
       return;
     }
+    if (chronologicalStops[0]) {
+      setSelectedId(chronologicalStops[0].id);
+    }
+    setDrawerOpen(true);
     setFlyIndex(0);
     setFlyProgress(0);
     setFlyPaused(false);
@@ -292,8 +295,29 @@ export function App() {
       <HawaiianBackdrop activeBiome={activeBiome} isNight={isNight} />
       <StampConfettiOverlay event={stampEvent} />
 
-      {/* Minimal Top Bar */}
-      <header className="pointer-events-none shrink-0 relative z-20 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
+      {/* Root-Level Full-Viewport Globe (z-10, always behind all z-30 UI bars & drawers!) */}
+      {activeView === 'globe' && selectedDestination && (
+        <InteractiveGlobe
+          destinations={DESTINATIONS}
+          selectedId={selectedId}
+          activeContinent={activeContinent}
+          activeVibe={activeVibe}
+          isNight={isNight}
+          highlightSelected={drawerOpen}
+          drawerOpen={drawerOpen}
+          hideLabels={
+            gamesOpen &&
+            ((gameMode === 'quiz' && quizStatus !== 'won' && quizStatus !== 'revealed') ||
+              (gameMode === 'pin-hunt' && !huntFinished))
+          }
+          spinTrigger={spinTrigger}
+          flightLeg={currentFlightLeg}
+          onSelectDestination={handleSelectDestination}
+        />
+      )}
+
+      {/* Minimal Top Bar (z-30 always above globe) */}
+      <header className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
         {/* Top-Left Brand + 67/195 Counter */}
         <div className="pointer-events-auto flex items-center gap-2">
           <div className="flex items-center gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full pl-1 pr-3 py-1 sticker-shadow">
@@ -395,7 +419,7 @@ export function App() {
       </header>
 
       {/* Mobile Compact Tab Switcher */}
-      <div className="md:hidden shrink-0 relative z-20 px-3 pt-1 flex justify-center">
+      <div className="md:hidden shrink-0 relative z-30 px-3 pt-1 flex justify-center">
         <nav
           aria-label="Mobile sections"
           className="w-full max-w-sm flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full p-1 sticker-shadow-sm"
@@ -425,12 +449,12 @@ export function App() {
       </div>
 
       {/* Main Content */}
-      <main className="pointer-events-none relative z-20 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
+      <main className="pointer-events-none relative z-30 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
         {activeView === 'globe' && selectedDestination && (
           <div className="max-w-7xl w-full h-full mx-auto flex flex-col justify-between min-h-0 relative">
             {/* Active Fly Route HUD */}
             {flyActive && currentFlightLeg && (
-              <div className="pointer-events-auto self-center mt-1 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-20">
+              <div className="pointer-events-auto self-center mt-1 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
                 <Plane className="w-3.5 h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">
                   {currentFlightLeg.from.seasonLabel}: {currentFlightLeg.from.shortName} →{' '}
@@ -461,25 +485,6 @@ export function App() {
                 </button>
               </div>
             )}
-
-            {/* Full-Viewport Globe Canvas sits behind HUD */}
-            <InteractiveGlobe
-              destinations={DESTINATIONS}
-              selectedId={selectedId}
-              activeContinent={activeContinent}
-              activeVibe={activeVibe}
-              isNight={isNight}
-              highlightSelected={drawerOpen}
-              drawerOpen={drawerOpen}
-              hideLabels={
-                gamesOpen &&
-                ((gameMode === 'quiz' && quizStatus !== 'won' && quizStatus !== 'revealed') ||
-                  (gameMode === 'pin-hunt' && !huntFinished))
-              }
-              spinTrigger={spinTrigger}
-              flightLeg={currentFlightLeg}
-              onSelectDestination={handleSelectDestination}
-            />
 
             {/* Floating Side Overlays (Games left, Playlist right) */}
             <div className="flex-1 min-h-0 flex items-center justify-between gap-4 relative">
@@ -519,10 +524,11 @@ export function App() {
               </div>
 
               {drawerOpen && (
-                <aside className="pointer-events-auto hidden lg:block w-[360px] xl:w-[390px] shrink-0 z-20">
+                <aside className="pointer-events-auto hidden lg:block w-[360px] xl:w-[390px] shrink-0 z-30">
                   <PlaylistDrawer
                     destination={selectedDestination}
                     latestDestinations={DESTINATIONS.slice(0, 5)}
+                    isTouring={flyActive}
                     onSelectDestination={(id) => setSelectedId(id)}
                     onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
                     onClose={() => setDrawerOpen(false)}
@@ -533,7 +539,7 @@ export function App() {
 
             {/* Mobile Horizontal Card Rail (only when a pin is tapped) */}
             {drawerOpen && (
-              <div className="pointer-events-auto z-20 pb-20">
+              <div className="pointer-events-auto z-30 pb-2">
                 <MobilePlaylistRail
                   destination={selectedDestination}
                   onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
@@ -577,8 +583,8 @@ export function App() {
         )}
       </main>
 
-      {/* Single Bottom Floating Dock */}
-      <footer className="pointer-events-none shrink-0 relative z-20 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center">
+      {/* Single Bottom Floating Dock (z-30 always above globe) */}
+      <footer className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center">
         <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
           <button
             type="button"

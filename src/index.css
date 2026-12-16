@@ -118,3 +118,51 @@
 .animate-stamp-pop {
   animation: stamp-pop 200ms var(--ease-out) forwards;
 }
+
+/* Tour-synced Playlist Drawer entrance (GPU transform + opacity only, reduced-motion safe) */
+@keyframes playlist-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 6px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-playlist-swap {
+  animation: playlist-swap 240ms var(--ease-out) both;
+}
+
+@keyframes episode-stagger {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-episode-stagger {
+  animation: episode-stagger 220ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-playlist-swap,
+  .animate-episode-stagger,
+  .animate-stamp-pop {
+    animation-name: gentle-fade-in;
+  }
+}
+
+@keyframes gentle-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -5,6 +5,7 @@ import type { DestinationSeries, VlogEpisode } from '../types/atlas';
 interface PlaylistDrawerProps {
   destination: DestinationSeries;
   latestDestinations?: DestinationSeries[];
+  isTouring?: boolean;
   onSelectDestination?: (id: string) => void;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
   onClose: () => void;
@@ -13,6 +14,7 @@ interface PlaylistDrawerProps {
 export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
   destination,
   latestDestinations = [],
+  isTouring = false,
   onSelectDestination,
   onOpenEpisode,
   onClose,
@@ -26,12 +28,18 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
 
   return (
     <section
+      key={destination.id}
       aria-label="Destination video playlist"
-      className="rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-4 flex flex-col gap-3 max-h-[540px]"
+      className="animate-playlist-swap rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-4 flex flex-col gap-3 max-h-[540px]"
     >
       <header className="flex items-start justify-between gap-2 border-b-2 border-light-surface-variant dark:border-dark-outline-variant pb-3">
         <div className="flex flex-col gap-1 min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
+            {isTouring && (
+              <span className="px-2 py-0.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-[10px] font-bold uppercase tracking-wide">
+                On Tour
+              </span>
+            )}
             <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary uppercase tracking-wide">
               {destination.continentLabel}
             </span>
@@ -100,12 +108,13 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto atlas-scroll flex flex-col gap-2.5 pr-1">
-        {orderedVideos.map(({ episode, originalIndex }) => (
+        {orderedVideos.map(({ episode, originalIndex }, idx) => (
           <button
             key={episode.id}
             type="button"
+            style={idx < 4 ? { animationDelay: `${idx * 35}ms` } : undefined}
             onClick={() => onOpenEpisode(destination, originalIndex)}
-            className="interactive-lift group w-full text-left p-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-sm flex gap-2.5 items-center cursor-pointer"
+            className="animate-episode-stagger interactive-lift group w-full text-left p-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-sm flex gap-2.5 items-center cursor-pointer"
           >
             <div className="relative w-28 h-16 rounded-sm overflow-hidden border-2 border-light-on-surface shrink-0 bg-light-inverse-surface">
               <img
@@ -197,8 +206,9 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
 
   return (
     <section
+      key={destination.id}
       aria-label="Mobile destination playlist"
-      className="lg:hidden rounded-t-2xl rounded-b-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg px-3 py-2.5 flex flex-col gap-2 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)]"
+      className="animate-playlist-swap lg:hidden rounded-t-2xl rounded-b-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg px-3 py-2.5 flex flex-col gap-2"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
