@@ -14,6 +14,7 @@ import { SelectPill } from './SelectPill';
 
 interface SouvenirsModalProps {
   open: boolean;
+  initialTab?: 'postcard' | 'pass';
   destinations: DestinationSeries[];
   selectedDestination: DestinationSeries;
   onClose: () => void;
@@ -62,12 +63,17 @@ function getGangRank(sinceSeason: number, watchHours: number): string {
 
 export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   open,
+  initialTab = 'postcard',
   destinations,
   selectedDestination,
   onClose,
   onDownloaded,
 }) => {
-  const [tab, setTab] = useState<'postcard' | 'pass'>('postcard');
+  const [tab, setTab] = useState<'postcard' | 'pass'>(initialTab);
+
+  useEffect(() => {
+    if (open) setTab(initialTab);
+  }, [open, initialTab]);
   const [countryId, setCountryId] = useState(selectedDestination.id);
   const [postcardScene, setPostcardScene] = useState<'auto' | BiomeId>('auto');
 

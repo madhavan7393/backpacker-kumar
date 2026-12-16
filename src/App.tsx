@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Gamepad2,
   Globe2,
+  IdCard,
   Moon,
   Pause,
   Plane,
@@ -61,6 +62,7 @@ export function App() {
   } | null>(null);
   const [passportOpen, setPassportOpen] = useState(false);
   const [souvenirsOpen, setSouvenirsOpen] = useState(false);
+  const [souvenirsTab, setSouvenirsTab] = useState<'postcard' | 'pass'>('postcard');
 
   // Stamp & Confetti Feedback
   const [stampEvent, setStampEvent] = useState<StampEvent | null>(null);
@@ -616,11 +618,26 @@ export function App() {
 
           <button
             type="button"
-            onClick={() => setSouvenirsOpen(true)}
+            onClick={() => {
+              setSouvenirsTab('postcard');
+              setSouvenirsOpen(true);
+            }}
             className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-bold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Postcards &amp; Season Pass</span>
+            <span>Postcards</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSouvenirsTab('pass');
+              setSouvenirsOpen(true);
+            }}
+            className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-bold cursor-pointer"
+          >
+            <IdCard className="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" />
+            <span>Season Pass</span>
           </button>
 
           <a
@@ -645,6 +662,7 @@ export function App() {
         }
         onOpenPostcard={(destId) => {
           setSelectedId(destId);
+          setSouvenirsTab('postcard');
           setSouvenirsOpen(true);
         }}
       />
@@ -665,6 +683,7 @@ export function App() {
 
       <SouvenirsModal
         open={souvenirsOpen}
+        initialTab={souvenirsTab}
         destinations={DESTINATIONS}
         selectedDestination={selectedDestination}
         onClose={() => setSouvenirsOpen(false)}
