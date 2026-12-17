@@ -16,7 +16,13 @@ export const SeriesEpisodesView: React.FC<SeriesEpisodesViewProps> = ({
   onOpenEpisode,
 }) => {
   return (
-    <div className="w-full max-w-5xl mx-auto h-full flex flex-col gap-3 pb-4 overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/45 backdrop-blur-sm lg:static lg:inset-auto lg:z-auto lg:block lg:bg-transparent lg:backdrop-blur-none lg:w-full lg:max-w-5xl lg:mx-auto lg:h-full"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onBack();
+      }}
+    >
+      <div className="h-[82dvh] lg:h-full flex flex-col gap-3 rounded-t-2xl lg:rounded-none bg-light-surface-container-lowest dark:bg-dark-surface-container-low lg:bg-transparent lg:dark:bg-transparent border-t-2 border-x-2 border-light-on-surface lg:border-0 p-3.5 lg:p-0 lg:pb-4 overflow-hidden">
       {/* Top Bar with Back Button */}
       <div className="shrink-0 flex items-center justify-between gap-2 sm:gap-3 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow px-3 sm:px-4 py-2.5">
         <button
@@ -83,6 +89,7 @@ export const SeriesEpisodesView: React.FC<SeriesEpisodesViewProps> = ({
             </button>
           ))}
         </div>
+      </div>
       </div>
     </div>
   );

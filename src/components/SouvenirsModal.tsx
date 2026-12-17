@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import { BIOME_OPTIONS } from '../data/expeditions';
 import type { DestinationSeries } from '../types/atlas';
-import { SelectPill } from './SelectPill';
 import { playCameraShutter, playStampThud } from '../utils/sound';
 
 interface SouvenirsModalProps {
@@ -75,7 +74,7 @@ async function shareCanvasToPlatform(
   }
 
   if (platform === 'facebook') {
-    navigator.clipboard?.writeText(caption).catch(() => {});
+    navigator.clipboard?.writeText(caption).catch(() => { });
     window.open(
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
         pageUrl
@@ -88,7 +87,7 @@ async function shareCanvasToPlatform(
   }
 
   if (platform === 'instagram') {
-    navigator.clipboard?.writeText(caption).catch(() => {});
+    navigator.clipboard?.writeText(caption).catch(() => { });
     window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
     onFeedback('PNG saved & caption copied — upload on Instagram!');
   }
@@ -143,8 +142,11 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
   // Traveler Passport & VIP Season Pass state
   const [passFormat, setPassFormat] = useState<'id' | 'ticket'>('id');
-  const [explorerName, setExplorerName] = useState('R Manikandan');
-  const [homeCity, setHomeCity] = useState('Pondicherry');
+  const [explorerName, setExplorerName] = useState('YOUR NAME');
+  const [homeCity, setHomeCity] = useState('YOUR PLACE');
+  const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
+  const [countrySearch, setCountrySearch] = useState('');
+  const [openPassMenu, setOpenPassMenu] = useState<'since' | 'dest' | 'style' | null>(null);
   const [sinceSeason, setSinceSeason] = useState(12);
   const [travelStyle, setTravelStyle] = useState<string>(TRAVEL_STYLES[0]);
   const [userPhotoUrl, setUserPhotoUrl] = useState<string | null>(null);
@@ -616,15 +618,14 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="souvenirs-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
       <div
-        className={`w-full ${
-          tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
-        } h-full sm:h-auto max-h-none sm:max-h-[90dvh] rounded-none sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-0 sm:border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto atlas-scroll`}
+        className={`w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
+          } max-h-[92dvh] h-auto sm:max-h-[90dvh] rounded-t-2xl sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-t-2 border-x-2 sm:border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto atlas-scroll`}
       >
         <header className="flex items-start justify-between gap-3">
           <div>
@@ -649,17 +650,61 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         {tab === 'postcard' && (
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <SelectPill
-                aria-label="Postcard destination"
-                value={countryId}
-                onChange={(e) => setCountryId(e.target.value)}
-              >
-                {destinations.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.shortName} ({d.seasonLabel})
-                  </option>
-                ))}
-              </SelectPill>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCountryDropdownOpen((o) => !o);
+                    setCountrySearch('');
+                  }}
+                  className="inline-flex items-center justify-between gap-2 min-w-[210px] px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                >
+                  <span className="truncate">
+                    {activeDest.shortName} ({activeDest.seasonLabel})
+                  </span>
+                  <span className="text-[10px] opacity-70">▼</span>
+                </button>
+
+                {countryDropdownOpen && (
+                  <div className="absolute left-0 top-full mt-1.5 z-40 w-72 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1.5">
+                    <input
+                      type="search"
+                      autoFocus
+                      value={countrySearch}
+                      onChange={(e) => setCountrySearch(e.target.value)}
+                      placeholder="Search country or season..."
+                      className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs focus:outline-none focus:ring-2 focus:ring-light-primary"
+                    />
+                    <div className="max-h-52 overflow-y-auto atlas-scroll flex flex-col gap-1">
+                      {destinations
+                        .filter((d) => {
+                          const q = countrySearch.trim().toLowerCase();
+                          if (!q) return true;
+                          return (
+                            d.shortName.toLowerCase().includes(q) ||
+                            d.seasonLabel.toLowerCase().includes(q)
+                          );
+                        })
+                        .map((d) => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => {
+                              setCountryId(d.id);
+                              setCountryDropdownOpen(false);
+                            }}
+                            className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
+                                ? 'bg-light-primary text-light-on-primary'
+                                : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                              }`}
+                          >
+                            {d.shortName} ({d.seasonLabel})
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </div>
 
               <button
                 type="button"
@@ -696,11 +741,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setPassFormat('id')}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${
-                    passFormat === 'id'
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${passFormat === 'id'
                       ? 'bg-light-secondary text-light-on-secondary'
                       : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
-                  }`}
+                    }`}
                 >
                   <IdCard className="w-3.5 h-3.5 shrink-0" />
                   <span>Passport</span>
@@ -708,11 +752,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setPassFormat('ticket')}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${
-                    passFormat === 'ticket'
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${passFormat === 'ticket'
                       ? 'bg-light-secondary text-light-on-secondary'
                       : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
-                  }`}
+                    }`}
                 >
                   <Ticket className="w-3.5 h-3.5 shrink-0" />
                   <span>VIP Pass</span>
@@ -770,45 +813,106 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
                   />
                 </div>
-                <SelectPill
-                  aria-label="Watching since season"
-                  value={sinceSeason}
-                  onChange={(e) => setSinceSeason(Number(e.target.value))}
-                  wrapperClassName="w-full"
-                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
-                >
-                  {Array.from({ length: 17 }, (_, i) => i + 1).map((s) => (
-                    <option key={s} value={s}>
-                      Watching Since S{s}
-                    </option>
-                  ))}
-                </SelectPill>
-                <SelectPill
-                  aria-label="Favorite expedition"
-                  value={countryId}
-                  onChange={(e) => setCountryId(e.target.value)}
-                  wrapperClassName="w-full"
-                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
-                >
-                  {destinations.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.shortName} ({d.seasonLabel})
-                    </option>
-                  ))}
-                </SelectPill>
-                <SelectPill
-                  aria-label="Travel style"
-                  value={travelStyle}
-                  onChange={(e) => setTravelStyle(e.target.value)}
-                  wrapperClassName="w-full"
-                  className="w-full bg-light-surface-container-low dark:bg-dark-surface-container-high"
-                >
-                  {TRAVEL_STYLES.map((style) => (
-                    <option key={style} value={style}>
-                      Style: {style}
-                    </option>
-                  ))}
-                </SelectPill>
+                {/* Watching Since */}
+                <div className="relative w-full">
+                  <button
+                    type="button"
+                    onClick={() => setOpenPassMenu((m) => (m === 'since' ? null : 'since'))}
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                  >
+                    <span>Watching Since S{sinceSeason}</span>
+                    <span className="text-[10px] opacity-70">▼</span>
+                  </button>
+                  {openPassMenu === 'since' && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
+                      {Array.from({ length: 17 }, (_, i) => i + 1).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          onClick={() => {
+                            setSinceSeason(s);
+                            setOpenPassMenu(null);
+                          }}
+                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
+                            sinceSeason === s
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                          }`}
+                        >
+                          Watching Since S{s}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Dream Destination */}
+                <div className="relative w-full">
+                  <button
+                    type="button"
+                    onClick={() => setOpenPassMenu((m) => (m === 'dest' ? null : 'dest'))}
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                  >
+                    <span className="truncate">
+                      Dream Destination: {activeDest.shortName} ({activeDest.seasonLabel})
+                    </span>
+                    <span className="text-[10px] opacity-70 shrink-0">▼</span>
+                  </button>
+                  {openPassMenu === 'dest' && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
+                      {destinations.map((d) => (
+                        <button
+                          key={d.id}
+                          type="button"
+                          onClick={() => {
+                            setCountryId(d.id);
+                            setOpenPassMenu(null);
+                          }}
+                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
+                            d.id === activeDest.id
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                          }`}
+                        >
+                          Dream Destination: {d.shortName} ({d.seasonLabel})
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Travel Style */}
+                <div className="relative w-full">
+                  <button
+                    type="button"
+                    onClick={() => setOpenPassMenu((m) => (m === 'style' ? null : 'style'))}
+                    className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                  >
+                    <span className="truncate">Travel Style: {travelStyle}</span>
+                    <span className="text-[10px] opacity-70 shrink-0">▼</span>
+                  </button>
+                  {openPassMenu === 'style' && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
+                      {TRAVEL_STYLES.map((style) => (
+                        <button
+                          key={style}
+                          type="button"
+                          onClick={() => {
+                            setTravelStyle(style);
+                            setOpenPassMenu(null);
+                          }}
+                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
+                            travelStyle === style
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                          }`}
+                        >
+                          Travel Style: {style}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Download & Share */}

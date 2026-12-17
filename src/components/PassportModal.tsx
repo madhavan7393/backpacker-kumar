@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, CheckCircle2, Search, MapPin } from 'lucide-react';
 import type { ContinentId, DestinationSeries } from '../types/atlas';
+import { NUMERIC_TO_ALPHA2 } from '../data/country-flags';
 import { SelectPill } from './SelectPill';
 
 interface PassportModalProps {
@@ -132,31 +133,44 @@ export const PassportModal: React.FC<PassportModalProps> = ({
 
         {/* Country List */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 overflow-y-auto atlas-scroll pr-1">
-          {filtered.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              onClick={() => {
-                onSelectDestination(d.id);
-                onClose();
-              }}
-              className="p-2.5 rounded-md border-2 border-light-on-surface bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-lagoon-sky/40 flex items-center justify-between text-left cursor-pointer transition-colors duration-150"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <CheckCircle2 className="w-4 h-4 text-light-tertiary dark:text-dark-tertiary shrink-0" />
-                <div className="flex flex-col min-w-0">
-                  <span className="font-title text-sm font-semibold truncate">{d.shortName}</span>
-                  <span className="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                    {d.seasonLabel} · {d.videos.length} videos
-                  </span>
+          {filtered.map((d) => {
+            const code = d.countryCode ? String(d.countryCode).padStart(3, '0') : '';
+            const alpha2 = code ? NUMERIC_TO_ALPHA2[code] : undefined;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => {
+                  onSelectDestination(d.id);
+                  onClose();
+                }}
+                className="p-2.5 rounded-md border-2 border-light-on-surface bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-lagoon-sky/40 flex items-center justify-between text-left cursor-pointer transition-colors duration-150"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  {alpha2 ? (
+                    <img
+                      src={`https://flagcdn.com/w80/${alpha2}.png`}
+                      alt={`${d.shortName} flag`}
+                      loading="lazy"
+                      className="w-7 h-7 rounded-full object-cover border border-light-on-surface shrink-0 bg-black/10"
+                    />
+                  ) : (
+                    <CheckCircle2 className="w-4 h-4 text-light-tertiary dark:text-dark-tertiary shrink-0" />
+                  )}
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-title text-sm font-semibold truncate">{d.shortName}</span>
+                    <span className="font-label text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                      {d.seasonLabel} · {d.videos.length} videos
+                    </span>
+                  </div>
                 </div>
-              </div>
-              <span className="inline-flex items-center gap-1 font-label text-xs font-semibold text-light-primary dark:text-dark-primary shrink-0">
-                <MapPin className="w-3.5 h-3.5" />
-                Fly
-              </span>
-            </button>
-          ))}
+                <span className="inline-flex items-center gap-1 font-label text-xs font-semibold text-light-primary dark:text-dark-primary shrink-0">
+                  <MapPin className="w-3.5 h-3.5" />
+                  Fly
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>

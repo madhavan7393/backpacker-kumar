@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Calendar, Globe2, Play, Search } from 'lucide-react';
 import type { DestinationSeries } from '../types/atlas';
-import { SelectPill } from './SelectPill';
 import { SeriesEpisodesView } from './SeriesEpisodesView';
 
 interface SeasonsTimelineViewProps {
@@ -20,6 +19,7 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
   const [activeSeason, setActiveSeason] = useState<number | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDest, setSelectedDest] = useState<DestinationSeries | null>(null);
+  const [seasonMenuOpen, setSeasonMenuOpen] = useState(false);
 
   const selectSeries = (dest: DestinationSeries | null) => {
     setSelectedDest(dest);
@@ -104,22 +104,52 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
               />
             </label>
 
-            <SelectPill
-              aria-label="Jump to season"
-              value={activeSeason}
-              onChange={(e) =>
-                setActiveSeason(e.target.value === 'all' ? 'all' : Number(e.target.value))
-              }
-              wrapperClassName="lg:hidden w-full"
-              className="w-full py-1 bg-light-surface-container-low dark:bg-dark-surface-container-high"
-            >
-              <option value="all">All Seasons</option>
-              {allSeasonNumbers.map((num) => (
-                <option key={num} value={num}>
-                  {labelForSeason(num)}
-                </option>
-              ))}
-            </SelectPill>
+            <div className="lg:hidden relative w-full">
+              <button
+                type="button"
+                onClick={() => setSeasonMenuOpen((o) => !o)}
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer"
+              >
+                <span>{activeSeason === 'all' ? 'All Seasons' : labelForSeason(activeSeason)}</span>
+                <span className="text-[10px] opacity-70">▼</span>
+              </button>
+
+              {seasonMenuOpen && (
+                <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-60 overflow-y-auto atlas-scroll">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveSeason('all');
+                      setSeasonMenuOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
+                      activeSeason === 'all'
+                        ? 'bg-light-primary text-light-on-primary'
+                        : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                    }`}
+                  >
+                    All Seasons
+                  </button>
+                  {allSeasonNumbers.map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => {
+                        setActiveSeason(num);
+                        setSeasonMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
+                        activeSeason === num
+                          ? 'bg-light-primary text-light-on-primary'
+                          : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                      }`}
+                    >
+                      {labelForSeason(num)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

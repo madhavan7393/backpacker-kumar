@@ -414,7 +414,7 @@ export function App() {
         </div>
 
         {/* Center 3-Tab Switcher */}
-        {!(seriesOpen && activeView !== 'globe') && (
+        {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && (
         <nav
           aria-label="Primary sections"
           className="pointer-events-auto hidden md:flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-1.5 py-1 sticker-shadow"
@@ -491,7 +491,7 @@ export function App() {
       </header>
 
       {/* Mobile Compact Tab Switcher */}
-      {!(seriesOpen && activeView !== 'globe') && (
+      {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && (
       <div className="md:hidden shrink-0 relative z-30 px-3 pt-1 flex justify-center">
         <nav
           aria-label="Mobile sections"
