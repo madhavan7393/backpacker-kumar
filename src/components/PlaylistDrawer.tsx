@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, Film, Play, X } from 'lucide-react';
 import type { DestinationSeries, VlogEpisode } from '../types/atlas';
 
@@ -217,7 +218,7 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
   };
 
   if (expanded) {
-    return (
+    const sheet = (
       <div
         className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/45 backdrop-blur-sm"
         onClick={(e) => {
@@ -302,6 +303,7 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
         </section>
       </div>
     );
+    return typeof document !== 'undefined' ? createPortal(sheet, document.body) : sheet;
   }
 
   return (
