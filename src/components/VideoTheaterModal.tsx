@@ -42,7 +42,7 @@ export const VideoTheaterModal: React.FC<VideoTheaterModalProps> = ({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-3xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-lg p-5 sm:p-6 flex flex-col gap-4">
+      <div className="animate-sheet-up w-full max-w-3xl rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-2 border-light-on-surface sticker-shadow-lg p-5 sm:p-6 flex flex-col gap-4">
         <header className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1 min-w-0">
             <span className="font-label text-xs font-semibold text-light-primary dark:text-dark-primary uppercase">

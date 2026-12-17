@@ -624,7 +624,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       }}
     >
       <div
-        className={`w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
+        className={`animate-sheet-up w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
           } max-h-[92dvh] h-auto sm:max-h-[90dvh] rounded-t-2xl sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-t-2 border-x-2 sm:border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto atlas-scroll`}
       >
         <header className="flex items-start justify-between gap-3">
