@@ -30,8 +30,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet src/data/expeditions.ts; then
-            git add src/data/expeditions.ts
+          if ! git diff --quiet src/data/youtube-synced.json; then
+            git add src/data/youtube-synced.json
             git commit -m "chore: sync YouTube playlists"
             git push
           else
