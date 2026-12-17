@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, CheckCircle2, Search, MapPin } from 'lucide-react';
-import type { DestinationSeries } from '../types/atlas';
+import type { ContinentId, DestinationSeries } from '../types/atlas';
+import { SelectPill } from './SelectPill';
 
 interface PassportModalProps {
   open: boolean;
@@ -100,9 +101,9 @@ export const PassportModal: React.FC<PassportModalProps> = ({
           />
         </div>
 
-        {/* Search + Filter */}
-        <div className="shrink-0 flex flex-col gap-2">
-          <label className="relative w-full">
+        {/* Search + Continent Dropdown */}
+        <div className="shrink-0 flex items-center gap-2">
+          <label className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant" />
             <input
               type="search"
@@ -113,20 +114,20 @@ export const PassportModal: React.FC<PassportModalProps> = ({
             />
           </label>
 
-          {(['all', 'asia', 'africa', 'oceania', 'americas', 'europe'] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setContinentFilter(c)}
-              className={`px-3 py-1 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold capitalize cursor-pointer ${
-                continentFilter === c
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
+          <SelectPill
+            aria-label="Filter by continent"
+            value={continentFilter}
+            onChange={(e) => setContinentFilter(e.target.value as 'all' | ContinentId)}
+            wrapperClassName="shrink-0"
+            className="py-1.5 bg-light-surface-container-low dark:bg-dark-surface-container-high"
+          >
+            <option value="all">All</option>
+            <option value="asia">Asia</option>
+            <option value="africa">Africa</option>
+            <option value="oceania">Oceania</option>
+            <option value="americas">Americas</option>
+            <option value="europe">Europe</option>
+          </SelectPill>
         </div>
 
         {/* Country List */}
