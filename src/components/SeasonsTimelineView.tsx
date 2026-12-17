@@ -2,20 +2,29 @@ import React, { useMemo, useState } from 'react';
 import { Calendar, Globe2, Play, Search } from 'lucide-react';
 import type { DestinationSeries } from '../types/atlas';
 import { SelectPill } from './SelectPill';
+import { SeriesEpisodesView } from './SeriesEpisodesView';
 
 interface SeasonsTimelineViewProps {
   destinations: DestinationSeries[];
   onJumpToGlobe: (destId: string) => void;
   onOpenEpisode: (dest: DestinationSeries, epIndex: number) => void;
+  onSeriesOpenChange?: (open: boolean, destId?: string) => void;
 }
 
 export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
   destinations,
   onJumpToGlobe,
   onOpenEpisode,
+  onSeriesOpenChange,
 }) => {
   const [activeSeason, setActiveSeason] = useState<number | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDest, setSelectedDest] = useState<DestinationSeries | null>(null);
+
+  const selectSeries = (dest: DestinationSeries | null) => {
+    setSelectedDest(dest);
+    onSeriesOpenChange?.(Boolean(dest), dest?.id);
+  };
 
   const seasonGroups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -58,11 +67,20 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
   const shortLabelForSeason = (num: number) => (num === 0 ? 'Specials' : `S${num}`);
 
   return (
-    <div className="w-full h-full flex flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 lg:gap-4 min-h-0">
+    <div className="w-full h-full min-h-0">
+      {selectedDest && (
+        <SeriesEpisodesView
+          destination={selectedDest}
+          backLabel="Back to Seasons"
+          onBack={() => selectSeries(null)}
+          onOpenEpisode={onOpenEpisode}
+        />
+      )}
+      <div className={`w-full h-full flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 lg:gap-4 min-h-0 ${selectedDest ? 'hidden' : 'flex'}`}>
       {/* Compact Sticky Filter Panel (Top on mobile, Right Sidebar on desktop) */}
-      <section className="shrink-0 lg:order-2 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 flex flex-col gap-2.5 lg:self-start lg:max-h-full lg:overflow-y-auto atlas-scroll">
-        <div className="flex flex-wrap lg:flex-col items-center lg:items-stretch justify-between gap-2">
-          <div className="flex items-center justify-between gap-2">
+      <section className="shrink-0 pt-1.5 lg:order-2 lg:rounded-lg lg:bg-light-surface-container-lowest/95 lg:dark:bg-dark-surface-container-low/95 lg:border-2 lg:border-light-on-surface lg:sticker-shadow lg:p-4 flex flex-col gap-3 lg:self-start lg:max-h-full lg:overflow-y-auto atlas-scroll">
+        <div className="flex flex-wrap lg:flex-col items-center lg:items-stretch justify-end lg:justify-between gap-2">
+          <div className="hidden lg:flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-light-primary dark:text-dark-primary shrink-0" />
               <h1 className="font-headline text-lg sm:text-xl text-light-on-surface dark:text-dark-on-surface">
@@ -74,8 +92,8 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-2 flex-1 sm:flex-initial lg:w-full justify-end">
-            <label className="relative flex-1 sm:w-48 lg:w-full">
+          <div className="flex items-center gap-2 w-full justify-end">
+            <label className="hidden lg:block relative w-full">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant" />
               <input
                 type="search"
@@ -92,8 +110,8 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
               onChange={(e) =>
                 setActiveSeason(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
-              wrapperClassName="lg:hidden"
-              className="py-1 bg-light-surface-container-low dark:bg-dark-surface-container-high"
+              wrapperClassName="lg:hidden w-full"
+              className="w-full py-1 bg-light-surface-container-low dark:bg-dark-surface-container-high"
             >
               <option value="all">All Seasons</option>
               {allSeasonNumbers.map((num) => (
@@ -152,7 +170,8 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
                 return (
                   <article
                     key={dest.id}
-                    className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3.5 flex flex-col gap-2.5"
+                    onClick={() => selectSeries(dest)}
+                    className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3.5 flex flex-col gap-2.5 cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
                   >
                     {cover && (
                       <div className="relative h-36 rounded-md overflow-hidden border-2 border-light-on-surface bg-black">
@@ -183,7 +202,10 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => onOpenEpisode(dest, 0)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenEpisode(dest, 0);
+                        }}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold hover:-translate-y-0.5 transition-transform duration-150 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
@@ -191,7 +213,10 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => onJumpToGlobe(dest.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onJumpToGlobe(dest.id);
+                        }}
                         className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold hover:bg-lagoon-sky hover:text-on-lagoon-sky cursor-pointer"
                       >
                         <Globe2 className="w-3.5 h-3.5" />
@@ -210,6 +235,7 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
             No seasons matched &ldquo;{searchQuery}&rdquo;.
           </div>
         )}
+      </div>
       </div>
     </div>
   );

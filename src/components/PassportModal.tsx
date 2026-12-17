@@ -55,17 +55,29 @@ export const PassportModal: React.FC<PassportModalProps> = ({
       }}
     >
       <div className="w-full sm:max-w-2xl h-full sm:h-auto max-h-none sm:max-h-[88vh] rounded-none sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-0 sm:border-2 border-light-on-surface sticker-shadow-lg p-5 sm:p-6 flex flex-col gap-4">
-        <header className="flex items-start justify-between gap-3">
-          <div>
-            <span className="font-label text-xs font-semibold text-light-tertiary dark:text-dark-tertiary uppercase">
+        <div className="relative -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 h-24 sm:h-28 overflow-hidden sm:rounded-t-[10px] border-b-2 border-light-on-surface shrink-0">
+          <img
+            src="/banner.jpg"
+            alt="Backpacker Kumar — Raw and Real Content"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end px-5 pb-2.5">
+            <span className="font-label text-xs font-bold text-white tracking-wide">
+              Backpacker Kumar · Raw and Real Content
+            </span>
+          </div>
+        </div>
+        <header className="shrink-0 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="font-label text-[11px] font-semibold text-light-tertiary dark:text-dark-tertiary uppercase tracking-wide">
               World Passport
             </span>
-            <div className="flex items-baseline gap-2">
-              <h2 id="passport-title" className="font-headline text-3xl tabular-nums">
-                {countriesFilmedCount} of 195
+            <div className="flex items-baseline gap-2 flex-wrap">
+              <h2 id="passport-title" className="font-headline text-2xl sm:text-3xl tabular-nums whitespace-nowrap">
+                {countriesFilmedCount} / 195
               </h2>
-              <span className="font-body text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                countries mapped from playlists
+              <span className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                countries ({progressPct}%)
               </span>
             </div>
           </div>
@@ -74,23 +86,23 @@ export const PassportModal: React.FC<PassportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close passport"
-            className="w-10 h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+            className="shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </header>
 
         {/* Progress Bar */}
-        <div className="w-full h-3.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-on-surface overflow-hidden">
+        <div className="shrink-0 w-full h-3.5 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high border-2 border-light-on-surface overflow-hidden">
           <div
-            className="h-full bg-light-tertiary-container rounded-full"
+            className="h-full bg-light-tertiary-container rounded-full transition-all duration-300"
             style={{ width: `${progressPct}%` }}
           />
         </div>
 
         {/* Search + Filter */}
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="relative flex-1 min-w-[200px]">
+        <div className="shrink-0 flex flex-col gap-2">
+          <label className="relative w-full">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-light-on-surface-variant" />
             <input
               type="search"

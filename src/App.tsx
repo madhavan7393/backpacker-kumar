@@ -4,7 +4,6 @@ import {
   Compass,
   Dices,
   Download,
-  ExternalLink,
   Gamepad2,
   Globe2,
   IdCard,
@@ -36,6 +35,7 @@ import type {
 } from './types/atlas';
 import { HawaiianBackdrop } from './components/HawaiianBackdrop';
 import { InteractiveGlobe } from './components/InteractiveGlobe';
+import { IntroSplash } from './components/IntroSplash';
 import { MobilePlaylistRail, PlaylistDrawer } from './components/PlaylistDrawer';
 import { StampConfettiOverlay, type StampEvent } from './components/StampConfettiOverlay';
 import { GamesOverlay, type GameMode } from './components/GamesOverlay';
@@ -50,16 +50,31 @@ const STORAGE_THEME_KEY = 'bpk_tiki_night_v1';
 export function App() {
   const [activeView, setActiveView] = useState<AtlasView>('globe');
   const [selectedId, setSelectedId] = useState<string>(DESTINATIONS[0]?.id ?? '');
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
-  );
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(true);
   const [activeContinent, setActiveContinent] = useState<ContinentId>('all');
+  const [seriesOpen, setSeriesOpen] = useState(false);
+  const [mobilePlaylistExpanded, setMobilePlaylistExpanded] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
+  const bgAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const audio = new Audio('/bg-music.mp3');
+    audio.loop = true;
+    audio.volume = 0.25;
+    bgAudioRef.current = audio;
+    return () => {
+      audio.pause();
+      bgAudioRef.current = null;
+    };
+  }, []);
   const [activeVibe, setActiveVibe] = useState<VibeId>('all');
   const biomeOverride = 'auto' as const;
 
   const [isNight, setIsNight] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(STORAGE_THEME_KEY) === '1';
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      if (saved !== null) return saved === '1';
+      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
     } catch {
       return false;
     }
@@ -72,6 +87,18 @@ export function App() {
     index: number;
   } | null>(null);
   const [passportOpen, setPassportOpen] = useState(false);
+
+  useEffect(() => {
+    const audio = bgAudioRef.current;
+    if (!audio) return;
+    if (showIntro || soundMuted || theaterState !== null) {
+      audio.pause();
+    } else {
+      audio.play().catch(() => {
+        // Ignore autoplay restrictions if user hasn't interacted yet
+      });
+    }
+  }, [showIntro, soundMuted, theaterState]);
   const [souvenirsOpen, setSouvenirsOpen] = useState(false);
   const [souvenirsTab, setSouvenirsTab] = useState<'postcard' | 'pass'>('postcard');
 
@@ -343,11 +370,31 @@ export function App() {
         />
       )}
 
+      {/* Click-to-Stamp Boarding Pass Intro */}
+      {showIntro && (
+        <IntroSplash
+          onStart={() => {
+            setShowIntro(false);
+            if (!soundMuted && bgAudioRef.current) {
+              bgAudioRef.current.play().catch(() => {});
+            }
+          }}
+        />
+      )}
+
       {/* Minimal Top Bar (z-30 always above globe) */}
       <header className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
         {/* Top-Left Brand */}
         <div className="pointer-events-auto flex items-center gap-2">
-          <div className="flex items-center gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full pl-1 pr-3 py-1 sticker-shadow">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveView('globe');
+              setSeriesOpen(false);
+            }}
+            aria-label="Go to Everywhere globe"
+            className="interactive-lift flex items-center gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full p-1 md:pl-1 md:pr-3 md:py-1 sticker-shadow cursor-pointer"
+          >
             <img
               src="/logo.jpg"
               alt="Backpacker Kumar logo"
@@ -355,13 +402,19 @@ export function App() {
               height={36}
               className="w-8 h-8 rounded-full object-cover border-2 border-light-on-surface shrink-0"
             />
-            <span className="font-title text-xs sm:text-sm font-bold whitespace-nowrap">
-              Backpacker Kumar
-            </span>
-          </div>
+            <div className="hidden md:flex flex-col items-start leading-tight">
+              <span className="font-title text-xs sm:text-sm font-bold whitespace-nowrap">
+                Backpacker Kumar
+              </span>
+              <span className="font-label text-[10px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                Raw and Real Content
+              </span>
+            </div>
+          </button>
         </div>
 
         {/* Center 3-Tab Switcher */}
+        {!(seriesOpen && activeView !== 'globe') && (
         <nav
           aria-label="Primary sections"
           className="pointer-events-auto hidden md:flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-1.5 py-1 sticker-shadow"
@@ -391,6 +444,7 @@ export function App() {
             );
           })}
         </nav>
+        )}
 
         {/* Top-Right Controls: Play Games + Night Mode */}
         <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
@@ -437,6 +491,7 @@ export function App() {
       </header>
 
       {/* Mobile Compact Tab Switcher */}
+      {!(seriesOpen && activeView !== 'globe') && (
       <div className="md:hidden shrink-0 relative z-30 px-3 pt-1 flex justify-center">
         <nav
           aria-label="Mobile sections"
@@ -465,6 +520,7 @@ export function App() {
           ))}
         </nav>
       </div>
+      )}
 
       {/* Main Content */}
       <main className="pointer-events-none relative z-30 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
@@ -561,7 +617,11 @@ export function App() {
                 <MobilePlaylistRail
                   destination={selectedDestination}
                   onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
-                  onClose={() => setDrawerOpen(false)}
+                  onClose={() => {
+                    setMobilePlaylistExpanded(false);
+                    setDrawerOpen(false);
+                  }}
+                  onExpandedChange={setMobilePlaylistExpanded}
                 />
               </div>
             )}
@@ -580,6 +640,10 @@ export function App() {
                 setActiveView('globe');
               }}
               onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+              onSeriesOpenChange={(open, destId) => {
+                setSeriesOpen(open);
+                if (destId) setSelectedId(destId);
+              }}
             />
           </div>
         )}
@@ -596,13 +660,18 @@ export function App() {
                 setActiveView('globe');
               }}
               onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+              onSeriesOpenChange={(open, destId) => {
+                setSeriesOpen(open);
+                if (destId) setSelectedId(destId);
+              }}
             />
           </div>
         )}
       </main>
 
-      {/* Left-Aligned Bottom Floating Dock (z-30 always above globe) */}
-      <footer className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 flex justify-center lg:justify-start">
+      {/* Left-Aligned Bottom Floating Dock (z-30 always above globe; hidden in Seasons/Continents and when mobile playlist is full-screen) */}
+      {activeView === 'globe' && (
+      <footer className={`pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 justify-center lg:justify-start ${mobilePlaylistExpanded ? 'hidden lg:flex' : 'flex'}`}>
         <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
           <button
             type="button"
@@ -665,11 +734,14 @@ export function App() {
             rel="noopener noreferrer"
             className="interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold"
           >
+            <svg className="w-3.5 h-3.5 text-[#FF0000] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
             <span>YouTube</span>
-            <ExternalLink className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary" />
           </a>
         </div>
       </footer>
+      )}
 
       {/* Modals */}
       <VideoTheaterModal

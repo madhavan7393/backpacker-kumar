@@ -2,19 +2,28 @@ import React, { useState } from 'react';
 import { Compass, Globe2, Play } from 'lucide-react';
 import { CONTINENT_TABS } from '../data/expeditions';
 import type { ContinentId, DestinationSeries } from '../types/atlas';
+import { SeriesEpisodesView } from './SeriesEpisodesView';
 
 interface ContinentExplorerViewProps {
   destinations: DestinationSeries[];
   onJumpToGlobe: (destId: string, continent: ContinentId) => void;
   onOpenEpisode: (dest: DestinationSeries, epIndex: number) => void;
+  onSeriesOpenChange?: (open: boolean, destId?: string) => void;
 }
 
 export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
   destinations,
   onJumpToGlobe,
   onOpenEpisode,
+  onSeriesOpenChange,
 }) => {
   const [selectedContinent, setSelectedContinent] = useState<ContinentId>('asia');
+  const [selectedDest, setSelectedDest] = useState<DestinationSeries | null>(null);
+
+  const selectSeries = (dest: DestinationSeries | null) => {
+    setSelectedDest(dest);
+    onSeriesOpenChange?.(Boolean(dest), dest?.id);
+  };
 
   const matching =
     selectedContinent === 'all'
@@ -24,10 +33,19 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
   const totalEpisodes = matching.reduce((acc, d) => acc + d.videos.length, 0);
 
   return (
-    <div className="w-full h-full flex flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 lg:gap-4 min-h-0">
+    <div className="w-full h-full min-h-0">
+      {selectedDest && (
+        <SeriesEpisodesView
+          destination={selectedDest}
+          backLabel="Back to Continents"
+          onBack={() => selectSeries(null)}
+          onOpenEpisode={onOpenEpisode}
+        />
+      )}
+      <div className={`w-full h-full flex-col lg:grid lg:grid-cols-[1fr_220px] gap-3 lg:gap-4 min-h-0 ${selectedDest ? 'hidden' : 'flex'}`}>
       {/* Compact Sticky Continent Panel (Top on mobile, Right Sidebar on desktop) */}
-      <section className="shrink-0 lg:order-2 rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3 flex flex-col gap-2.5 lg:self-start">
-        <div className="flex flex-wrap lg:flex-col items-center lg:items-start justify-between gap-2">
+      <section className="shrink-0 pt-1.5 lg:order-2 lg:rounded-lg lg:bg-light-surface-container-lowest/95 lg:dark:bg-dark-surface-container-low/95 lg:border-2 lg:border-light-on-surface lg:sticker-shadow lg:p-4 flex flex-col gap-3 lg:self-start">
+        <div className="hidden lg:flex flex-col items-start justify-between gap-2">
           <div className="flex items-center gap-1.5">
             <Compass className="w-4 h-4 text-light-tertiary dark:text-dark-tertiary shrink-0" />
             <h1 className="font-headline text-lg sm:text-xl text-light-on-surface dark:text-dark-on-surface">
@@ -75,7 +93,8 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
         {matching.map((dest) => (
           <article
             key={dest.id}
-            className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3.5 flex flex-col gap-2.5"
+            onClick={() => selectSeries(dest)}
+            className="rounded-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-3.5 flex flex-col gap-2.5 cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -107,7 +126,10 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onOpenEpisode(dest, 0)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenEpisode(dest, 0);
+                }}
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-semibold hover:-translate-y-0.5 transition-transform duration-150 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current" />
@@ -115,7 +137,10 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => onJumpToGlobe(dest.id, dest.continent)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onJumpToGlobe(dest.id, dest.continent);
+                }}
                 className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold hover:bg-light-primary hover:text-light-on-primary cursor-pointer"
               >
                 <Globe2 className="w-3.5 h-3.5" />
@@ -124,6 +149,7 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
             </div>
           </article>
         ))}
+      </div>
       </div>
     </div>
   );

@@ -379,7 +379,20 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
             const bh = Math.max(12, bounds[1][1] - bounds[0][1]);
             ctx.save();
             ctx.clip();
-            ctx.drawImage(flagImg, bounds[0][0], bounds[0][1], bw, bh);
+            if (code === '356') {
+              // Center India's flag on the mainland so islands (Andaman & Nicobar) don't shift the Ashoka Chakra right
+              const mainlandCenter = projection([79.0, 22.0]);
+              if (mainlandCenter) {
+                const [cx, cy] = mainlandCenter;
+                const halfW = Math.max(16, cx - bounds[0][0], bounds[1][0] - cx);
+                const halfH = Math.max(12, cy - bounds[0][1], bounds[1][1] - cy);
+                ctx.drawImage(flagImg, cx - halfW, cy - halfH, halfW * 2, halfH * 2);
+              } else {
+                ctx.drawImage(flagImg, bounds[0][0], bounds[0][1], bw, bh);
+              }
+            } else {
+              ctx.drawImage(flagImg, bounds[0][0], bounds[0][1], bw, bh);
+            }
             ctx.restore();
           } else {
             ctx.fillStyle = '#FFD166';
@@ -680,6 +693,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       const hit = getHitDestination(e.clientX, e.clientY);
       if (hit) {
         setAutoRotate(false);
+        setZoom((z) => (z < 1.4 ? 1.4 : z));
         onSelectDestination(hit.id);
       }
     }

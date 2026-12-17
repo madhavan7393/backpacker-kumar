@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, ExternalLink, Film, Play, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Film, Play, X } from 'lucide-react';
 import type { DestinationSeries, VlogEpisode } from '../types/atlas';
 
 interface PlaylistDrawerProps {
@@ -100,10 +100,12 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
           href={destination.playlistUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 font-label text-xs font-semibold text-light-primary dark:text-dark-primary hover:underline"
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold shrink-0 hover:-translate-y-0.5 transition-transform duration-150"
         >
-          <span>YouTube Playlist</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+          <svg className="w-4 h-4 text-[#FF0000] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+          </svg>
+          <span>YouTube</span>
         </a>
       </div>
 
@@ -195,20 +197,34 @@ interface MobilePlaylistRailProps {
   destination: DestinationSeries;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
   onClose: () => void;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
   destination,
   onOpenEpisode,
   onClose,
+  onExpandedChange,
 }) => {
   const [expanded, setExpanded] = useState(false);
+
+  const toggleExpanded = () => {
+    setExpanded((v) => {
+      const next = !v;
+      onExpandedChange?.(next);
+      return next;
+    });
+  };
 
   return (
     <section
       key={destination.id}
       aria-label="Mobile destination playlist"
-      className="animate-playlist-swap lg:hidden rounded-t-2xl rounded-b-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg px-3 py-2.5 flex flex-col gap-2"
+      className={`animate-playlist-swap lg:hidden flex flex-col ${
+        expanded
+          ? 'fixed inset-0 z-50 bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-3 sm:p-4 gap-3'
+          : 'rounded-t-2xl rounded-b-xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg px-3 py-2.5 gap-2'
+      }`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -228,13 +244,15 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
             rel="noopener noreferrer"
             className="px-2 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-on-surface font-label text-[11px] font-semibold inline-flex items-center gap-1"
           >
-            <span>Playlist</span>
-            <ExternalLink className="w-3 h-3" />
+            <svg className="w-3.5 h-3.5 text-[#FF0000] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+            </svg>
+            <span>YouTube</span>
           </a>
 
           <button
             type="button"
-            onClick={() => setExpanded((v) => !v)}
+            onClick={toggleExpanded}
             className="px-2 py-0.5 rounded-full bg-light-primary text-light-on-primary border border-light-on-surface font-label text-[11px] font-semibold inline-flex items-center gap-0.5 cursor-pointer"
           >
             <span>{expanded ? 'Less' : 'All'}</span>
@@ -243,7 +261,10 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              onExpandedChange?.(false);
+              onClose();
+            }}
             aria-label="Close mobile playlist"
             className="w-6 h-6 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border border-light-on-surface flex items-center justify-center cursor-pointer"
           >
@@ -252,62 +273,33 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
         </div>
       </div>
 
-      {expanded ? (
-        <div className="overflow-y-auto max-h-[36dvh] atlas-scroll grid grid-cols-1 gap-2 pr-1">
-          {destination.videos.map((ep, idx) => (
-            <button
-              key={ep.id}
-              type="button"
-              onClick={() => onOpenEpisode(destination, idx)}
-              className="w-full text-left p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center gap-2.5 cursor-pointer"
-            >
-              <img
-                src={ep.thumb}
-                alt={ep.title}
-                loading="lazy"
-                className="w-24 h-14 rounded-sm object-cover border border-light-on-surface shrink-0"
-              />
-              <div className="min-w-0 flex flex-col gap-0.5">
-                <span className="font-label text-[10px] font-bold text-light-secondary dark:text-dark-secondary">
-                  {ep.ep} · {ep.views}
-                </span>
-                <span className="font-title text-xs font-semibold line-clamp-2">{ep.title}</span>
-              </div>
-            </button>
-          ))}
-        </div>
-      ) : (
-        <div className="flex items-stretch gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 atlas-scroll">
-          {destination.videos.map((ep, idx) => (
-            <button
-              key={ep.id}
-              type="button"
-              onClick={() => onOpenEpisode(destination, idx)}
-              className="snap-start shrink-0 w-52 text-left p-1.5 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 cursor-pointer"
-            >
-              <div className="relative w-20 h-14 rounded-sm overflow-hidden border border-light-on-surface shrink-0 bg-black">
-                <img
-                  src={ep.thumb}
-                  alt={ep.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/80 text-white font-mono text-[9px] font-bold">
-                  {ep.ep}
-                </span>
-              </div>
-              <div className="min-w-0 flex flex-col gap-0.5">
-                <span className="font-title text-[11px] font-semibold leading-tight line-clamp-2">
-                  {ep.title}
-                </span>
-                <span className="font-label text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  {ep.views}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
+      <div
+        className={`overflow-y-auto atlas-scroll grid grid-cols-1 gap-2 pr-1 content-start ${
+          expanded ? 'flex-1 min-h-0' : 'max-h-[240px]'
+        }`}
+      >
+        {destination.videos.map((ep, idx) => (
+          <button
+            key={ep.id}
+            type="button"
+            onClick={() => onOpenEpisode(destination, idx)}
+            className="w-full text-left p-2 rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center gap-2.5 cursor-pointer"
+          >
+            <img
+              src={ep.thumb}
+              alt={ep.title}
+              loading="lazy"
+              className="w-24 h-14 rounded-sm object-cover border border-light-on-surface shrink-0"
+            />
+            <div className="min-w-0 flex flex-col gap-0.5">
+              <span className="font-label text-[10px] font-bold text-light-secondary dark:text-dark-secondary">
+                {ep.ep} · {ep.views}
+              </span>
+              <span className="font-title text-xs font-semibold line-clamp-2">{ep.title}</span>
+            </div>
+          </button>
+        ))}
+      </div>
     </section>
   );
 };
