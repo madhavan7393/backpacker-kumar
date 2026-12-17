@@ -36,10 +36,10 @@ export const SeriesEpisodesView: React.FC<SeriesEpisodesViewProps> = ({
         </button>
 
         <div className="min-w-0 flex-1 text-center">
-          <p className="font-title text-sm sm:text-base font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
+          <p className="font-title text-base sm:text-lg font-semibold text-light-on-surface dark:text-dark-on-surface truncate">
             {destination.shortName}
           </p>
-          <p className="font-label text-[10px] sm:text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <p className="font-label text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
             {destination.seasonLabel} · {destination.videos.length} episodes
           </p>
         </div>
@@ -79,10 +79,10 @@ export const SeriesEpisodesView: React.FC<SeriesEpisodesViewProps> = ({
                 </span>
               </div>
               <div className="min-w-0 flex-1 flex flex-col justify-between gap-1.5">
-                <p className="font-body text-xs sm:text-sm font-medium text-light-on-surface dark:text-dark-on-surface line-clamp-2">
+                <p className="font-body text-sm font-medium text-light-on-surface dark:text-dark-on-surface line-clamp-2">
                   {video.title}
                 </p>
-                <span className="inline-flex items-center gap-1 font-label text-[11px] text-light-secondary dark:text-dark-secondary font-semibold">
+                <span className="inline-flex items-center gap-1 font-label text-xs text-light-secondary dark:text-dark-secondary font-semibold">
                   <Play className="w-3 h-3 fill-current" /> Watch Episode
                 </span>
               </div>

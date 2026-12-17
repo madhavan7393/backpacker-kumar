@@ -241,7 +241,7 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
                   type="button"
                   disabled={isDone}
                   onClick={() => onQuizPick(opt.id)}
-                  className={`interactive-lift px-2.5 py-1.5 rounded-lg border-2 border-light-on-surface font-label text-xs font-bold text-left truncate cursor-pointer ${
+                  className={`interactive-lift px-3 py-2 rounded-lg border-2 border-light-on-surface font-label text-sm font-bold text-left truncate cursor-pointer ${
                     isDone && isAnswer
                       ? 'bg-light-tertiary text-light-on-tertiary'
                       : 'bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-lagoon-sky hover:text-on-lagoon-sky'
@@ -259,7 +259,7 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
                 <button
                   type="button"
                   onClick={() => onWatchDestination(quizTarget)}
-                  className="interactive-lift flex-1 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
+                  className="interactive-lift flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-on-surface font-label text-sm font-bold cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>Watch {quizTarget.shortName}</span>
@@ -267,7 +267,7 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
                 <button
                   type="button"
                   onClick={onQuizNext}
-                  className="interactive-lift inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
+                  className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-sm font-bold cursor-pointer"
                 >
                   <span>Next</span>
                   <SkipForward className="w-3.5 h-3.5" />
@@ -278,18 +278,18 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
                 <button
                   type="button"
                   onClick={onQuizReveal}
-                  className="interactive-lift inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer"
+                  className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
                 >
-                  <Eye className="w-3.5 h-3.5" />
+                  <Eye className="w-4 h-4" />
                   <span>Reveal Answer</span>
                 </button>
                 <button
                   type="button"
                   onClick={onQuizNext}
-                  className="interactive-lift inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer"
+                  className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
                 >
                   <span>Skip</span>
-                  <SkipForward className="w-3.5 h-3.5" />
+                  <SkipForward className="w-4 h-4" />
                 </button>
               </>
             )}

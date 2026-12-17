@@ -508,13 +508,13 @@ export function App() {
               key={id}
               type="button"
               onClick={() => setActiveView(id)}
-              className={`flex-1 inline-flex items-center justify-center gap-1 py-1 rounded-full font-label text-[11px] font-bold cursor-pointer ${
+              className={`flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer ${
                 activeView === id
                   ? 'bg-light-primary text-light-on-primary'
                   : 'text-light-on-surface dark:text-dark-on-surface'
               }`}
             >
-              <Icon className="w-3 h-3" />
+              <Icon className="w-3.5 h-3.5" />
               <span>{label}</span>
             </button>
           ))}
@@ -676,7 +676,7 @@ export function App() {
           <button
             type="button"
             onClick={() => setPassportOpen(true)}
-            className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-semibold cursor-pointer"
+            className="interactive-lift inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-[13px] font-semibold cursor-pointer"
           >
             <Globe2 className="w-3.5 h-3.5 text-light-tertiary dark:text-dark-tertiary" />
             <span>Countries ({CHANNEL_META.countriesFilmedCount})</span>
@@ -685,7 +685,7 @@ export function App() {
           <button
             type="button"
             onClick={handleSpinRoulette}
-            className="interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-bold cursor-pointer"
+            className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-[13px] font-bold cursor-pointer"
           >
             <Dices className="w-3.5 h-3.5" />
             <span>Spin Trip</span>
@@ -694,7 +694,7 @@ export function App() {
           <button
             type="button"
             onClick={handleStartFlyRoute}
-            className={`interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-semibold cursor-pointer ${
+            className={`interactive-lift inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-[13px] font-semibold cursor-pointer ${
               flyActive
                 ? 'bg-light-tertiary text-light-on-tertiary'
                 : 'bg-light-surface-container-low dark:bg-dark-surface-container-high'
@@ -710,7 +710,7 @@ export function App() {
               setSouvenirsTab('postcard');
               setSouvenirsOpen(true);
             }}
-            className="interactive-lift inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] sm:text-xs font-bold cursor-pointer"
+            className="interactive-lift inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-[13px] font-bold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Postcards</span>

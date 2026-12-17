@@ -108,7 +108,7 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSeasonMenuOpen((o) => !o)}
-                className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer"
+                className="w-full flex items-center justify-between gap-2 px-4 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
               >
                 <span>{activeSeason === 'all' ? 'All Seasons' : labelForSeason(activeSeason)}</span>
                 <span className="text-[10px] opacity-70">▼</span>

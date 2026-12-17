@@ -291,10 +291,10 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
                   className="w-24 h-14 rounded-sm object-cover border border-light-on-surface shrink-0"
                 />
                 <div className="min-w-0 flex flex-col gap-0.5">
-                  <span className="font-label text-[10px] font-bold text-light-secondary dark:text-dark-secondary">
+                  <span className="font-label text-xs font-bold text-light-secondary dark:text-dark-secondary">
                     {ep.ep} · {ep.views}
                   </span>
-                  <span className="font-title text-xs font-semibold line-clamp-2">{ep.title}</span>
+                  <span className="font-title text-sm font-semibold line-clamp-2">{ep.title}</span>
                 </div>
               </button>
             ))}
@@ -376,10 +376,10 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
               className="w-24 h-14 rounded-sm object-cover border border-light-on-surface shrink-0"
             />
             <div className="min-w-0 flex flex-col gap-0.5">
-              <span className="font-label text-[10px] font-bold text-light-secondary dark:text-dark-secondary">
+              <span className="font-label text-xs font-bold text-light-secondary dark:text-dark-secondary">
                 {ep.ep} · {ep.views}
               </span>
-              <span className="font-title text-xs font-semibold line-clamp-2">{ep.title}</span>
+              <span className="font-title text-sm font-semibold line-clamp-2">{ep.title}</span>
             </div>
           </button>
         ))}
