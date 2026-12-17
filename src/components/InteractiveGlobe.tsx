@@ -724,7 +724,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       {/* Bottom-Right Horizontal Controls (matching bottom-left dock baseline) */}
       <div
         className={`pointer-events-auto fixed right-3 sm:right-6 z-30 flex-row items-center gap-1.5 sm:gap-2 ${
-          drawerOpen ? 'hidden lg:flex bottom-2.5' : 'hidden md:flex bottom-2.5'
+          'hidden xl:flex bottom-2.5'
         }`}
       >
         <button

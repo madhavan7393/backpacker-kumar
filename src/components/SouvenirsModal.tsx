@@ -673,7 +673,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                       value={countrySearch}
                       onChange={(e) => setCountrySearch(e.target.value)}
                       placeholder="Search country or season..."
-                      className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs focus:outline-none focus:ring-2 focus:ring-light-primary"
+                      className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-light-primary"
                     />
                     <div className="max-h-52 overflow-y-auto atlas-scroll flex flex-col gap-1">
                       {destinations
@@ -694,8 +694,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                               setCountryDropdownOpen(false);
                             }}
                             className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
-                                ? 'bg-light-primary text-light-on-primary'
-                                : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
                               }`}
                           >
                             {d.shortName} ({d.seasonLabel})
@@ -742,8 +742,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   type="button"
                   onClick={() => setPassFormat('id')}
                   className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${passFormat === 'id'
-                      ? 'bg-light-secondary text-light-on-secondary'
-                      : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
+                    ? 'bg-light-secondary text-light-on-secondary'
+                    : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
                     }`}
                 >
                   <IdCard className="w-3.5 h-3.5 shrink-0" />
@@ -753,8 +753,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   type="button"
                   onClick={() => setPassFormat('ticket')}
                   className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${passFormat === 'ticket'
-                      ? 'bg-light-secondary text-light-on-secondary'
-                      : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
+                    ? 'bg-light-secondary text-light-on-secondary'
+                    : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
                     }`}
                 >
                   <Ticket className="w-3.5 h-3.5 shrink-0" />
@@ -833,11 +833,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                             setSinceSeason(s);
                             setOpenPassMenu(null);
                           }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
-                            sinceSeason === s
-                              ? 'bg-light-primary text-light-on-primary'
-                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                          }`}
+                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${sinceSeason === s
+                            ? 'bg-light-primary text-light-on-primary'
+                            : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                            }`}
                         >
                           Watching Since S{s}
                         </button>
@@ -868,11 +867,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                             setCountryId(d.id);
                             setOpenPassMenu(null);
                           }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
-                            d.id === activeDest.id
-                              ? 'bg-light-primary text-light-on-primary'
-                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                          }`}
+                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
+                            ? 'bg-light-primary text-light-on-primary'
+                            : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                            }`}
                         >
                           Dream Destination: {d.shortName} ({d.seasonLabel})
                         </button>
@@ -901,11 +899,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                             setTravelStyle(style);
                             setOpenPassMenu(null);
                           }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${
-                            travelStyle === style
-                              ? 'bg-light-primary text-light-on-primary'
-                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                          }`}
+                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${travelStyle === style
+                            ? 'bg-light-primary text-light-on-primary'
+                            : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                            }`}
                         >
                           Travel Style: {style}
                         </button>

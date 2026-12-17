@@ -111,7 +111,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search country or season..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
+              className="w-full pl-9 pr-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
             />
           </label>
 
