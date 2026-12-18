@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Camera,
   Plane,
-  Share2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -743,30 +742,16 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               </h2>
             </div>
 
-            {/* 2-Step Guided Pill Switcher */}
-            <div className="inline-grid grid-cols-2 p-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface">
+            {/* Back button on Step 2 (replaces 1. Customize / 2. Share tabs to save mobile height) */}
+            {step === 'share' && (
               <button
                 type="button"
                 onClick={() => setStep('customize')}
-                className={`px-3 py-1 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${step === 'customize'
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
-                  }`}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer hover:bg-sand-gold/40"
               >
-                1. Customize
+                <span>← Back</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setStep('share')}
-                className={`inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${step === 'share'
-                  ? 'bg-light-secondary text-light-on-secondary'
-                  : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
-                  }`}
-              >
-                <Share2 className="w-3 h-3" />
-                <span>2. Share</span>
-              </button>
-            </div>
+            )}
           </div>
           <button
             type="button"
@@ -866,7 +851,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 onClick={() => setStep('share')}
                 className="hidden md:inline-flex interactive-lift w-full items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer mt-1"
               >
-                <span>Next: Share &amp; Export</span>
+                <span>Next: Share &amp; Download</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1125,7 +1110,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   onClick={() => setStep('share')}
                   className="hidden md:inline-flex interactive-lift w-full items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer mt-1"
                 >
-                  <span>Next: Share &amp; Export</span>
+                  <span>Next: Share &amp; Download</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1342,7 +1327,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               onClick={() => setStep('share')}
               className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
             >
-              <span>Next: Share &amp; Export</span>
+              <span>Next: Share &amp; Download</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
