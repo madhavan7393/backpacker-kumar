@@ -316,7 +316,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface p-3.5">
+    <div className="h-full flex flex-col justify-between gap-3 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface p-3.5">
       {/* Export Format Switcher: Card PNG / 9:16 Story / Animated Reel */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <span className="inline-flex items-center gap-1 font-label text-xs font-bold uppercase tracking-wide text-light-on-surface-variant dark:text-dark-on-surface-variant">

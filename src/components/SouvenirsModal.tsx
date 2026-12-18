@@ -742,16 +742,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               </h2>
             </div>
 
-            {/* Back button on Step 2 (replaces 1. Customize / 2. Share tabs to save mobile height) */}
-            {step === 'share' && (
-              <button
-                type="button"
-                onClick={() => setStep('customize')}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer hover:bg-sand-gold/40"
-              >
-                <span>← Back</span>
-              </button>
-            )}
           </div>
           <button
             type="button"
@@ -1221,10 +1211,10 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 ? { duration: 0.01 }
                 : { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
             }
-            className="w-full grid grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr] gap-4 items-center"
+            className="w-full grid grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr] gap-4 items-stretch"
           >
             {/* Live Export Preview (Tablet & Desktop only) */}
-            <div className="hidden md:flex flex-col items-center justify-center gap-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 min-h-[300px]">
+            <div className="hidden md:flex h-full flex-col items-center justify-center gap-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 min-h-[300px]">
               <div className="relative flex items-center justify-center">
                 {sharePreviewUrl ? (
                   <img
