@@ -74,7 +74,14 @@ export const ContinentExplorerView: React.FC<ContinentExplorerViewProps> = ({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setSelectedContinent(tab.id)}
+                onClick={(e) => {
+                  setSelectedContinent(tab.id);
+                  e.currentTarget.scrollIntoView({
+                    behavior: 'smooth',
+                    inline: 'center',
+                    block: 'nearest',
+                  });
+                }}
                 className={`shrink-0 px-3 py-1 rounded-full border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer transition-colors duration-150 ${
                   active
                     ? 'bg-light-primary text-light-on-primary'

@@ -36,6 +36,7 @@ import type {
 import { HawaiianBackdrop } from './components/HawaiianBackdrop';
 import { InteractiveGlobe } from './components/InteractiveGlobe';
 import { IntroSplash } from './components/IntroSplash';
+import { MobileHeader } from './components/MobileHeader';
 import { MobilePlaylistRail, PlaylistDrawer } from './components/PlaylistDrawer';
 import { StampConfettiOverlay, type StampEvent } from './components/StampConfettiOverlay';
 import { GamesOverlay, type GameMode } from './components/GamesOverlay';
@@ -382,8 +383,8 @@ export function App() {
         />
       )}
 
-      {/* Minimal Top Bar (z-30 always above globe) */}
-      <header className="pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pt-3 pb-1 flex items-center justify-between gap-2">
+      {/* Desktop Minimal Top Bar (z-30 always above globe) */}
+      <header className="pointer-events-none hidden md:flex shrink-0 relative z-30 px-3 sm:px-6 pt-3 pb-1 items-center justify-between gap-2">
         {/* Top-Left Brand */}
         <div className="pointer-events-auto flex items-center gap-2">
           <button
@@ -414,7 +415,7 @@ export function App() {
         </div>
 
         {/* Center 3-Tab Switcher */}
-        {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && (
+        {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && !flyActive && (
         <nav
           aria-label="Primary sections"
           className="pointer-events-auto hidden md:flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-1.5 py-1 sticker-shadow"
@@ -490,37 +491,29 @@ export function App() {
         </div>
       </header>
 
-      {/* Mobile Compact Tab Switcher */}
-      {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && (
-      <div className="md:hidden shrink-0 relative z-30 px-3 pt-1 flex justify-center">
-        <nav
-          aria-label="Mobile sections"
-          className="w-full flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full p-1 sticker-shadow-sm"
-        >
-          {(
-            [
-              { id: 'globe', label: 'Everywhere', icon: Globe2 },
-              { id: 'timeline', label: 'Seasons', icon: Calendar },
-              { id: 'continents', label: 'Continents', icon: Compass },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveView(id)}
-              className={`interactive-lift flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer ${
-                activeView === id
-                  ? 'bg-light-primary text-light-on-primary'
-                  : 'text-light-on-surface dark:text-dark-on-surface'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </nav>
-      </div>
-      )}
+      {/* Mobile Single-Row Header + Menu Drawer */}
+      <MobileHeader
+        activeView={activeView}
+        onSelectView={setActiveView}
+        hideTabs={(seriesOpen && activeView !== 'globe') || mobilePlaylistExpanded || flyActive}
+        soundMuted={soundMuted}
+        onToggleSound={() => {
+          const next = !isSoundMuted();
+          setSoundMuted(next);
+          setSoundMutedState(next);
+          if (!next) playClick();
+        }}
+        isNight={isNight}
+        onToggleTheme={() => setIsNight((v) => !v)}
+        onOpenGames={() => {
+          setGamesOpen((g) => !g);
+          setActiveView('globe');
+        }}
+        onGoHome={() => {
+          setActiveView('globe');
+          setSeriesOpen(false);
+        }}
+      />
 
       {/* Main Content */}
       <main className="pointer-events-none relative z-30 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
@@ -528,7 +521,7 @@ export function App() {
           <div className="max-w-7xl w-full h-full mx-auto flex flex-col justify-between min-h-0 relative">
             {/* Active Fly Route HUD (pixel-centered under top nav) */}
             {flyActive && currentFlightLeg && (
-              <div className="pointer-events-auto fixed left-1/2 -translate-x-1/2 top-[108px] md:top-[62px] px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
+              <div className="pointer-events-auto fixed left-1/2 -translate-x-1/2 top-[62px] px-3 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm flex items-center gap-2 text-xs font-label font-bold z-30">
                 <Plane className="w-3.5 h-3.5" />
                 <span className="truncate max-w-[180px] sm:max-w-none">
                   {currentFlightLeg.from.seasonLabel}: {currentFlightLeg.from.shortName} →{' '}
@@ -696,7 +689,7 @@ export function App() {
             onClick={handleStartFlyRoute}
             className={`interactive-lift inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-[13px] font-semibold cursor-pointer ${
               flyActive
-                ? 'bg-light-tertiary text-light-on-tertiary'
+                ? 'bg-[#c93b2b] text-white'
                 : 'bg-light-surface-container-low dark:bg-dark-surface-container-high'
             }`}
           >

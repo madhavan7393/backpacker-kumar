@@ -286,7 +286,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
         ? Math.min(w * 0.44, h * 0.33)
         : Math.min(w * 0.25, h * 0.32);
       const cx = w / 2 + s.centerOffsetX;
-      const cy = isMobile ? h * 0.43 : h * 0.5;
+      const cy = isMobile ? h * (s.flightLeg ? 0.33 : 0.43) : h * 0.5;
       const radius = baseR * s.zoom;
       return { w, h, cx, cy, radius };
     };
@@ -588,7 +588,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ? Math.min(s.width * 0.44, s.height * 0.33)
       : Math.min(s.width * 0.25, s.height * 0.32);
     const cx = s.width / 2 + s.centerOffsetX;
-    const cy = isMobile ? s.height * 0.43 : s.height * 0.5;
+    const cy = isMobile ? s.height * (s.flightLeg ? 0.33 : 0.43) : s.height * 0.5;
 
     const projection = geoOrthographic()
       .translate([cx, cy])

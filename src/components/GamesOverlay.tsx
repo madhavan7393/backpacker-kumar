@@ -163,11 +163,19 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
   return (
     <aside
       aria-label="Travel mini-games"
-      className="w-full max-w-md rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-4 flex flex-col gap-3"
+      className="relative w-full max-w-md rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-4 flex flex-col gap-3"
     >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close games"
+        className="interactive-lift absolute -top-3 -right-3 z-10 w-8 h-8 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold cursor-pointer"
+      >
+        <X className="w-4 h-4" />
+      </button>
+
       {/* Game Mode Switcher Header */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1 overflow-x-auto atlas-scroll">
+      <div className="flex items-center gap-1.5 overflow-x-auto atlas-scroll pr-1">
           {(
             [
               { id: 'quiz', label: 'Mystery Quiz', icon: HelpCircle },
@@ -178,7 +186,14 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
             <button
               key={id}
               type="button"
-              onClick={() => onChangeMode(id)}
+              onClick={(e) => {
+                onChangeMode(id);
+                e.currentTarget.scrollIntoView({
+                  behavior: 'smooth',
+                  inline: 'center',
+                  block: 'nearest',
+                });
+              }}
               className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-light-on-surface font-label text-[11px] font-bold cursor-pointer ${
                 mode === id
                   ? 'bg-sand-gold text-on-sand-gold'
@@ -189,16 +204,6 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
               <span>{label}</span>
             </button>
           ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close games"
-          className="w-7 h-7 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-sand-gold hover:text-on-sand-gold shrink-0 cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
       </div>
 
       {/* GAME 1: 4-Choice Vlog Mystery */}

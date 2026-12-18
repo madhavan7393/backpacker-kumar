@@ -649,15 +649,14 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         {/* Postcards View */}
         {tab === 'postcard' && (
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="relative">
+            <div className="relative">
                 <button
                   type="button"
                   onClick={() => {
                     setCountryDropdownOpen((o) => !o);
                     setCountrySearch('');
                   }}
-                  className="inline-flex items-center justify-between gap-2 min-w-[210px] px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                  className="w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
                 >
                   <span className="truncate">
                     {activeDest.shortName} ({activeDest.seasonLabel})
@@ -666,7 +665,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 </button>
 
                 {countryDropdownOpen && (
-                  <div className="absolute left-0 top-full mt-1.5 z-40 w-72 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1.5">
+                  <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1.5">
                     <input
                       type="search"
                       autoFocus
@@ -706,28 +705,27 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  const c = postcardCanvasRef.current;
-                  if (!c) return;
-                  triggerDownload(
-                    c.toDataURL('image/png'),
-                    `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
-                  );
-                  onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs sm:text-sm font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download PNG</span>
-              </button>
-            </div>
-
             <canvas
               ref={postcardCanvasRef}
               className="w-full aspect-[3/2] rounded-lg border-2 border-light-on-surface bg-light-surface-container"
             />
+
+            <button
+              type="button"
+              onClick={() => {
+                const c = postcardCanvasRef.current;
+                if (!c) return;
+                triggerDownload(
+                  c.toDataURL('image/png'),
+                  `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
+                );
+                onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
+              }}
+              className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Download PNG</span>
+            </button>
           </div>
         )}
 
