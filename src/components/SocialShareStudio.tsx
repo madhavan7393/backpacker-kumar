@@ -457,13 +457,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
               ) : (
                 <ImageIcon className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span className="truncate">
-                {copiedPhoto
-                  ? 'Copied!'
-                  : exportMode === 'story'
-                    ? 'Copy Story'
-                    : 'Copy Photo'}
-              </span>
+              <span className="truncate">{copiedPhoto ? 'Image Copied!' : 'Copy Image'}</span>
             </button>
           )}
         </div>
@@ -473,7 +467,9 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
             type="button"
             disabled={renderingVideo}
             onClick={handleDownload}
-            className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70"
+            className={`interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70 ${
+              exportMode === 'reel' ? 'col-span-2' : ''
+            }`}
           >
             {renderingVideo ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
@@ -491,7 +487,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
             </span>
           </button>
 
-          {exportMode !== 'reel' ? (
+          {exportMode !== 'reel' && (
             <button
               type="button"
               onClick={handleCopyPhoto}
@@ -502,35 +498,14 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
               ) : (
                 <ImageIcon className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span className="truncate">
-                {copiedPhoto
-                  ? 'Copied!'
-                  : exportMode === 'story'
-                    ? 'Copy Story'
-                    : 'Copy Photo'}
-              </span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={handleCopyCaption}
-              className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-            >
-              {copiedCaption ? (
-                <Check className="w-3.5 h-3.5 shrink-0" />
-              ) : (
-                <Copy className="w-3.5 h-3.5 shrink-0" />
-              )}
-              <span className="truncate">
-                {copiedCaption ? 'Caption Copied!' : 'Copy Caption'}
-              </span>
+              <span className="truncate">{copiedPhoto ? 'Image Copied!' : 'Copy Image'}</span>
             </button>
           )}
         </div>
       )}
 
-      {/* "Ready For" Social Strip */}
-      <div className="flex flex-col gap-1.5 pt-0.5">
+      {/* "Ready For" Social Logo Strip */}
+      <div className="flex flex-col items-center gap-2 pt-0.5">
         <span className="font-label text-[10px] font-bold uppercase tracking-wider text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
           {isMobileShareDevice
             ? 'Ready for (via Share Menu)'
@@ -538,46 +513,95 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
               ? 'Save Video & Open App'
               : 'Copy Image & Open App'}
         </span>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="flex items-center justify-center gap-4">
           <button
             type="button"
             disabled={renderingVideo}
             onClick={() => handlePlatformShare('instagram')}
-            className="px-1.5 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+            title={exportMode === 'reel' ? 'Instagram Reel' : 'Instagram Story'}
+            aria-label={exportMode === 'reel' ? 'Instagram Reel' : 'Instagram Story'}
+            className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
           >
-            {exportMode === 'reel' ? 'IG Reel' : 'IG'}
+            <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
+              <defs>
+                <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#FD5949" />
+                  <stop offset="50%" stopColor="#D6249F" />
+                  <stop offset="100%" stopColor="#285AEB" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#ig-grad)" />
+              <circle cx="12" cy="12" r="4.2" fill="none" stroke="#FFFFFF" strokeWidth="1.9" />
+              <circle cx="17.3" cy="6.7" r="1.2" fill="#FFFFFF" />
+            </svg>
           </button>
+
           <button
             type="button"
             disabled={renderingVideo}
             onClick={() => handlePlatformShare('whatsapp')}
-            className="px-1.5 py-1.5 rounded-full bg-[#25D366] text-[#072B14] border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+            title="WhatsApp"
+            aria-label="WhatsApp"
+            className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
           >
-            WhatsApp
+            <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#25D366" />
+              <path
+                fill="#FFFFFF"
+                d="M16.6 14.3c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1-.2.2-.6.8-.7.9-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.4-.4.1-.1.2-.2.2-.4.1-.1 0-.3 0-.4-.1-.1-.5-1.3-.7-1.7-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.4.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1-.1-.1-.2-.2-.5-.3z"
+              />
+            </svg>
           </button>
+
           <button
             type="button"
             disabled={renderingVideo}
             onClick={() => handlePlatformShare('telegram')}
-            className="px-1.5 py-1.5 rounded-full bg-[#229ED9] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+            title="Telegram"
+            aria-label="Telegram"
+            className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
           >
-            Telegram
+            <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#229ED9" />
+              <path
+                fill="#FFFFFF"
+                d="M16.9 7.8L6.5 11.8c-.7.3-.7.7-.1.9l2.7.8 6.2-3.9c.3-.2.6-.1.3.1l-5 4.5-.2 2.8c.3 0 .4-.1.6-.3l1.4-1.3 2.8 2.1c.5.3.9.1 1-.5l1.8-8.5c.2-.7-.3-1-.8-.7z"
+              />
+            </svg>
           </button>
+
           <button
             type="button"
             disabled={renderingVideo}
             onClick={() => handlePlatformShare('x')}
-            className="px-1.5 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+            title="X (Twitter)"
+            aria-label="X (Twitter)"
+            className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
           >
-            X
+            <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#0F1419" />
+              <path
+                fill="#FFFFFF"
+                d="M13.2 11.1L17.4 6.2h-1l-3.6 4.2L9.9 6.2H6.5l4.4 6.4-4.4 5.2h1l3.8-4.5 3.1 4.5h3.4l-4.6-6.7zm-1.4 1.6l-.5-.6-3.5-5h1.5l2.8 4 .5.6 3.7 5.3h-1.5l-3-4.3z"
+              />
+            </svg>
           </button>
+
           <button
             type="button"
             disabled={renderingVideo}
             onClick={() => handlePlatformShare('facebook')}
-            className="px-1.5 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+            title="Facebook"
+            aria-label="Facebook"
+            className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
           >
-            Facebook
+            <svg viewBox="0 0 24 24" className="w-7 h-7" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#1877F2" />
+              <path
+                fill="#FFFFFF"
+                d="M13.4 19v-6.3h2.1l.3-2.5h-2.4V8.6c0-.7.2-1.2 1.2-1.2h1.3V5.2c-.2 0-1-.1-1.9-.1-1.9 0-3.2 1.1-3.2 3.3v1.8H8.7v2.5h2.1V19h2.6z"
+              />
+            </svg>
           </button>
         </div>
       </div>

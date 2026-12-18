@@ -94,6 +94,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const [postcardFlipped, setPostcardFlipped] = useState(false);
   const [passFlipped, setPassFlipped] = useState(false);
   const [exportMode, setExportMode] = useState<ExportMode>('card');
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [openPassMenu, setOpenPassMenu] = useState<'since' | 'dest' | 'style' | null>(null);
@@ -677,6 +678,33 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     };
   }, [open, tab, passFormat, explorerName, homeCity, sinceSeason, travelStyle, userPhotoUrl, activeDest]);
 
+  // Refresh live desktop/tablet export preview whenever Step 2 or exportMode changes
+  useEffect(() => {
+    if (!open || step !== 'share') return;
+    const timer = window.setTimeout(() => {
+      const canvas = getExportCanvas();
+      setSharePreviewUrl(canvas ? canvas.toDataURL('image/png') : null);
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [
+    open,
+    step,
+    exportMode,
+    tab,
+    passFormat,
+    activeDest,
+    postcardNote,
+    postcardName,
+    explorerName,
+    homeCity,
+    sinceSeason,
+    travelStyle,
+    userPhotoUrl,
+    logoImg,
+    bannerImg,
+    userAvatarImg,
+  ]);
+
   if (!open) return null;
 
   return (
@@ -1117,7 +1145,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           </div>
         )}
 
-        {/* Step 2: Dedicated Zero-Scroll Share Studio */}
+        {/* Step 2: Dedicated Zero-Scroll Share Studio (with Live Preview on Tablet/Desktop) */}
         {step === 'share' && (
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
@@ -1127,8 +1155,41 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 ? { duration: 0.01 }
                 : { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
             }
-            className="w-full max-w-xl mx-auto"
+            className="w-full grid grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr] gap-4 items-center"
           >
+            {/* Live Export Preview (Tablet & Desktop only) */}
+            <div className="hidden md:flex flex-col items-center justify-center gap-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 min-h-[300px]">
+              <div className="relative flex items-center justify-center">
+                {sharePreviewUrl ? (
+                  <img
+                    src={sharePreviewUrl}
+                    alt={`${tab === 'postcard' ? 'Postcard' : 'Season Pass'} ${exportMode} preview`}
+                    className={
+                      exportMode === 'card'
+                        ? 'max-h-[250px] w-auto max-w-full rounded-lg border-2 border-light-on-surface sticker-shadow-sm object-contain'
+                        : 'h-[310px] w-auto rounded-xl border-2 border-light-on-surface sticker-shadow-sm object-contain'
+                    }
+                  />
+                ) : (
+                  <div className="h-[220px] w-[200px] rounded-lg border-2 border-dashed border-light-outline-variant flex items-center justify-center font-label text-xs text-light-on-surface-variant">
+                    Generating preview…
+                  </div>
+                )}
+                {exportMode === 'reel' && (
+                  <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-light-on-surface/90 text-light-surface-container-lowest font-mono text-[10px] font-bold">
+                    10s Animated Reel · With Music
+                  </span>
+                )}
+              </div>
+              <span className="font-label text-[10px] font-bold uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {exportMode === 'card'
+                  ? 'Photo Export Preview'
+                  : exportMode === 'story'
+                    ? '9:16 Story Preview'
+                    : '9:16 Video Preview'}
+              </span>
+            </div>
+
             <SocialShareStudio
               exportMode={exportMode}
               onExportModeChange={setExportMode}
