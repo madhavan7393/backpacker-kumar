@@ -55,6 +55,13 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
   const [renderingVideo, setRenderingVideo] = useState(false);
   const [renderProgress, setRenderProgress] = useState(0);
 
+  const isMobileShareDevice =
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (typeof window !== 'undefined' &&
+        window.matchMedia?.('(pointer: coarse)').matches));
+
   useEffect(() => {
     if (!isDirty) {
       setCaption(defaultCaption);
@@ -158,10 +165,18 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
           `${filenameBase}-reel.${result.extension}`,
           { type: result.mimeType }
         );
-        if (typeof nav.share === 'function' && nav.canShare?.({ files: [videoFile] })) {
-          await nav.share({ files: [videoFile], title: shareTitle, text: caption });
-          onFeedback('Shared Animated Reel!');
-          return;
+        if (
+          isMobileShareDevice &&
+          typeof nav.share === 'function' &&
+          nav.canShare?.({ files: [videoFile] })
+        ) {
+          try {
+            await nav.share({ files: [videoFile], title: shareTitle, text: caption });
+            onFeedback('Shared Animated Reel!');
+            return;
+          } catch (err) {
+            if ((err as Error)?.name === 'AbortError') return;
+          }
         }
         const url = URL.createObjectURL(result.blob);
         const a = document.createElement('a');
@@ -174,7 +189,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
       } catch (err) {
         if ((err as Error)?.name !== 'AbortError') {
           onFeedback(
-            err instanceof Error ? err.message : 'Could not share video in this browser.'
+            err instanceof Error ? err.message : 'Could not render video in this browser.'
           );
         }
       } finally {
@@ -190,7 +205,11 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
     if (!blob) return;
 
     const file = new File([blob], resolvedFilename, { type: 'image/png' });
-    if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+    if (
+      isMobileShareDevice &&
+      typeof nav.share === 'function' &&
+      nav.canShare?.({ files: [file] })
+    ) {
       try {
         await nav.share({
           files: [file],
@@ -207,7 +226,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
     const copiedImg = await copyCanvasImageToClipboard(canvas);
     await navigator.clipboard?.writeText(caption).catch(() => {});
     if (copiedImg) {
-      onFeedback('Photo copied! Paste directly into your social app, or use Download.');
+      onFeedback('Photo copied! Paste directly into your social app, or use Save.');
     } else {
       triggerCanvasDownload(canvas, resolvedFilename);
       onFeedback('Saved PNG & copied caption! Ready to upload to Stories or feed.');
@@ -217,37 +236,38 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
   const handlePlatformShare = async (
     platform: 'whatsapp' | 'telegram' | 'x' | 'facebook' | 'instagram'
   ) => {
-    if (exportMode === 'reel') {
+    // Mobile: all platforms use the native OS Share Sheet with the actual file
+    if (isMobileShareDevice) {
       await handleNativeShare();
+      return;
+    }
+
+    // Desktop Video: render & save video + copy caption (never call navigator.share after 10s async render)
+    if (exportMode === 'reel') {
+      const videoFile = await renderAndDownloadReel();
+      if (!videoFile) return;
+      await navigator.clipboard?.writeText(caption).catch(() => {});
+      if (platform === 'whatsapp') {
+        window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
+      } else if (platform === 'telegram') {
+        window.open(
+          `https://t.me/share/url?url=${encodeURIComponent(getSiteOrigin())}&text=${encodeURIComponent(caption)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      } else if (platform === 'x') {
+        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
+      } else if (platform === 'facebook') {
+        window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
+      }
+      onFeedback('Video saved & caption copied — attach it in the opened app!');
       return;
     }
 
     const canvas = getExportCanvas();
     if (!canvas) return;
 
-    const nav = navigator as Navigator & {
-      canShare?: (data?: ShareData) => boolean;
-    };
-
-    // On mobile, use the native OS Share Sheet with the actual image file for ALL platforms
-    if (typeof nav.share === 'function') {
-      const blob = await canvasToPngBlob(canvas);
-      if (blob) {
-        const file = new File([blob], resolvedFilename, { type: 'image/png' });
-        if (nav.canShare?.({ files: [file] })) {
-          try {
-            await nav.share({ files: [file], title: shareTitle, text: caption });
-            onFeedback('Opened share sheet with your photo!');
-            return;
-          } catch (err) {
-            if ((err as Error)?.name === 'AbortError') return;
-          }
-        }
-      }
-    }
-
-    // Desktop flow: open target synchronously inside click gesture (no pop-up block),
-    // while copying photo to clipboard in parallel.
+    // Desktop Photo/Story: open target synchronously inside click gesture (zero awaits before window.open)
     if (platform === 'instagram') {
       triggerCanvasDownload(canvas, resolvedFilename);
       navigator.clipboard?.writeText(caption).catch(() => {});
@@ -290,8 +310,8 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
     }
     onFeedback(
       copiedImg
-        ? 'Photo copied! Press Ctrl/Cmd+V in the opened app to attach it.'
-        : 'Photo saved — attach it in the opened app!'
+        ? 'Image copied! Press Ctrl/Cmd+V in the opened app to attach it.'
+        : 'Image saved — attach it in the opened app!'
     );
   };
 
@@ -383,100 +403,183 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
         </div>
       </div>
 
-      {/* Primary Actions */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={handleDownload}
-          className={`interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70 ${
-            exportMode === 'reel' ? 'col-span-2' : ''
-          }`}
-        >
-          {renderingVideo ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
-          ) : (
+      {/* Primary Actions — Adaptive for Mobile (Share-first) vs Desktop (Save/Copy-first) */}
+      {isMobileShareDevice ? (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={handleNativeShare}
+            className="col-span-2 interactive-lift inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-light-tertiary text-light-on-tertiary border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70"
+          >
+            {renderingVideo ? (
+              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+            ) : (
+              <Share2 className="w-4 h-4 shrink-0" />
+            )}
+            <span className="truncate">
+              {renderingVideo
+                ? `Preparing Video… ${renderProgress}%`
+                : exportMode === 'reel'
+                  ? 'Share Video to Apps'
+                  : exportMode === 'story'
+                    ? 'Share Story to Apps'
+                    : 'Share Photo to Apps'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={handleDownload}
+            className={`interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70 ${
+              exportMode === 'reel' ? 'col-span-2' : ''
+            }`}
+          >
             <Download className="w-3.5 h-3.5 shrink-0" />
-          )}
-          <span className="truncate">
-            {renderingVideo
-              ? `Rendering Video… ${renderProgress}%`
-              : exportMode === 'reel'
+            <span className="truncate">
+              {exportMode === 'reel'
                 ? 'Save Video'
                 : exportMode === 'story'
                   ? 'Save Story'
                   : 'Save Photo'}
-          </span>
-        </button>
+            </span>
+          </button>
 
-        {exportMode !== 'reel' && (
+          {exportMode !== 'reel' && (
+            <button
+              type="button"
+              onClick={handleCopyPhoto}
+              className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+            >
+              {copiedPhoto ? (
+                <Check className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span className="truncate">
+                {copiedPhoto
+                  ? 'Copied!'
+                  : exportMode === 'story'
+                    ? 'Copy Story'
+                    : 'Copy Photo'}
+              </span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={handleCopyPhoto}
-            className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+            disabled={renderingVideo}
+            onClick={handleDownload}
+            className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70"
           >
-            {copiedPhoto ? (
-              <Check className="w-3.5 h-3.5 shrink-0" />
+            {renderingVideo ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
             ) : (
-              <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span className="truncate">{copiedPhoto ? 'Photo Copied!' : 'Copy Photo'}</span>
+            <span className="truncate">
+              {renderingVideo
+                ? `Rendering Video… ${renderProgress}%`
+                : exportMode === 'reel'
+                  ? 'Save Video'
+                  : exportMode === 'story'
+                    ? 'Save Story'
+                    : 'Save Photo'}
+            </span>
           </button>
-        )}
 
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={handleNativeShare}
-          className="col-span-2 sm:col-span-1 interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-light-tertiary text-light-on-tertiary border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70"
-        >
-          <Share2 className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Share Photo</span>
-        </button>
-      </div>
+          {exportMode !== 'reel' ? (
+            <button
+              type="button"
+              onClick={handleCopyPhoto}
+              className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+            >
+              {copiedPhoto ? (
+                <Check className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <ImageIcon className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span className="truncate">
+                {copiedPhoto
+                  ? 'Copied!'
+                  : exportMode === 'story'
+                    ? 'Copy Story'
+                    : 'Copy Photo'}
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleCopyCaption}
+              className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
+            >
+              {copiedCaption ? (
+                <Check className="w-3.5 h-3.5 shrink-0" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span className="truncate">
+                {copiedCaption ? 'Caption Copied!' : 'Copy Caption'}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
-      {/* First-Class Platform Buttons */}
-      <div className="grid grid-cols-5 gap-1.5">
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={() => handlePlatformShare('instagram')}
-          className="px-1.5 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
-        >
-          {exportMode === 'reel' ? 'IG Reel' : 'IG Story'}
-        </button>
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={() => handlePlatformShare('whatsapp')}
-          className="px-1.5 py-1.5 rounded-full bg-[#25D366] text-[#072B14] border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
-        >
-          WhatsApp
-        </button>
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={() => handlePlatformShare('telegram')}
-          className="px-1.5 py-1.5 rounded-full bg-[#229ED9] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
-        >
-          Telegram
-        </button>
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={() => handlePlatformShare('x')}
-          className="px-1.5 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
-        >
-          Share X
-        </button>
-        <button
-          type="button"
-          disabled={renderingVideo}
-          onClick={() => handlePlatformShare('facebook')}
-          className="px-1.5 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
-        >
-          Facebook
-        </button>
+      {/* "Ready For" Social Strip */}
+      <div className="flex flex-col gap-1.5 pt-0.5">
+        <span className="font-label text-[10px] font-bold uppercase tracking-wider text-center text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          {isMobileShareDevice
+            ? 'Ready for (via Share Menu)'
+            : exportMode === 'reel'
+              ? 'Save Video & Open App'
+              : 'Copy Image & Open App'}
+        </span>
+        <div className="grid grid-cols-5 gap-1.5">
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={() => handlePlatformShare('instagram')}
+            className="px-1.5 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+          >
+            {exportMode === 'reel' ? 'IG Reel' : 'IG'}
+          </button>
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={() => handlePlatformShare('whatsapp')}
+            className="px-1.5 py-1.5 rounded-full bg-[#25D366] text-[#072B14] border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+          >
+            WhatsApp
+          </button>
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={() => handlePlatformShare('telegram')}
+            className="px-1.5 py-1.5 rounded-full bg-[#229ED9] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+          >
+            Telegram
+          </button>
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={() => handlePlatformShare('x')}
+            className="px-1.5 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+          >
+            X
+          </button>
+          <button
+            type="button"
+            disabled={renderingVideo}
+            onClick={() => handlePlatformShare('facebook')}
+            className="px-1.5 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-[11px] font-bold cursor-pointer hover:opacity-95 truncate disabled:opacity-60"
+          >
+            Facebook
+          </button>
+        </div>
       </div>
 
       {/* Creator-Tag Incentive */}

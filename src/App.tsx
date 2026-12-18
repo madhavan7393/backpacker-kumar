@@ -838,7 +838,16 @@ export function App() {
         destinations={DESTINATIONS}
         selectedDestination={selectedDestination}
         onClose={() => setSouvenirsOpen(false)}
-        onDownloaded={(label) => triggerStamp('Saved!', label)}
+        onDownloaded={(label) => {
+          const lower = label.toLowerCase();
+          const title =
+            lower.startsWith('could not') || lower.includes('failed')
+              ? 'Notice'
+              : lower.includes('copied') && !lower.includes('saved')
+                ? 'Copied!'
+                : 'Saved!';
+          triggerStamp(title, label);
+        }}
       />
     </div>
   );
