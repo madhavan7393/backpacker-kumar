@@ -66,10 +66,31 @@ export function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null>
  * Triggers a client-side PNG file download from a canvas.
  */
 export function triggerCanvasDownload(canvas: HTMLCanvasElement, filename: string): void {
-  const a = document.createElement('a');
-  a.href = canvas.toDataURL('image/png');
-  a.download = filename;
-  a.click();
+  const triggerUrl = (url: string, revoke: boolean) => {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (revoke) {
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+  };
+
+  if (typeof canvas.toBlob === 'function') {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        triggerUrl(URL.createObjectURL(blob), true);
+      } else {
+        triggerUrl(canvas.toDataURL('image/png'), false);
+      }
+    }, 'image/png');
+    return;
+  }
+
+  triggerUrl(canvas.toDataURL('image/png'), false);
 }
 
 /**
