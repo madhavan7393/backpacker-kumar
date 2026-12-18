@@ -177,7 +177,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               className="interactive-lift flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold cursor-pointer"
             >
               {isNight ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              <span>{isNight ? 'Day Mode' : 'Night Mode'}</span>
+              <span>{isNight ? 'Day' : 'Night'}</span>
             </button>
           </div>
         </div>

@@ -73,9 +73,7 @@ export function App() {
 
   const [isNight, setIsNight] = useState<boolean>(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_THEME_KEY);
-      if (saved !== null) return saved === '1';
-      return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+      return localStorage.getItem(STORAGE_THEME_KEY) === '1';
     } catch {
       return false;
     }
@@ -244,7 +242,6 @@ export function App() {
 
   const handleOpenGames = () => {
     setFlyActive(false);
-    setDrawerOpen(false);
     setActiveView('globe');
     if (!gamesOpen) {
       startQuizRound(1);
@@ -415,7 +412,7 @@ export function App() {
         </div>
 
         {/* Center 3-Tab Switcher */}
-        {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && !flyActive && (
+        {!(seriesOpen && activeView !== 'globe') && !mobilePlaylistExpanded && (
         <nav
           aria-label="Primary sections"
           className="pointer-events-auto hidden md:flex items-center gap-1 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full px-1.5 py-1 sticker-shadow"
@@ -604,8 +601,8 @@ export function App() {
               )}
             </div>
 
-            {/* Mobile Horizontal Card Rail (only when a pin is tapped) */}
-            {drawerOpen && (
+            {/* Mobile Horizontal Card Rail (hidden when Games is open) */}
+            {drawerOpen && !gamesOpen && (
               <div className="pointer-events-auto z-30 pb-2">
                 <MobilePlaylistRail
                   destination={selectedDestination}

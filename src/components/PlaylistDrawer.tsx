@@ -228,7 +228,7 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
         <section
           key={destination.id}
           aria-label="Mobile destination playlist"
-          className="animate-sheet-up h-[82dvh] rounded-t-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t-2 border-x-2 border-light-on-surface sticker-shadow-lg px-3.5 py-3 flex flex-col gap-3"
+          className="animate-sheet-up h-[82dvh] rounded-t-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-t-2 border-x-2 border-light-on-surface sticker-shadow-lg px-3.5 py-3 flex flex-col gap-3"
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">

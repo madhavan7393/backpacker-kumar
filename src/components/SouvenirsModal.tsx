@@ -144,6 +144,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const [passFormat, setPassFormat] = useState<'id' | 'ticket'>('id');
   const [explorerName, setExplorerName] = useState('YOUR NAME');
   const [homeCity, setHomeCity] = useState('YOUR PLACE');
+  const [postcardName, setPostcardName] = useState('');
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [openPassMenu, setOpenPassMenu] = useState<'since' | 'dest' | 'style' | null>(null);
@@ -286,11 +287,11 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         ctx.fillStyle = '#8EE3EF';
         ctx.font = 'bold 20px monospace';
         ctx.textAlign = 'right';
-        ctx.fillText(
-          `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°  |  @BackpackerKumar`,
-          w - 72,
-          h - 78
-        );
+        const cleanPostcardName = postcardName.trim();
+        const footerMeta = cleanPostcardName
+          ? `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°  |  ${cleanPostcardName}  |  @BackpackerKumar`
+          : `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°  |  @BackpackerKumar`;
+        ctx.fillText(footerMeta, w - 72, h - 78);
         ctx.textAlign = 'left';
       })
       .catch(() => {
@@ -300,7 +301,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, tab, activeDest]);
+  }, [open, tab, activeDest, postcardName]);
 
   // Render live Gang ID Card OR VIP Season Pass Ticket onto canvas
   useEffect(() => {
@@ -649,7 +650,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         {/* Postcards View */}
         {tab === 'postcard' && (
           <div className="flex flex-col gap-3">
-            <div className="relative">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="relative">
                 <button
                   type="button"
                   onClick={() => {
@@ -704,6 +706,17 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   </div>
                 )}
               </div>
+
+              <input
+                type="text"
+                value={postcardName}
+                onChange={(e) => setPostcardName(e.target.value)}
+                maxLength={28}
+                placeholder="Your Name (optional)"
+                aria-label="Your Name (optional)"
+                className="w-full px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
+              />
+            </div>
 
             <canvas
               ref={postcardCanvasRef}

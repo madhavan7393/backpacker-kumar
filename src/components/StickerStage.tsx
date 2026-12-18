@@ -89,7 +89,7 @@ export const StickerArtwork: React.FC<StickerArtworkProps> = ({ id, size = 64 })
           <circle cx="35" cy="35" r="30" fill="#DEFFEF" stroke="#058163" strokeWidth="3" strokeDasharray="5 3" />
           <circle cx="35" cy="35" r="22" stroke="#058163" strokeWidth="2" />
           <text x="35" y="33" textAnchor="middle" fill="#058163" fontSize="9" fontWeight="800" fontFamily="monospace">VISITED</text>
-          <text x="35" y="45" textAnchor="middle" fill="#AF3019" fontSize="10" fontWeight="800" fontFamily="monospace">67/195</text>
+          <text x="35" y="45" textAnchor="middle" fill="#AF3019" fontSize="10" fontWeight="800" fontFamily="monospace">67/197</text>
         </svg>
       );
   }

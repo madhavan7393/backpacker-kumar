@@ -44,7 +44,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
     return matchQuery && matchCont;
   });
 
-  const progressPct = Math.min(100, Math.round((countriesFilmedCount / 195) * 100));
+  const progressPct = Math.min(100, Math.round((countriesFilmedCount / 197) * 100));
 
   return (
     <div
@@ -76,7 +76,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
             </span>
             <div className="flex items-baseline gap-2 flex-wrap">
               <h2 id="passport-title" className="font-headline text-2xl sm:text-3xl tabular-nums whitespace-nowrap">
-                {countriesFilmedCount} / 195
+                {countriesFilmedCount} / 197
               </h2>
               <span className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
                 countries ({progressPct}%)
