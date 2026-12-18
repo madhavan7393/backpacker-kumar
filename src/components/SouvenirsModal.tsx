@@ -95,6 +95,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const [passFlipped, setPassFlipped] = useState(false);
   const [exportMode, setExportMode] = useState<ExportMode>('card');
   const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
+  const [postcardLoading, setPostcardLoading] = useState(true);
+  const [passLoading, setPassLoading] = useState(true);
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [openPassMenu, setOpenPassMenu] = useState<'since' | 'dest' | 'style' | null>(null);
@@ -211,6 +213,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     if (!ctx) return;
 
     let cancelled = false;
+    setPostcardLoading(true);
     const w = (canvas.width = 1200);
     const h = (canvas.height = 800);
 
@@ -334,6 +337,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       })
       .catch(() => {
         // ignore load error
+      })
+      .finally(() => {
+        if (!cancelled) setPostcardLoading(false);
       });
 
     return () => {
@@ -350,6 +356,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     if (!ctx) return;
 
     let cancelled = false;
+    setPassLoading(true);
     const displayName = (explorerName.trim() || 'Traveler').slice(0, 22);
     const displayCity = (homeCity.trim() || 'Earth').slice(0, 24);
     const passportCode = makePassportCode(displayName, sinceSeason);
@@ -671,6 +678,9 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       })
       .catch(() => {
         // ignore
+      })
+      .finally(() => {
+        if (!cancelled) setPassLoading(false);
       });
 
     return () => {
@@ -868,10 +878,20 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 containerClassName="w-full max-w-[460px] aspect-[3/2]"
                 hintLabel="Flip Postcard"
                 front={
-                  <canvas
-                    ref={postcardCanvasRef}
-                    className="w-full h-full rounded-lg border-2 border-light-on-surface bg-light-surface-container"
-                  />
+                  <div className="relative w-full h-full">
+                    <canvas
+                      ref={postcardCanvasRef}
+                      className="w-full h-full rounded-lg border-2 border-light-on-surface bg-light-surface-container"
+                    />
+                    {postcardLoading && (
+                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 animate-pulse flex flex-col items-center justify-center gap-2">
+                        <div className="w-7 h-7 rounded-full border-3 border-light-primary border-t-transparent animate-spin" />
+                        <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          Loading postcard…
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 }
                 back={
                   <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
@@ -1097,14 +1117,24 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     : 'h-[370px] w-auto aspect-[640/1020]'
                 }
                 front={
-                  <canvas
-                    ref={passCanvasRef}
-                    className={
-                      passFormat === 'id'
-                        ? 'w-full h-full rounded-lg border-2 border-light-on-surface bg-sand-gold'
-                        : 'w-full h-full rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
-                    }
-                  />
+                  <div className="relative w-full h-full">
+                    <canvas
+                      ref={passCanvasRef}
+                      className={
+                        passFormat === 'id'
+                          ? 'w-full h-full rounded-lg border-2 border-light-on-surface bg-sand-gold'
+                          : 'w-full h-full rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
+                      }
+                    />
+                    {passLoading && (
+                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 animate-pulse flex flex-col items-center justify-center gap-2">
+                        <div className="w-7 h-7 rounded-full border-3 border-light-primary border-t-transparent animate-spin" />
+                        <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          Loading pass…
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 }
                 back={
                   <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
