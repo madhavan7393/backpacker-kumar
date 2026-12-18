@@ -419,9 +419,9 @@ export function App() {
         >
           {(
             [
-              { id: 'globe', label: 'Everywhere', icon: Globe2 },
+              { id: 'globe', label: 'Map', icon: Globe2 },
               { id: 'timeline', label: 'Seasons', icon: Calendar },
-              { id: 'continents', label: 'Continents', icon: Compass },
+              { id: 'continents', label: 'Region', icon: Compass },
             ] as const
           ).map(({ id, label, icon: Icon }) => {
             const active = activeView === id;

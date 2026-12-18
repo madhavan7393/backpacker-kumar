@@ -225,36 +225,38 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
     const canvas = getExportCanvas();
     if (!canvas) return;
 
-    if (platform === 'instagram') {
+    const nav = navigator as Navigator & {
+      canShare?: (data?: ShareData) => boolean;
+    };
+
+    // On mobile, use the native OS Share Sheet with the actual image file for ALL platforms
+    if (typeof nav.share === 'function') {
       const blob = await canvasToPngBlob(canvas);
       if (blob) {
         const file = new File([blob], resolvedFilename, { type: 'image/png' });
-        const nav = navigator as Navigator & {
-          canShare?: (data?: ShareData) => boolean;
-        };
-        if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
+        if (nav.canShare?.({ files: [file] })) {
           try {
             await nav.share({ files: [file], title: shareTitle, text: caption });
-            onFeedback('Opened share sheet — choose Instagram Stories or Feed!');
+            onFeedback('Opened share sheet with your photo!');
             return;
           } catch (err) {
             if ((err as Error)?.name === 'AbortError') return;
           }
         }
       }
-      triggerCanvasDownload(canvas, resolvedFilename);
-      await navigator.clipboard?.writeText(caption).catch(() => {});
-      onFeedback(
-        exportMode === 'story'
-          ? '9:16 Story PNG saved & caption copied — upload to IG Story!'
-          : 'PNG saved & caption copied — switch to 9:16 Story for IG Stories!'
-      );
-      return;
     }
 
-    const copiedImg = await copyCanvasImageToClipboard(canvas);
-    if (!copiedImg) {
+    // Desktop flow: open target synchronously inside click gesture (no pop-up block),
+    // while copying photo to clipboard in parallel.
+    if (platform === 'instagram') {
       triggerCanvasDownload(canvas, resolvedFilename);
+      navigator.clipboard?.writeText(caption).catch(() => {});
+      onFeedback(
+        exportMode === 'story'
+          ? '9:16 Story saved & caption copied — upload to IG Story!'
+          : 'Photo saved & caption copied — switch to 9:16 Story for IG!'
+      );
+      return;
     }
 
     if (platform === 'whatsapp') {
@@ -263,15 +265,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
         '_blank',
         'noopener,noreferrer'
       );
-      onFeedback(
-        copiedImg
-          ? 'Photo copied & opening WhatsApp — paste (Ctrl/Cmd+V) in any chat or group!'
-          : 'PNG saved & opening WhatsApp!'
-      );
-      return;
-    }
-
-    if (platform === 'telegram') {
+    } else if (platform === 'telegram') {
       window.open(
         `https://t.me/share/url?url=${encodeURIComponent(getSiteOrigin())}&text=${encodeURIComponent(
           caption
@@ -279,37 +273,26 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
         '_blank',
         'noopener,noreferrer'
       );
-      onFeedback(
-        copiedImg
-          ? 'Photo copied & opening Telegram — paste (Ctrl/Cmd+V) in your chat!'
-          : 'PNG saved & opening Telegram!'
-      );
-      return;
-    }
-
-    if (platform === 'x') {
+    } else if (platform === 'x') {
       window.open(
         `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`,
         '_blank',
         'noopener,noreferrer'
       );
-      onFeedback(
-        copiedImg
-          ? 'Photo copied & opening X — press Ctrl/Cmd+V to attach your photo!'
-          : 'PNG saved & opening X — attach the downloaded PNG!'
-      );
-      return;
+    } else if (platform === 'facebook') {
+      navigator.clipboard?.writeText(caption).catch(() => {});
+      window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
     }
 
-    if (platform === 'facebook') {
-      await navigator.clipboard?.writeText(caption).catch(() => {});
-      window.open('https://www.facebook.com/', '_blank', 'noopener,noreferrer');
-      onFeedback(
-        copiedImg
-          ? 'Photo copied! Click "Create Post" on Facebook & paste (Ctrl/Cmd+V).'
-          : 'PNG saved & caption copied — upload it to your Facebook post!'
-      );
+    const copiedImg = await copyCanvasImageToClipboard(canvas);
+    if (!copiedImg) {
+      triggerCanvasDownload(canvas, resolvedFilename);
     }
+    onFeedback(
+      copiedImg
+        ? 'Photo copied! Press Ctrl/Cmd+V in the opened app to attach it.'
+        : 'Photo saved — attach it in the opened app!'
+    );
   };
 
   return (
@@ -330,7 +313,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
                 : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
             }`}
           >
-            Card PNG
+            Photo
           </button>
           <button
             type="button"
@@ -342,7 +325,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
             }`}
           >
             <Smartphone className="w-3 h-3" />
-            <span>9:16 Story</span>
+            <span>Story</span>
           </button>
           <button
             type="button"
@@ -354,7 +337,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
             }`}
           >
             <Film className="w-3 h-3" />
-            <span>10s Reel</span>
+            <span>Video</span>
           </button>
         </div>
       </div>
@@ -417,12 +400,12 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
           )}
           <span className="truncate">
             {renderingVideo
-              ? `Rendering 10s Reel… ${renderProgress}%`
+              ? `Rendering Video… ${renderProgress}%`
               : exportMode === 'reel'
-                ? 'Save 10s HD Reel'
+                ? 'Save Video'
                 : exportMode === 'story'
                   ? 'Save Story'
-                  : 'Save PNG'}
+                  : 'Save Photo'}
           </span>
         </button>
 
@@ -448,7 +431,7 @@ export const SocialShareStudio: React.FC<SocialShareStudioProps> = ({
           className="col-span-2 sm:col-span-1 interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full bg-light-tertiary text-light-on-tertiary border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer disabled:opacity-70"
         >
           <Share2 className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Mobile Share</span>
+          <span className="truncate">Share Photo</span>
         </button>
       </div>
 

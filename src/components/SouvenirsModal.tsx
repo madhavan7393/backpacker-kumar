@@ -1,16 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft,
   ArrowRight,
   Camera,
-  Film,
-  IdCard,
   Share2,
-  Ticket,
   Trash2,
   X,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { BIOME_OPTIONS } from '../data/expeditions';
 import type { DestinationSeries } from '../types/atlas';
 import { playCameraShutter } from '../utils/sound';
@@ -79,7 +74,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 }) => {
   const [tab, setTab] = useState<'postcard' | 'pass'>(initialTab);
   const [step, setStep] = useState<'customize' | 'share'>('customize');
-  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -90,7 +84,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const [countryId, setCountryId] = useState(selectedDestination.id);
 
   // Traveler Passport & VIP Season Pass state
-  const [passFormat, setPassFormat] = useState<'id' | 'ticket'>('id');
+  const passFormat = 'id' as const;
   const [explorerName, setExplorerName] = useState('');
   const [homeCity, setHomeCity] = useState('');
   const [postcardName, setPostcardName] = useState('');
@@ -191,14 +185,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
         }
     );
   };
-
-  useEffect(() => {
-    if (!open || step !== 'share') return;
-    const c = getExportCanvas();
-    if (c) {
-      setSharePreviewUrl(c.toDataURL('image/png'));
-    }
-  }, [open, step, exportMode, tab, passFormat, activeDest, explorerName, homeCity, sinceSeason, travelStyle, postcardName, postcardNote, logoImg, bannerImg, userAvatarImg]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -416,7 +402,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
           ctx.fillStyle = '#FFFFFF';
           ctx.font = 'bold 34px sans-serif';
-          ctx.fillText('BACKPACKER KUMAR · TRAVELER PASSPORT', w / 2, 106, w - 120);
+          ctx.fillText('BACKPACKER KUMAR · SEASON PASS', w / 2, 106, w - 120);
           ctx.textAlign = 'left';
 
           // Left Photo Box (User Uploaded Photo or Fallback Explorer Crest)
@@ -845,7 +831,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
             </div>
 
             {/* Right Column: Live 3D Flip Postcard */}
-            <div className="flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 sm:p-4">
+            <div className="flex items-center justify-center sm:rounded-xl sm:bg-light-surface-container-low sm:dark:bg-dark-surface-container-high sm:border-2 sm:border-light-outline-variant sm:dark:border-dark-outline-variant p-1 sm:p-4">
               <FlipPreviewCard
                 flipped={postcardFlipped}
                 onToggleFlip={() => setPostcardFlipped((f) => !f)}
@@ -908,32 +894,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[310px_1fr] gap-5 items-start' : 'hidden'}>
             {/* Left Column: Controls & Actions */}
             <div className="flex flex-col gap-3">
-              {/* Format Toggle */}
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface">
-                <button
-                  type="button"
-                  onClick={() => setPassFormat('id')}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${passFormat === 'id'
-                    ? 'bg-light-secondary text-light-on-secondary'
-                    : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
-                    }`}
-                >
-                  <IdCard className="w-3.5 h-3.5 shrink-0" />
-                  <span>Passport</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setPassFormat('ticket')}
-                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${passFormat === 'ticket'
-                    ? 'bg-light-secondary text-light-on-secondary'
-                    : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
-                    }`}
-                >
-                  <Ticket className="w-3.5 h-3.5 shrink-0" />
-                  <span>VIP Pass</span>
-                </button>
-              </div>
-
               {/* Photo Upload */}
               <div className="flex items-center gap-2">
                 <input
@@ -1096,7 +1056,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
             </div>
 
             {/* Right Column: Live 3D Flip Stage */}
-            <div className="flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-4 min-h-[320px]">
+            <div className="flex items-center justify-center sm:rounded-xl sm:bg-light-surface-container-low sm:dark:bg-dark-surface-container-high sm:border-2 sm:border-light-outline-variant sm:dark:border-dark-outline-variant p-1 sm:p-4 sm:min-h-[320px]">
               <FlipPreviewCard
                 flipped={passFlipped}
                 onToggleFlip={() => setPassFlipped((f) => !f)}
@@ -1157,61 +1117,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
         {/* Step 2: Dedicated Zero-Scroll Share Studio */}
         {step === 'share' && (
-          <div className="grid grid-cols-1 md:grid-cols-[270px_1fr] gap-3 sm:gap-5 items-center">
-            {/* Left Column: Live Export Preview + Back Button */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-full flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-2.5 sm:p-3 min-h-[170px] sm:min-h-[240px]">
-                {sharePreviewUrl && (
-                  <motion.div
-                    key={exportMode}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={
-                      exportMode === 'reel'
-                        ? {
-                          opacity: 1,
-                          scale: [0.98, 1.01, 0.98],
-                          y: [0, -4, 0],
-                          rotate: [0, -1.2, 1.2, 0],
-                        }
-                        : { opacity: 1, scale: 1 }
-                    }
-                    transition={
-                      exportMode === 'reel'
-                        ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
-                        : { duration: 0.2 }
-                    }
-                    className="relative"
-                  >
-                    <img
-                      src={sharePreviewUrl}
-                      alt="Export preview"
-                      className={
-                        exportMode === 'card'
-                          ? 'max-h-[160px] sm:max-h-[240px] w-auto rounded-lg border-2 border-light-on-surface sticker-shadow-sm'
-                          : 'h-[170px] sm:h-[270px] w-auto rounded-lg border-2 border-light-on-surface sticker-shadow-sm'
-                      }
-                    />
-                    {exportMode === 'reel' && (
-                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-tertiary text-light-on-tertiary border border-light-on-surface font-mono text-[10px] font-bold">
-                        <Film className="w-3 h-3" />
-                        10s HD Reel
-                      </span>
-                    )}
-                  </motion.div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setStep('customize')}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold hover:bg-sand-gold/40 cursor-pointer"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Edit</span>
-              </button>
-            </div>
-
-            {/* Right Column: Share Studio */}
+          <div className="w-full max-w-xl mx-auto">
             <SocialShareStudio
               exportMode={exportMode}
               onExportModeChange={setExportMode}

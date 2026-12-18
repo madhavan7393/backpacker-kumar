@@ -17,9 +17,9 @@ interface MobileHeaderProps {
 }
 
 const TABS = [
-  { id: 'globe', label: 'Everywhere', icon: Globe2 },
+  { id: 'globe', label: 'Map', icon: Globe2 },
   { id: 'timeline', label: 'Seasons', icon: Calendar },
-  { id: 'continents', label: 'Continents', icon: Compass },
+  { id: 'continents', label: 'Region', icon: Compass },
 ] as const;
 
 export const MobileHeader: React.FC<MobileHeaderProps> = ({
@@ -82,14 +82,14 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                   type="button"
                   onClick={() => onSelectView(id)}
                   aria-label={label}
-                  className={`interactive-lift inline-flex items-center justify-center gap-1.5 py-1.5 rounded-full font-label text-xs font-bold cursor-pointer whitespace-nowrap transition-all duration-200 ${
+                  className={`interactive-lift inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-full font-label text-[11px] font-bold cursor-pointer whitespace-nowrap transition-all duration-200 ${
                     active
-                      ? 'px-3 bg-light-primary text-light-on-primary'
-                      : 'px-2.5 text-light-on-surface dark:text-dark-on-surface'
+                      ? 'bg-light-primary text-light-on-primary'
+                      : 'text-light-on-surface dark:text-dark-on-surface'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
-                  {active && <span>{label}</span>}
+                  <span>{label}</span>
                 </button>
               );
             })}
