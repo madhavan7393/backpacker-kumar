@@ -1,15 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  ArrowLeft,
+  ArrowRight,
   Camera,
-  Download,
+  Film,
   IdCard,
+  Share2,
   Ticket,
   Trash2,
   X,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { BIOME_OPTIONS } from '../data/expeditions';
 import type { DestinationSeries } from '../types/atlas';
-import { playCameraShutter, playStampThud } from '../utils/sound';
+import { playCameraShutter } from '../utils/sound';
+import { composeStoryCanvas, getSiteHost } from '../utils/storyCanvas';
+import { FlipPreviewCard } from './FlipPreviewCard';
+import { SocialShareStudio, type ExportMode } from './SocialShareStudio';
 
 interface SouvenirsModalProps {
   open: boolean;
@@ -28,69 +35,6 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = reject;
     img.src = src;
   });
-}
-
-function triggerDownload(dataUrl: string, filename: string) {
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = filename;
-  a.click();
-}
-
-async function shareCanvasToPlatform(
-  canvas: HTMLCanvasElement | null,
-  filename: string,
-  caption: string,
-  platform: 'x' | 'facebook' | 'instagram',
-  onFeedback: (msg: string) => void
-) {
-  if (!canvas) return;
-  const pageUrl =
-    typeof window !== 'undefined'
-      ? window.location.href
-      : 'https://youtube.com/@BackpackerKumar';
-
-  if (platform === 'instagram') {
-    triggerDownload(canvas.toDataURL('image/png'), filename);
-    try {
-      await navigator.clipboard.writeText(caption);
-      onFeedback('Saved PNG & copied caption for Instagram!');
-    } catch {
-      onFeedback('Saved PNG! Ready to post on Instagram.');
-    }
-    return;
-  }
-
-  triggerDownload(canvas.toDataURL('image/png'), filename);
-
-  if (platform === 'x') {
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-    onFeedback('Image saved! Opening X to post.');
-    return;
-  }
-
-  if (platform === 'facebook') {
-    navigator.clipboard?.writeText(caption).catch(() => { });
-    window.open(
-      `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-        pageUrl
-      )}&quote=${encodeURIComponent(caption)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-    onFeedback('PNG saved & caption copied — paste in Facebook!');
-    return;
-  }
-
-  if (platform === 'instagram') {
-    navigator.clipboard?.writeText(caption).catch(() => { });
-    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
-    onFeedback('PNG saved & caption copied — upload on Instagram!');
-  }
 }
 
 function drawCoverImage(
@@ -134,17 +78,26 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   onDownloaded,
 }) => {
   const [tab, setTab] = useState<'postcard' | 'pass'>(initialTab);
+  const [step, setStep] = useState<'customize' | 'share'>('customize');
+  const [sharePreviewUrl, setSharePreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    if (open) setTab(initialTab);
+    if (open) {
+      setTab(initialTab);
+      setStep('customize');
+    }
   }, [open, initialTab]);
   const [countryId, setCountryId] = useState(selectedDestination.id);
 
   // Traveler Passport & VIP Season Pass state
   const [passFormat, setPassFormat] = useState<'id' | 'ticket'>('id');
-  const [explorerName, setExplorerName] = useState('YOUR NAME');
-  const [homeCity, setHomeCity] = useState('YOUR PLACE');
+  const [explorerName, setExplorerName] = useState('');
+  const [homeCity, setHomeCity] = useState('');
   const [postcardName, setPostcardName] = useState('');
+  const [postcardNote, setPostcardNote] = useState('');
+  const [postcardFlipped, setPostcardFlipped] = useState(false);
+  const [passFlipped, setPassFlipped] = useState(false);
+  const [exportMode, setExportMode] = useState<ExportMode>('card');
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState('');
   const [openPassMenu, setOpenPassMenu] = useState<'since' | 'dest' | 'style' | null>(null);
@@ -155,6 +108,43 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const postcardCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const passCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [bannerImg, setBannerImg] = useState<HTMLImageElement | null>(null);
+  const [userAvatarImg, setUserAvatarImg] = useState<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    loadImage('/logo.jpg')
+      .then((img) => {
+        if (!cancelled) setLogoImg(img);
+      })
+      .catch(() => { });
+    loadImage('/banner.jpg')
+      .then((img) => {
+        if (!cancelled) setBannerImg(img);
+      })
+      .catch(() => { });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!userPhotoUrl) {
+      setUserAvatarImg(null);
+      return;
+    }
+    let cancelled = false;
+    loadImage(userPhotoUrl)
+      .then((img) => {
+        if (!cancelled) setUserAvatarImg(img);
+      })
+      .catch(() => { });
+    return () => {
+      cancelled = true;
+    };
+  }, [userPhotoUrl]);
 
   useEffect(() => {
     setCountryId(selectedDestination.id);
@@ -171,6 +161,44 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
   const activeDest =
     destinations.find((d) => d.id === countryId) ?? selectedDestination;
+
+  const getActiveSourceCanvas = () =>
+    tab === 'postcard' ? postcardCanvasRef.current : passCanvasRef.current;
+
+  const getExportCanvas = () => {
+    const source = getActiveSourceCanvas();
+    if (!source) return null;
+    if (exportMode === 'card') return source;
+    return composeStoryCanvas(
+      source,
+      tab === 'postcard'
+        ? {
+          badgeLabel: `${activeDest.seasonLabel} · Postcard`,
+          headline: `Greetings from ${activeDest.shortName}`,
+          note: postcardNote,
+          logoImage: logoImg,
+          bannerImage: bannerImg,
+        }
+        : {
+          badgeLabel:
+            passFormat === 'id'
+              ? `Passport · ${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}`
+              : `VIP Season Pass · S${sinceSeason}`,
+          headline: `${explorerName.trim() || 'Traveler'} · ${activeDest.shortName}`,
+          logoImage: logoImg,
+          userAvatarImage: userAvatarImg,
+          bannerImage: bannerImg,
+        }
+    );
+  };
+
+  useEffect(() => {
+    if (!open || step !== 'share') return;
+    const c = getExportCanvas();
+    if (c) {
+      setSharePreviewUrl(c.toDataURL('image/png'));
+    }
+  }, [open, step, exportMode, tab, passFormat, activeDest, explorerName, homeCity, sinceSeason, travelStyle, postcardName, postcardNote, logoImg, bannerImg, userAvatarImg]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -253,45 +281,66 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
         // Ink Postmark Stamp top-right
         ctx.save();
-        ctx.translate(w - 155, 130);
+        ctx.translate(w - 165, 138);
         ctx.rotate(-0.14);
         ctx.strokeStyle = '#AF3019';
         ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.arc(0, 0, 68, 0, Math.PI * 2);
+        ctx.arc(0, 0, 82, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
-        ctx.arc(0, 0, 54, 0, Math.PI * 2);
+        ctx.arc(0, 0, 66, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.fillStyle = '#AF3019';
-        ctx.font = 'bold 17px monospace';
+        ctx.font = 'bold 21px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('AIR MAIL', 0, -14);
-        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText('AIR MAIL', 0, -18);
+        ctx.font = 'bold 22px sans-serif';
         ctx.fillText(activeDest.seasonLabel.toUpperCase(), 0, 12);
-        ctx.font = 'bold 14px monospace';
-        ctx.fillText(`${activeDest.videos.length} VLOGS`, 0, 34);
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(`${activeDest.videos.length} VLOGS`, 0, 40);
         ctx.restore();
+
+        // Optional personal travel note pill on the postcard
+        const cleanNote = postcardNote.trim();
+        if (cleanNote) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 253, 247, 0.95)';
+          ctx.strokeStyle = '#181C20';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.roundRect(74, h - 266, w - 148, 66, 18);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#181C20';
+          ctx.font = 'italic bold 28px sans-serif';
+          ctx.fillText(`“${cleanNote}”`, 98, h - 224, w - 196);
+          ctx.restore();
+        }
 
         // Greetings text bottom-left (safe maxWidth so long names never clip)
         ctx.fillStyle = '#FFD166';
-        ctx.font = 'bold 24px sans-serif';
-        ctx.fillText('GREETINGS FROM', 74, h - 142);
+        ctx.font = 'bold 30px sans-serif';
+        ctx.fillText('GREETINGS FROM', 74, h - 154);
 
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 64px sans-serif';
-        ctx.fillText(activeDest.shortName.toUpperCase(), 74, h - 78, 630);
+        ctx.font = 'bold 76px sans-serif';
+        ctx.fillText(activeDest.shortName.toUpperCase(), 74, h - 78, 560);
 
         ctx.fillStyle = '#8EE3EF';
-        ctx.font = 'bold 20px monospace';
+        ctx.font = 'bold 24px monospace';
         ctx.textAlign = 'right';
         const cleanPostcardName = postcardName.trim();
         const footerMeta = cleanPostcardName
-          ? `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°  |  ${cleanPostcardName}  |  @BackpackerKumar`
+          ? `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°  |  ${cleanPostcardName}`
           : `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°  |  @BackpackerKumar`;
-        ctx.fillText(footerMeta, w - 72, h - 78);
+        ctx.fillText(footerMeta, w - 72, h - 110);
+
+        ctx.fillStyle = '#FFD166';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText(getSiteHost(), w - 72, h - 74);
         ctx.textAlign = 'left';
       })
       .catch(() => {
@@ -301,7 +350,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, tab, activeDest, postcardName]);
+  }, [open, tab, activeDest, postcardName, postcardNote]);
 
   // Render live Gang ID Card OR VIP Season Pass Ticket onto canvas
   useEffect(() => {
@@ -321,8 +370,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       ? loadImage(userPhotoUrl).catch(() => null)
       : Promise.resolve(null);
 
-    Promise.all([loadImage('/logo.jpg'), photoPromise])
-      .then(([logo, userPhoto]) => {
+    Promise.all([loadImage('/logo.jpg'), loadImage('/banner.jpg').catch(() => null), photoPromise])
+      .then(([logo, banner, userPhoto]) => {
         if (cancelled) return;
 
         if (passFormat === 'id') {
@@ -342,12 +391,22 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.stroke();
 
           // Top Banner ("WELCOME TO THE BACKPACKER GANG!" - centered & never overflows)
+          ctx.save();
           ctx.fillStyle = '#005D90';
           ctx.beginPath();
           ctx.roundRect(22, 22, w - 44, 114, [28, 28, 0, 0]);
           ctx.fill();
+          if (banner) {
+            ctx.clip();
+            ctx.globalAlpha = 0.22;
+            drawCoverImage(ctx, banner, 22, 22, w - 44, 114);
+            ctx.globalAlpha = 1;
+          }
+          ctx.restore();
           ctx.strokeStyle = '#181C20';
           ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.roundRect(22, 22, w - 44, 114, [28, 28, 0, 0]);
           ctx.stroke();
 
           ctx.fillStyle = '#FFD166';
@@ -458,13 +517,18 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.setLineDash([]);
 
           ctx.fillStyle = '#181C20';
-          ctx.font = 'bold 18px monospace';
+          ctx.font = 'bold 17px monospace';
           ctx.fillText(
             `FROM ${displayCity.toUpperCase()}  ->  ${activeDest.shortName.toUpperCase()}  |  ${passportCode}`,
             58,
             558,
-            w - 116
+            w - 360
           );
+          ctx.fillStyle = '#005D90';
+          ctx.font = 'bold 16px monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(getSiteHost(), w - 58, 558);
+          ctx.textAlign = 'left';
         } else {
           // Format B: Vertical VIP Season Pass Boarding Ticket (640 x 1020)
           const w = (canvas.width = 640);
@@ -483,10 +547,20 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           ctx.stroke();
 
           // Top Coral Festival Header
+          ctx.save();
           ctx.fillStyle = '#FE694C';
           ctx.beginPath();
           ctx.roundRect(28, 28, w - 56, 150, [32, 32, 0, 0]);
           ctx.fill();
+          if (banner) {
+            ctx.clip();
+            ctx.globalAlpha = 0.22;
+            drawCoverImage(ctx, banner, 28, 28, w - 56, 150);
+            ctx.globalAlpha = 1;
+          }
+          ctx.restore();
+          ctx.beginPath();
+          ctx.roundRect(28, 28, w - 56, 150, [32, 32, 0, 0]);
           ctx.stroke();
 
           ctx.fillStyle = '#FFD166';
@@ -597,10 +671,13 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
           ctx.fillStyle = '#181C20';
           ctx.font = 'bold 22px monospace';
-          ctx.fillText('@BACKPACKERKUMAR', 196, 892, 380);
+          ctx.fillText('@BACKPACKERKUMAR', 196, 886, 380);
           ctx.fillStyle = '#058163';
-          ctx.font = 'bold 17px monospace';
-          ctx.fillText(`SINCE SEASON ${sinceSeason} · 67 COUNTRIES`, 196, 926, 380);
+          ctx.font = 'bold 16px monospace';
+          ctx.fillText(`SINCE SEASON ${sinceSeason} · 67 COUNTRIES`, 196, 918, 380);
+          ctx.fillStyle = '#005D90';
+          ctx.font = 'bold 15px monospace';
+          ctx.fillText(getSiteHost(), 196, 948, 380);
         }
       })
       .catch(() => {
@@ -626,16 +703,43 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     >
       <div
         className={`animate-sheet-up w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
-          } max-h-[92dvh] h-auto sm:max-h-[90dvh] rounded-t-2xl sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-t-2 border-x-2 sm:border-2 border-light-on-surface sticker-shadow-lg p-4 sm:p-6 flex flex-col gap-4 overflow-y-auto atlas-scroll`}
+          } h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90dvh] rounded-none sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface sm:border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4 overflow-y-auto atlas-scroll`}
       >
-        <header className="flex items-start justify-between gap-3">
-          <div>
-            <span className="font-label text-xs font-semibold text-light-secondary dark:text-dark-secondary uppercase">
-              Free Travel Collectibles
-            </span>
-            <h2 id="souvenirs-title" className="font-headline text-2xl sm:text-3xl">
-              {tab === 'postcard' ? 'Country Postcards' : 'Season Pass'}
-            </h2>
+        <header className="flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 flex-wrap">
+            <div>
+              <span className="font-label text-xs font-semibold text-light-secondary dark:text-dark-secondary uppercase">
+                Free Travel Collectibles
+              </span>
+              <h2 id="souvenirs-title" className="font-headline text-2xl sm:text-3xl leading-none">
+                {tab === 'postcard' ? 'Country Postcards' : 'Season Pass'}
+              </h2>
+            </div>
+
+            {/* 2-Step Guided Pill Switcher */}
+            <div className="inline-grid grid-cols-2 p-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface">
+              <button
+                type="button"
+                onClick={() => setStep('customize')}
+                className={`px-3 py-1 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${step === 'customize'
+                  ? 'bg-light-primary text-light-on-primary'
+                  : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
+                  }`}
+              >
+                1. Customize
+              </button>
+              <button
+                type="button"
+                onClick={() => setStep('share')}
+                className={`inline-flex items-center justify-center gap-1 px-3 py-1 rounded-full font-label text-xs font-bold cursor-pointer transition-colors ${step === 'share'
+                  ? 'bg-light-secondary text-light-on-secondary'
+                  : 'text-light-on-surface dark:text-dark-on-surface hover:bg-sand-gold/30'
+                  }`}
+              >
+                <Share2 className="w-3 h-3" />
+                <span>2. Share</span>
+              </button>
+            </div>
           </div>
           <button
             type="button"
@@ -647,10 +751,11 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           </button>
         </header>
 
-        {/* Postcards View */}
+        {/* Postcards View (keeps canvas mounted in both steps) */}
         {tab === 'postcard' && (
-          <div className="flex flex-col gap-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[290px_1fr] gap-4 items-start' : 'hidden'}>
+            {/* Left Column: Postcard Controls + Next CTA */}
+            <div className="flex flex-col gap-2.5">
               <div className="relative">
                 <button
                   type="button"
@@ -716,35 +821,100 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 aria-label="Your Name (optional)"
                 className="w-full px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
               />
+
+              <textarea
+                rows={3}
+                value={postcardNote}
+                onChange={(e) => setPostcardNote(e.target.value)}
+                maxLength={90}
+                placeholder="Write a personal travel note on the postcard..."
+                aria-label="Personal note on postcard"
+                className="w-full px-3.5 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-sm leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-light-primary"
+              />
+
+              <button
+                type="button"
+                onClick={() => setStep('share')}
+                className="hidden md:inline-flex interactive-lift w-full items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer mt-1"
+              >
+                <span>Next: Share &amp; Export</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
             </div>
 
-            <canvas
-              ref={postcardCanvasRef}
-              className="w-full aspect-[3/2] rounded-lg border-2 border-light-on-surface bg-light-surface-container"
-            />
+            {/* Right Column: Live 3D Flip Postcard */}
+            <div className="flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 sm:p-4">
+              <FlipPreviewCard
+                flipped={postcardFlipped}
+                onToggleFlip={() => setPostcardFlipped((f) => !f)}
+                containerClassName="w-full max-w-[460px] aspect-[3/2]"
+                hintLabel="Flip Postcard"
+                front={
+                  <canvas
+                    ref={postcardCanvasRef}
+                    className="w-full h-full rounded-lg border-2 border-light-on-surface bg-light-surface-container"
+                  />
+                }
+                back={
+                  <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
+                    <div className="flex items-start justify-between border-b-2 border-dashed border-[#707881] pb-2.5">
+                      <div>
+                        <p className="font-mono text-[10px] font-bold text-[#AF3019] uppercase">
+                          Air Mail · {activeDest.seasonLabel}
+                        </p>
+                        <h3 className="font-headline text-xl sm:text-2xl">
+                          Greetings from {activeDest.shortName}
+                        </h3>
+                      </div>
+                      <div className="px-2 py-0.5 rounded-lg border-2 border-[#AF3019] font-mono text-[10px] font-bold text-[#AF3019] rotate-3">
+                        {activeDest.videos.length} VLOGS
+                      </div>
+                    </div>
+                    <div className="my-auto py-2">
+                      <p className="font-mono text-[10px] uppercase text-[#404850] mb-1">
+                        Personal Message
+                      </p>
+                      <p className="font-body text-sm italic leading-relaxed">
+                        {postcardNote.trim()
+                          ? `“${postcardNote.trim()}”`
+                          : `“Exploring ${activeDest.shortName} with @BackpackerKumar!”`}
+                      </p>
+                      {postcardName.trim() && (
+                        <p className="font-label text-xs font-bold text-[#005D90] mt-1.5">
+                          — {postcardName.trim()}
+                        </p>
+                      )}
+                    </div>
+                    <div className="[container-type:inline-size] flex items-center justify-between gap-2 border-t-2 border-dashed border-[#707881] pt-2 font-mono text-[clamp(8px,2.5cqw,11px)]">
+                      <span className="text-[#404850] shrink-0">
+                        {activeDest.lat.toFixed(2)}°, {activeDest.lon.toFixed(2)}°
+                      </span>
+                      <span className="font-bold text-[#005D90] truncate">
+                        {getSiteHost()}
+                      </span>
+                    </div>
+                  </div>
+                }
+              />
+            </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                const c = postcardCanvasRef.current;
-                if (!c) return;
-                triggerDownload(
-                  c.toDataURL('image/png'),
-                  `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`
-                );
-                onDownloaded(`Saved ${activeDest.shortName} Postcard!`);
-              }}
-              className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>Download PNG</span>
-            </button>
+            {/* Sticky Mobile Footer CTA */}
+            <div className="md:hidden sticky bottom-0 -mx-4 -mb-4 px-4 py-3 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-sm flex items-center justify-between gap-2 z-30">
+              <button
+                type="button"
+                onClick={() => setStep('share')}
+                className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
+              >
+                <span>Next: Share &amp; Export</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Season Pass & Gang ID Tab */}
+        {/* Season Pass & Gang ID Tab (keeps canvas mounted in both steps) */}
         {tab === 'pass' && (
-          <div className="grid grid-cols-1 md:grid-cols-[310px_1fr] gap-5 items-start">
+          <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[310px_1fr] gap-5 items-start' : 'hidden'}>
             {/* Left Column: Controls & Actions */}
             <div className="flex flex-col gap-3">
               {/* Format Toggle */}
@@ -810,7 +980,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     value={explorerName}
                     maxLength={22}
                     onChange={(e) => setExplorerName(e.target.value)}
-                    placeholder="Your name..."
+                    placeholder="Your Name"
                     aria-label="Your name"
                     className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
                   />
@@ -819,7 +989,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     value={homeCity}
                     maxLength={24}
                     onChange={(e) => setHomeCity(e.target.value)}
-                    placeholder="Home city..."
+                    placeholder="Your Place"
                     aria-label="Home city"
                     className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
                   />
@@ -921,98 +1091,207 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     </div>
                   )}
                 </div>
-              </div>
 
-              {/* Download & Share */}
-              <div className="flex flex-col gap-2 pt-1">
+                {/* Desktop Primary CTA */}
                 <button
                   type="button"
-                  onClick={() => {
-                    const c = passCanvasRef.current;
-                    if (!c) return;
-                    playStampThud();
-                    triggerDownload(
-                      c.toDataURL('image/png'),
-                      passFormat === 'id'
-                        ? 'backpacker-kumar-traveler-passport.png'
-                        : 'backpacker-kumar-vip-season-pass.png'
-                    );
-                    onDownloaded(
-                      passFormat === 'id' ? 'Downloaded Traveler Passport!' : 'Downloaded VIP Season Pass!'
-                    );
-                  }}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
+                  onClick={() => setStep('share')}
+                  className="hidden md:inline-flex interactive-lift w-full items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer mt-1"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{passFormat === 'id' ? 'Download Passport PNG' : 'Download VIP Pass PNG'}</span>
+                  <span>Next: Share &amp; Export</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
-                <div className="grid grid-cols-3 gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      shareCanvasToPlatform(
-                        passCanvasRef.current,
-                        passFormat === 'id'
-                          ? 'backpacker-kumar-traveler-passport.png'
-                          : 'backpacker-kumar-vip-season-pass.png',
-                        `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
-                        'x',
-                        onDownloaded
-                      )
-                    }
-                    className="px-2.5 py-1.5 rounded-full bg-[#181C20] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                  >
-                    Share X
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      shareCanvasToPlatform(
-                        passCanvasRef.current,
-                        passFormat === 'id'
-                          ? 'backpacker-kumar-traveler-passport.png'
-                          : 'backpacker-kumar-vip-season-pass.png',
-                        `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
-                        'facebook',
-                        onDownloaded
-                      )
-                    }
-                    className="px-2.5 py-1.5 rounded-full bg-[#1877F2] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                  >
-                    Facebook
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      shareCanvasToPlatform(
-                        passCanvasRef.current,
-                        passFormat === 'id'
-                          ? 'backpacker-kumar-traveler-passport.png'
-                          : 'backpacker-kumar-vip-season-pass.png',
-                        `Got my @BackpackerKumar Traveler Passport! Fan since Season ${sinceSeason}, dreaming of ${activeDest.shortName}.`,
-                        'instagram',
-                        onDownloaded
-                      )
-                    }
-                    className="px-2.5 py-1.5 rounded-full bg-[#E1306C] text-white border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer"
-                  >
-                    Instagram
-                  </button>
-                </div>
               </div>
             </div>
 
-            {/* Right Column: Live Preview Stage */}
-            <div className="flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-4 min-h-[340px]">
-              <canvas
-                ref={passCanvasRef}
-                className={
+            {/* Right Column: Live 3D Flip Stage */}
+            <div className="flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-4 min-h-[320px]">
+              <FlipPreviewCard
+                flipped={passFlipped}
+                onToggleFlip={() => setPassFlipped((f) => !f)}
+                hintLabel="Flip Pass"
+                containerClassName={
                   passFormat === 'id'
-                    ? 'w-full max-w-[480px] aspect-[1000/620] rounded-lg border-2 border-light-on-surface bg-sand-gold'
-                    : 'h-[400px] w-auto aspect-[640/1020] rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
+                    ? 'w-full max-w-[460px] aspect-[1000/620]'
+                    : 'h-[370px] w-auto aspect-[640/1020]'
+                }
+                front={
+                  <canvas
+                    ref={passCanvasRef}
+                    className={
+                      passFormat === 'id'
+                        ? 'w-full h-full rounded-lg border-2 border-light-on-surface bg-sand-gold'
+                        : 'w-full h-full rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
+                    }
+                  />
+                }
+                back={
+                  <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
+                    <div className="flex items-center justify-between border-b-2 border-[#181C20] pb-2">
+                      <span className="font-mono text-[11px] font-bold text-[#005D90]">
+                        {makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFD166] border border-[#181C20] font-mono text-[10px] font-bold">
+                        VERIFIED FAN
+                      </span>
+                    </div>
+                    <div className="my-auto flex flex-col gap-1.5 text-center">
+                      <p className="font-mono text-[10px] uppercase text-[#404850]">
+                        Official Traveler Credential
+                      </p>
+                      <p className="font-headline text-xl sm:text-2xl text-[#181C20]">
+                        {explorerName.trim() || 'Traveler'}
+                      </p>
+                      <p className="font-label text-xs font-bold text-[#AF3019]">
+                        {travelStyle} · Fan Since S{sinceSeason}
+                      </p>
+                      <p className="font-body text-xs text-[#404850]">
+                        Next Stop: {activeDest.shortName} ({activeDest.seasonLabel})
+                      </p>
+                    </div>
+                    <div className="[container-type:inline-size] rounded-lg bg-[#F1F4F9] border border-[#181C20] px-2.5 py-2 text-center overflow-hidden">
+                      <p className="font-mono text-[clamp(7px,3.6cqw,10px)] text-[#404850] whitespace-nowrap">
+                        CLAIM YOUR PASSPORT FREE AT
+                      </p>
+                      <p className="font-mono text-[clamp(8px,4.8cqw,12px)] font-bold text-[#005D90] whitespace-nowrap">
+                        {getSiteHost()}
+                      </p>
+                    </div>
+                  </div>
                 }
               />
             </div>
+
+            {/* Sticky Mobile Footer CTA */}
+            <div className="md:hidden sticky bottom-0 -mx-4 -mb-4 px-4 py-3 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-sm flex items-center justify-between gap-2 z-30">
+              <button
+                type="button"
+                onClick={() => setStep('share')}
+                className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
+              >
+                <span>Next: Share &amp; Export</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Step 2: Dedicated Zero-Scroll Share Studio */}
+        {step === 'share' && (
+          <div className="grid grid-cols-1 md:grid-cols-[270px_1fr] gap-3 sm:gap-5 items-center">
+            {/* Left Column: Live Export Preview + Back Button */}
+            <div className="flex flex-col items-center gap-2">
+              <div className="w-full flex items-center justify-center rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-2.5 sm:p-3 min-h-[170px] sm:min-h-[240px]">
+                {sharePreviewUrl && (
+                  <motion.div
+                    key={exportMode}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={
+                      exportMode === 'reel'
+                        ? {
+                          opacity: 1,
+                          scale: [0.98, 1.01, 0.98],
+                          y: [0, -4, 0],
+                          rotate: [0, -1.2, 1.2, 0],
+                        }
+                        : { opacity: 1, scale: 1 }
+                    }
+                    transition={
+                      exportMode === 'reel'
+                        ? { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
+                        : { duration: 0.2 }
+                    }
+                    className="relative"
+                  >
+                    <img
+                      src={sharePreviewUrl}
+                      alt="Export preview"
+                      className={
+                        exportMode === 'card'
+                          ? 'max-h-[160px] sm:max-h-[240px] w-auto rounded-lg border-2 border-light-on-surface sticker-shadow-sm'
+                          : 'h-[170px] sm:h-[270px] w-auto rounded-lg border-2 border-light-on-surface sticker-shadow-sm'
+                      }
+                    />
+                    {exportMode === 'reel' && (
+                      <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-light-tertiary text-light-on-tertiary border border-light-on-surface font-mono text-[10px] font-bold">
+                        <Film className="w-3 h-3" />
+                        10s HD Reel
+                      </span>
+                    )}
+                  </motion.div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setStep('customize')}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold hover:bg-sand-gold/40 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Edit</span>
+              </button>
+            </div>
+
+            {/* Right Column: Share Studio */}
+            <SocialShareStudio
+              exportMode={exportMode}
+              onExportModeChange={setExportMode}
+              getSourceCanvas={getActiveSourceCanvas}
+              getExportCanvas={getExportCanvas}
+              reelOptions={
+                tab === 'postcard'
+                  ? {
+                    badgeLabel: `${activeDest.seasonLabel} · Postcard`,
+                    headline: `Greetings from ${activeDest.shortName}`,
+                    note: postcardNote,
+                    stampLabel: 'AIR MAIL',
+                    logoImage: logoImg,
+                    bannerImage: bannerImg,
+                    backLines: [
+                      postcardNote.trim() || `Exploring ${activeDest.shortName}!`,
+                      postcardName.trim() ? `From ${postcardName.trim()}` : '@BackpackerKumar',
+                      `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°`,
+                    ],
+                  }
+                  : {
+                    badgeLabel:
+                      passFormat === 'id'
+                        ? `Passport · ${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}`
+                        : `VIP Season Pass · S${sinceSeason}`,
+                    headline: `${explorerName.trim() || 'Traveler'} · ${activeDest.shortName}`,
+                    stampLabel: `SEASON ${sinceSeason}`,
+                    logoImage: logoImg,
+                    bannerImage: bannerImg,
+                    userAvatarImage: userAvatarImg,
+                    backLines: [
+                      `${travelStyle} · Fan Since S${sinceSeason}`,
+                      `Home: ${homeCity.trim() || 'Earth'}`,
+                      `Dream Dest: ${activeDest.shortName}`,
+                    ],
+                  }
+              }
+              shareTitle={
+                tab === 'postcard'
+                  ? `Backpacker Kumar — ${activeDest.shortName} Postcard`
+                  : `Backpacker Kumar — ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'}`
+              }
+              filenameBase={
+                tab === 'postcard'
+                  ? `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+                  : passFormat === 'id'
+                    ? 'backpacker-kumar-traveler-passport'
+                    : 'backpacker-kumar-vip-season-pass'
+              }
+              defaultCaption={
+                tab === 'postcard'
+                  ? postcardNote.trim()
+                    ? `${postcardNote.trim()} — Greetings from ${activeDest.shortName} (${activeDest.seasonLabel})! @BackpackerKumar #BackpackerPassport https://backpackerkumar.vercel.app`
+                    : `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel})! Claim your @BackpackerKumar postcard at https://backpackerkumar.vercel.app #BackpackerPassport`
+                  : `Got my @BackpackerKumar ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'
+                  } (${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)})! Fan since S${sinceSeason}, dreaming of ${activeDest.shortName}. Claim yours at https://backpackerkumar.vercel.app #BackpackerPassport`
+              }
+              onFeedback={onDownloaded}
+            />
           </div>
         )}
       </div>
