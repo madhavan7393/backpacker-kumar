@@ -703,7 +703,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
     >
       <div
         className={`animate-sheet-up w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
-          } h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[90dvh] rounded-none sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface sm:border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4 overflow-y-auto atlas-scroll`}
+          } max-h-[94dvh] sm:h-auto sm:max-h-[90dvh] rounded-t-2xl sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-t-2 border-x-2 sm:border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4 overflow-hidden`}
       >
         <header className="flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 flex-wrap">
@@ -751,6 +751,8 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
           </button>
         </header>
 
+        {/* Scrollable Center Body */}
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden atlas-scroll pr-0.5">
         {/* Postcards View (keeps canvas mounted in both steps) */}
         {tab === 'postcard' && (
           <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[290px_1fr] gap-4 items-start' : 'hidden'}>
@@ -898,17 +900,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               />
             </div>
 
-            {/* Sticky Mobile Footer CTA */}
-            <div className="md:hidden sticky bottom-0 -mx-4 -mb-4 px-4 py-3 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-sm flex items-center justify-between gap-2 z-30">
-              <button
-                type="button"
-                onClick={() => setStep('share')}
-                className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
-              >
-                <span>Next: Share &amp; Export</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         )}
 
@@ -1161,18 +1152,6 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                 }
               />
             </div>
-
-            {/* Sticky Mobile Footer CTA */}
-            <div className="md:hidden sticky bottom-0 -mx-4 -mb-4 px-4 py-3 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 backdrop-blur-sm flex items-center justify-between gap-2 z-30">
-              <button
-                type="button"
-                onClick={() => setStep('share')}
-                className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
-              >
-                <span>Next: Share &amp; Export</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         )}
 
@@ -1292,6 +1271,21 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               }
               onFeedback={onDownloaded}
             />
+          </div>
+        )}
+        </div>
+
+        {/* Pinned Mobile Bottom CTA on Step 1 */}
+        {step === 'customize' && (
+          <div className="md:hidden shrink-0 pt-1 bg-light-surface-container-lowest dark:bg-dark-surface-container-low">
+            <button
+              type="button"
+              onClick={() => setStep('share')}
+              className="interactive-lift w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer"
+            >
+              <span>Next: Share &amp; Export</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         )}
       </div>
