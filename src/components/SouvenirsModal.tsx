@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Camera,
+  Plane,
   Share2,
   Trash2,
   X,
@@ -884,10 +885,35 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                       className="w-full h-full rounded-lg border-2 border-light-on-surface bg-light-surface-container"
                     />
                     {postcardLoading && (
-                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 animate-pulse flex flex-col items-center justify-center gap-2">
-                        <div className="w-7 h-7 rounded-full border-3 border-light-primary border-t-transparent animate-spin" />
+                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 flex flex-col items-center justify-center gap-3 px-6">
+                        <div className="w-full max-w-[220px] flex items-center gap-2">
+                          <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                            HOME
+                          </span>
+                          <div className="relative flex-1 h-5 flex items-center">
+                            <div className="w-full border-t-2 border-dashed border-light-primary/50" />
+                            <motion.div
+                              animate={
+                                prefersReducedMotion
+                                  ? undefined
+                                  : { x: ['0%', '82%', '0%'] }
+                              }
+                              transition={{
+                                duration: 2.2,
+                                repeat: Infinity,
+                                ease: 'easeInOut',
+                              }}
+                              className="absolute left-0 flex items-center justify-center text-light-primary"
+                            >
+                              <Plane className="w-4 h-4 rotate-45 fill-current" />
+                            </motion.div>
+                          </div>
+                          <span className="font-mono text-[10px] font-bold uppercase text-light-secondary dark:text-dark-secondary truncate max-w-[80px]">
+                            {activeDest.shortName}
+                          </span>
+                        </div>
                         <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          Loading postcard…
+                          In transit to {activeDest.shortName}…
                         </span>
                       </div>
                     )}
@@ -1127,10 +1153,35 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                       }
                     />
                     {passLoading && (
-                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 animate-pulse flex flex-col items-center justify-center gap-2">
-                        <div className="w-7 h-7 rounded-full border-3 border-light-primary border-t-transparent animate-spin" />
+                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 flex flex-col items-center justify-center gap-3 px-6">
+                        <div className="w-full max-w-[200px] flex items-center gap-2">
+                          <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                            GATE
+                          </span>
+                          <div className="relative flex-1 h-5 flex items-center">
+                            <div className="w-full border-t-2 border-dashed border-light-primary/50" />
+                            <motion.div
+                              animate={
+                                prefersReducedMotion
+                                  ? undefined
+                                  : { x: ['0%', '80%', '0%'] }
+                              }
+                              transition={{
+                                duration: 2.2,
+                                repeat: Infinity,
+                                ease: 'easeInOut',
+                              }}
+                              className="absolute left-0 flex items-center justify-center text-light-primary"
+                            >
+                              <Plane className="w-4 h-4 rotate-45 fill-current" />
+                            </motion.div>
+                          </div>
+                          <span className="font-mono text-[10px] font-bold uppercase text-light-secondary dark:text-dark-secondary shrink-0">
+                            PASS
+                          </span>
+                        </div>
                         <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          Loading pass…
+                          Printing Season Pass…
                         </span>
                       </div>
                     )}
