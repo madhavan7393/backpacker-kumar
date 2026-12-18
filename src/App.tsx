@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Calendar,
   Compass,
@@ -50,6 +51,14 @@ const STORAGE_THEME_KEY = 'bpk_tiki_night_v1';
 
 export function App() {
   const [activeView, setActiveView] = useState<AtlasView>('globe');
+  const [viewDir, setViewDir] = useState<1 | -1>(1);
+  const prefersReducedMotion = useReducedMotion();
+
+  const switchView = (next: AtlasView) => {
+    const order: Record<AtlasView, number> = { globe: 0, timeline: 1, continents: 2 };
+    setViewDir(order[next] >= order[activeView] ? 1 : -1);
+    setActiveView(next);
+  };
   const [selectedId, setSelectedId] = useState<string>(DESTINATIONS[0]?.id ?? '');
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true);
   const [activeContinent, setActiveContinent] = useState<ContinentId>('all');
@@ -104,6 +113,39 @@ export function App() {
   // Stamp & Confetti Feedback
   const [stampEvent, setStampEvent] = useState<StampEvent | null>(null);
   const stampTimerRef = useRef<number | null>(null);
+  const swipeStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
+
+  const handleViewTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    if (activeView === 'globe' || e.touches.length !== 1) {
+      swipeStartRef.current = null;
+      return;
+    }
+    const target = e.target as HTMLElement | null;
+    const ignore = Boolean(target?.closest('.overflow-x-auto'));
+    swipeStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      ignore,
+    };
+  };
+
+  const handleViewTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!start || start.ignore || activeView === 'globe' || e.changedTouches.length !== 1) {
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+
+    if (activeView === 'timeline') {
+      if (dx > 0) switchView('globe');
+      else switchView('continents');
+    } else if (activeView === 'continents' && dx > 0) {
+      switchView('timeline');
+    }
+  };
 
   const triggerStamp = (title: string, subtitle: string) => {
     if (stampTimerRef.current) window.clearTimeout(stampTimerRef.current);
@@ -513,7 +555,11 @@ export function App() {
       />
 
       {/* Main Content */}
-      <main className="pointer-events-none relative z-30 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden">
+      <main
+        onTouchStart={handleViewTouchStart}
+        onTouchEnd={handleViewTouchEnd}
+        className="pointer-events-none relative z-30 flex-1 min-h-0 px-3 sm:px-6 py-1 flex flex-col overflow-hidden"
+      >
         {activeView === 'globe' && selectedDestination && (
           <div className="max-w-7xl w-full h-full mx-auto flex flex-col justify-between min-h-0 relative">
             {/* Active Fly Route HUD (pixel-centered under top nav) */}
@@ -618,9 +664,21 @@ export function App() {
           </div>
         )}
 
-        {activeView === 'timeline' && (
-          <div className="pointer-events-auto h-full min-h-0">
-            <SeasonsTimelineView
+        <AnimatePresence mode="wait" initial={false}>
+          {activeView === 'timeline' && (
+            <motion.div
+              key="timeline"
+              initial={prefersReducedMotion ? false : { opacity: 0, x: viewDir * 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: viewDir * -24 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.01 }
+                  : { duration: 0.22, ease: [0.23, 1, 0.32, 1] }
+              }
+              className="pointer-events-auto h-full min-h-0"
+            >
+              <SeasonsTimelineView
               destinations={DESTINATIONS}
               onJumpToGlobe={(id) => {
                 setSelectedId(id);
@@ -635,12 +693,23 @@ export function App() {
                 if (destId) setSelectedId(destId);
               }}
             />
-          </div>
-        )}
+            </motion.div>
+          )}
 
-        {activeView === 'continents' && (
-          <div className="pointer-events-auto h-full min-h-0">
-            <ContinentExplorerView
+          {activeView === 'continents' && (
+            <motion.div
+              key="continents"
+              initial={prefersReducedMotion ? false : { opacity: 0, x: viewDir * 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: viewDir * -24 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.01 }
+                  : { duration: 0.22, ease: [0.23, 1, 0.32, 1] }
+              }
+              className="pointer-events-auto h-full min-h-0"
+            >
+              <ContinentExplorerView
               destinations={DESTINATIONS}
               onJumpToGlobe={(id, cont) => {
                 setSelectedId(id);
@@ -655,8 +724,9 @@ export function App() {
                 if (destId) setSelectedId(destId);
               }}
             />
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Left-Aligned Bottom Floating Dock (z-30 always above globe; hidden in Seasons/Continents and when mobile playlist is full-screen) */}

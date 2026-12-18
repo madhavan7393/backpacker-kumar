@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Camera,
@@ -74,6 +75,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 }) => {
   const [tab, setTab] = useState<'postcard' | 'pass'>(initialTab);
   const [step, setStep] = useState<'customize' | 'share'>('customize');
+  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     if (open) {
@@ -1117,7 +1119,16 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
         {/* Step 2: Dedicated Zero-Scroll Share Studio */}
         {step === 'share' && (
-          <div className="w-full max-w-xl mx-auto">
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
+            }
+            className="w-full max-w-xl mx-auto"
+          >
             <SocialShareStudio
               exportMode={exportMode}
               onExportModeChange={setExportMode}
@@ -1177,7 +1188,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
               }
               onFeedback={onDownloaded}
             />
-          </div>
+          </motion.div>
         )}
         </div>
 
