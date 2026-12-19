@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { X, ChevronLeft, ChevronRight, Download, ExternalLink } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, ChevronLeft, ChevronRight, Download, ExternalLink, Share2 } from 'lucide-react';
 import type { DestinationSeries } from '../types/atlas';
 
 interface VideoTheaterModalProps {
@@ -17,6 +17,8 @@ export const VideoTheaterModal: React.FC<VideoTheaterModalProps> = ({
   onChangeIndex,
   onOpenPostcard,
 }) => {
+  const [copiedLink, setCopiedLink] = useState(false);
+
   useEffect(() => {
     if (!destination) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -31,6 +33,31 @@ export const VideoTheaterModal: React.FC<VideoTheaterModalProps> = ({
   if (!episode) return null;
 
   const embedSrc = `https://www.youtube.com/embed/${episode.videoId}?list=${destination.playlistId}&autoplay=1&rel=0`;
+
+  const handleShareVideo = async () => {
+    const shareData = {
+      title: episode.title,
+      text: `${destination.shortName} · ${destination.seasonLabel} · ${episode.ep}`,
+      url: episode.youtubeUrl,
+    };
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(episode.youtubeUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   return (
     <div
@@ -122,17 +149,26 @@ export const VideoTheaterModal: React.FC<VideoTheaterModalProps> = ({
           </p>
         </div>
 
-        <footer className="shrink-0 pt-1">
+        <footer className="shrink-0 pt-1 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={handleShareVideo}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full bg-light-tertiary text-light-on-tertiary border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold hover:-translate-y-0.5 transition-transform duration-150 cursor-pointer"
+          >
+            <Share2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">{copiedLink ? 'Link Copied!' : 'Share Video'}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => {
               onClose();
               onOpenPostcard(destination.id);
             }}
-            className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold hover:-translate-y-0.5 transition-transform duration-150 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold hover:-translate-y-0.5 transition-transform duration-150 cursor-pointer"
           >
-            <Download className="w-4 h-4" />
-            <span>Get {destination.shortName} Postcard</span>
+            <Download className="w-4 h-4 shrink-0" />
+            <span className="truncate">Get Postcard</span>
           </button>
         </footer>
       </div>

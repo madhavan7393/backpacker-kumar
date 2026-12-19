@@ -755,346 +755,87 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
         {/* Scrollable Center Body */}
         <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden atlas-scroll pr-0.5">
-        {/* Postcards View (keeps canvas mounted in both steps) */}
-        {tab === 'postcard' && (
-          <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[290px_1fr] gap-4 items-start' : 'hidden'}>
-            {/* Left Column: Postcard Controls + Next CTA */}
-            <div className="flex flex-col gap-2.5">
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCountryDropdownOpen((o) => !o);
-                    setCountrySearch('');
-                  }}
-                  className="w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
-                >
-                  <span className="truncate">
-                    {activeDest.shortName} ({activeDest.seasonLabel})
-                  </span>
-                  <span className="text-[10px] opacity-70">▼</span>
-                </button>
-
-                {countryDropdownOpen && (
-                  <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1.5">
-                    <input
-                      type="search"
-                      autoFocus
-                      value={countrySearch}
-                      onChange={(e) => setCountrySearch(e.target.value)}
-                      placeholder="Search country or season..."
-                      className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-light-primary"
-                    />
-                    <div className="max-h-52 overflow-y-auto atlas-scroll flex flex-col gap-1">
-                      {destinations
-                        .filter((d) => {
-                          const q = countrySearch.trim().toLowerCase();
-                          if (!q) return true;
-                          return (
-                            d.shortName.toLowerCase().includes(q) ||
-                            d.seasonLabel.toLowerCase().includes(q)
-                          );
-                        })
-                        .map((d) => (
-                          <button
-                            key={d.id}
-                            type="button"
-                            onClick={() => {
-                              setCountryId(d.id);
-                              setCountryDropdownOpen(false);
-                            }}
-                            className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
-                              ? 'bg-light-primary text-light-on-primary'
-                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                              }`}
-                          >
-                            {d.shortName} ({d.seasonLabel})
-                          </button>
-                        ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <input
-                type="text"
-                value={postcardName}
-                onChange={(e) => setPostcardName(e.target.value)}
-                maxLength={28}
-                placeholder="Your Name (optional)"
-                aria-label="Your Name (optional)"
-                className="w-full px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
-              />
-
-              <textarea
-                rows={3}
-                value={postcardNote}
-                onChange={(e) => setPostcardNote(e.target.value)}
-                maxLength={90}
-                placeholder="Write a personal travel note on the postcard..."
-                aria-label="Personal note on postcard"
-                className="w-full px-3.5 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-sm leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-light-primary"
-              />
-
-              <button
-                type="button"
-                onClick={() => setStep('share')}
-                className="hidden md:inline-flex interactive-lift w-full items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer mt-1"
-              >
-                <span>Next: Share &amp; Download</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Right Column: Live 3D Flip Postcard */}
-            <div className="flex items-center justify-center sm:rounded-xl sm:bg-light-surface-container-low sm:dark:bg-dark-surface-container-high sm:border-2 sm:border-light-outline-variant sm:dark:border-dark-outline-variant p-1 sm:p-4">
-              <FlipPreviewCard
-                flipped={postcardFlipped}
-                onToggleFlip={() => setPostcardFlipped((f) => !f)}
-                containerClassName="w-full max-w-[460px] aspect-[3/2]"
-                hintLabel="Flip Postcard"
-                front={
-                  <div className="relative w-full h-full">
-                    <canvas
-                      ref={postcardCanvasRef}
-                      className="w-full h-full rounded-lg border-2 border-light-on-surface bg-light-surface-container"
-                    />
-                    {postcardLoading && (
-                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 flex flex-col items-center justify-center gap-3 px-6">
-                        <div className="w-full max-w-[220px] flex items-center gap-2">
-                          <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
-                            HOME
-                          </span>
-                          <div className="relative flex-1 h-5 flex items-center">
-                            <div className="w-full border-t-2 border-dashed border-light-primary/50" />
-                            <motion.div
-                              animate={
-                                prefersReducedMotion
-                                  ? undefined
-                                  : { x: ['0%', '82%', '0%'] }
-                              }
-                              transition={{
-                                duration: 2.2,
-                                repeat: Infinity,
-                                ease: 'easeInOut',
-                              }}
-                              className="absolute left-0 flex items-center justify-center text-light-primary"
-                            >
-                              <Plane className="w-4 h-4 rotate-45 fill-current" />
-                            </motion.div>
-                          </div>
-                          <span className="font-mono text-[10px] font-bold uppercase text-light-secondary dark:text-dark-secondary truncate max-w-[80px]">
-                            {activeDest.shortName}
-                          </span>
-                        </div>
-                        <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          In transit to {activeDest.shortName}…
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                }
-                back={
-                  <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
-                    <div className="flex items-start justify-between border-b-2 border-dashed border-[#707881] pb-2.5">
-                      <div>
-                        <p className="font-mono text-[10px] font-bold text-[#AF3019] uppercase">
-                          Air Mail · {activeDest.seasonLabel}
-                        </p>
-                        <h3 className="font-headline text-xl sm:text-2xl">
-                          Greetings from {activeDest.shortName}
-                        </h3>
-                      </div>
-                      <div className="px-2 py-0.5 rounded-lg border-2 border-[#AF3019] font-mono text-[10px] font-bold text-[#AF3019] rotate-3">
-                        {activeDest.videos.length} VLOGS
-                      </div>
-                    </div>
-                    <div className="my-auto py-2">
-                      <p className="font-mono text-[10px] uppercase text-[#404850] mb-1">
-                        Personal Message
-                      </p>
-                      <p className="font-body text-sm italic leading-relaxed">
-                        {postcardNote.trim()
-                          ? `“${postcardNote.trim()}”`
-                          : `“Exploring ${activeDest.shortName} with @BackpackerKumar!”`}
-                      </p>
-                      {postcardName.trim() && (
-                        <p className="font-label text-xs font-bold text-[#005D90] mt-1.5">
-                          — {postcardName.trim()}
-                        </p>
-                      )}
-                    </div>
-                    <div className="[container-type:inline-size] flex items-center justify-between gap-2 border-t-2 border-dashed border-[#707881] pt-2 font-mono text-[clamp(8px,2.5cqw,11px)]">
-                      <span className="text-[#404850] shrink-0">
-                        {activeDest.lat.toFixed(2)}°, {activeDest.lon.toFixed(2)}°
-                      </span>
-                      <span className="font-bold text-[#005D90] truncate">
-                        {getSiteHost()}
-                      </span>
-                    </div>
-                  </div>
-                }
-              />
-            </div>
-
-          </div>
-        )}
-
-        {/* Season Pass & Gang ID Tab (keeps canvas mounted in both steps) */}
-        {tab === 'pass' && (
-          <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[310px_1fr] gap-5 items-start' : 'hidden'}>
-            {/* Left Column: Controls & Actions */}
-            <div className="flex flex-col gap-3">
-              {/* Photo Upload */}
-              <div className="flex items-center gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handlePhotoUpload}
-                  className="hidden"
-                />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>{userPhotoUrl ? 'Change Photo' : 'Upload Your Photo'}</span>
-                </button>
-                {userPhotoUrl && (
+          {/* Postcards View (keeps canvas mounted in both steps) */}
+          {tab === 'postcard' && (
+            <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[290px_1fr] gap-4 items-start' : 'hidden'}>
+              {/* Left Column: Postcard Controls + Next CTA */}
+              <div className="flex flex-col gap-2.5">
+                <div className="relative">
                   <button
                     type="button"
-                    onClick={() => setUserPhotoUrl(null)}
-                    aria-label="Remove uploaded photo"
-                    className="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-light-error-container cursor-pointer shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              {/* Personalization Fields */}
-              <div className="flex flex-col gap-2">
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={explorerName}
-                    maxLength={22}
-                    onChange={(e) => setExplorerName(e.target.value)}
-                    placeholder="Your Name"
-                    aria-label="Your name"
-                    className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
-                  />
-                  <input
-                    type="text"
-                    value={homeCity}
-                    maxLength={24}
-                    onChange={(e) => setHomeCity(e.target.value)}
-                    placeholder="Your Place"
-                    aria-label="Home city"
-                    className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
-                  />
-                </div>
-                {/* Watching Since */}
-                <div className="relative w-full">
-                  <button
-                    type="button"
-                    onClick={() => setOpenPassMenu((m) => (m === 'since' ? null : 'since'))}
-                    className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
-                  >
-                    <span>Watching Since S{sinceSeason}</span>
-                    <span className="text-[10px] opacity-70">▼</span>
-                  </button>
-                  {openPassMenu === 'since' && (
-                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
-                      {Array.from({ length: 17 }, (_, i) => i + 1).map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() => {
-                            setSinceSeason(s);
-                            setOpenPassMenu(null);
-                          }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${sinceSeason === s
-                            ? 'bg-light-primary text-light-on-primary'
-                            : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                            }`}
-                        >
-                          Watching Since S{s}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Dream Destination */}
-                <div className="relative w-full">
-                  <button
-                    type="button"
-                    onClick={() => setOpenPassMenu((m) => (m === 'dest' ? null : 'dest'))}
-                    className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                    onClick={() => {
+                      setCountryDropdownOpen((o) => !o);
+                      setCountrySearch('');
+                    }}
+                    className="w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
                   >
                     <span className="truncate">
-                      Dream Destination: {activeDest.shortName} ({activeDest.seasonLabel})
+                      {activeDest.shortName} ({activeDest.seasonLabel})
                     </span>
-                    <span className="text-[10px] opacity-70 shrink-0">▼</span>
+                    <span className="text-[10px] opacity-70">▼</span>
                   </button>
-                  {openPassMenu === 'dest' && (
-                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
-                      {destinations.map((d) => (
-                        <button
-                          key={d.id}
-                          type="button"
-                          onClick={() => {
-                            setCountryId(d.id);
-                            setOpenPassMenu(null);
-                          }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
-                            ? 'bg-light-primary text-light-on-primary'
-                            : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                            }`}
-                        >
-                          Dream Destination: {d.shortName} ({d.seasonLabel})
-                        </button>
-                      ))}
+
+                  {countryDropdownOpen && (
+                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1.5">
+                      <input
+                        type="search"
+                        autoFocus
+                        value={countrySearch}
+                        onChange={(e) => setCountrySearch(e.target.value)}
+                        placeholder="Search country or season..."
+                        className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-light-primary"
+                      />
+                      <div className="max-h-52 overflow-y-auto atlas-scroll flex flex-col gap-1">
+                        {destinations
+                          .filter((d) => {
+                            const q = countrySearch.trim().toLowerCase();
+                            if (!q) return true;
+                            return (
+                              d.shortName.toLowerCase().includes(q) ||
+                              d.seasonLabel.toLowerCase().includes(q)
+                            );
+                          })
+                          .map((d) => (
+                            <button
+                              key={d.id}
+                              type="button"
+                              onClick={() => {
+                                setCountryId(d.id);
+                                setCountryDropdownOpen(false);
+                              }}
+                              className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
+                                ? 'bg-light-primary text-light-on-primary'
+                                : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                                }`}
+                            >
+                              {d.shortName} ({d.seasonLabel})
+                            </button>
+                          ))}
+                      </div>
                     </div>
                   )}
                 </div>
 
-                {/* Travel Style */}
-                <div className="relative w-full">
-                  <button
-                    type="button"
-                    onClick={() => setOpenPassMenu((m) => (m === 'style' ? null : 'style'))}
-                    className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
-                  >
-                    <span className="truncate">Travel Style: {travelStyle}</span>
-                    <span className="text-[10px] opacity-70 shrink-0">▼</span>
-                  </button>
-                  {openPassMenu === 'style' && (
-                    <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
-                      {TRAVEL_STYLES.map((style) => (
-                        <button
-                          key={style}
-                          type="button"
-                          onClick={() => {
-                            setTravelStyle(style);
-                            setOpenPassMenu(null);
-                          }}
-                          className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${travelStyle === style
-                            ? 'bg-light-primary text-light-on-primary'
-                            : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
-                            }`}
-                        >
-                          Travel Style: {style}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <input
+                  type="text"
+                  value={postcardName}
+                  onChange={(e) => setPostcardName(e.target.value)}
+                  maxLength={28}
+                  placeholder="Your Name (optional)"
+                  aria-label="Your Name (optional)"
+                  className="w-full px-3.5 py-2 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-light-primary"
+                />
 
-                {/* Desktop Primary CTA */}
+                <textarea
+                  rows={3}
+                  value={postcardNote}
+                  onChange={(e) => setPostcardNote(e.target.value)}
+                  maxLength={90}
+                  placeholder="Write a personal travel note on the postcard..."
+                  aria-label="Personal note on postcard"
+                  className="w-full px-3.5 py-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-sm leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-light-primary"
+                />
+
                 <button
                   type="button"
                   onClick={() => setStep('share')}
@@ -1104,209 +845,468 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
-            </div>
 
-            {/* Right Column: Live 3D Flip Stage */}
-            <div className="flex items-center justify-center sm:rounded-xl sm:bg-light-surface-container-low sm:dark:bg-dark-surface-container-high sm:border-2 sm:border-light-outline-variant sm:dark:border-dark-outline-variant p-1 sm:p-4 sm:min-h-[320px]">
-              <FlipPreviewCard
-                flipped={passFlipped}
-                onToggleFlip={() => setPassFlipped((f) => !f)}
-                hintLabel="Flip Pass"
-                containerClassName={
-                  passFormat === 'id'
-                    ? 'w-full max-w-[460px] aspect-[1000/620]'
-                    : 'h-[370px] w-auto aspect-[640/1020]'
-                }
-                front={
-                  <div className="relative w-full h-full">
-                    <canvas
-                      ref={passCanvasRef}
-                      className={
-                        passFormat === 'id'
-                          ? 'w-full h-full rounded-lg border-2 border-light-on-surface bg-sand-gold'
-                          : 'w-full h-full rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
-                      }
-                    />
-                    {passLoading && (
-                      <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 flex flex-col items-center justify-center gap-3 px-6">
-                        <div className="w-full max-w-[200px] flex items-center gap-2">
-                          <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
-                            GATE
-                          </span>
-                          <div className="relative flex-1 h-5 flex items-center">
-                            <div className="w-full border-t-2 border-dashed border-light-primary/50" />
-                            <motion.div
-                              animate={
-                                prefersReducedMotion
-                                  ? undefined
-                                  : { x: ['0%', '80%', '0%'] }
-                              }
-                              transition={{
-                                duration: 2.2,
-                                repeat: Infinity,
-                                ease: 'easeInOut',
-                              }}
-                              className="absolute left-0 flex items-center justify-center text-light-primary"
-                            >
-                              <Plane className="w-4 h-4 rotate-45 fill-current" />
-                            </motion.div>
+              {/* Right Column: Live 3D Flip Postcard */}
+              <div className="flex items-center justify-center sm:rounded-xl sm:bg-light-surface-container-low sm:dark:bg-dark-surface-container-high sm:border-2 sm:border-light-outline-variant sm:dark:border-dark-outline-variant p-1 sm:p-4">
+                <FlipPreviewCard
+                  flipped={postcardFlipped}
+                  onToggleFlip={() => setPostcardFlipped((f) => !f)}
+                  containerClassName="w-full max-w-[460px] aspect-[3/2]"
+                  hintLabel="Flip Postcard"
+                  front={
+                    <div className="relative w-full h-full">
+                      <canvas
+                        ref={postcardCanvasRef}
+                        className="w-full h-full rounded-lg border-2 border-light-on-surface bg-light-surface-container"
+                      />
+                      {postcardLoading && (
+                        <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 flex flex-col items-center justify-center gap-3 px-6">
+                          <div className="w-full max-w-[220px] flex items-center gap-2">
+                            <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                              HOME
+                            </span>
+                            <div className="relative flex-1 h-5 flex items-center">
+                              <div className="w-full border-t-2 border-dashed border-light-primary/50" />
+                              <motion.div
+                                animate={
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : { x: ['0%', '82%', '0%'] }
+                                }
+                                transition={{
+                                  duration: 2.2,
+                                  repeat: Infinity,
+                                  ease: 'easeInOut',
+                                }}
+                                className="absolute left-0 flex items-center justify-center text-light-primary"
+                              >
+                                <Plane className="w-4 h-4 rotate-45 fill-current" />
+                              </motion.div>
+                            </div>
+                            <span className="font-mono text-[10px] font-bold uppercase text-light-secondary dark:text-dark-secondary truncate max-w-[80px]">
+                              {activeDest.shortName}
+                            </span>
                           </div>
-                          <span className="font-mono text-[10px] font-bold uppercase text-light-secondary dark:text-dark-secondary shrink-0">
-                            PASS
+                          <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            In transit to {activeDest.shortName}…
                           </span>
                         </div>
-                        <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                          Printing Season Pass…
+                      )}
+                    </div>
+                  }
+                  back={
+                    <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
+                      <div className="flex items-start justify-between border-b-2 border-dashed border-[#707881] pb-2.5">
+                        <div>
+                          <p className="font-mono text-[10px] font-bold text-[#AF3019] uppercase">
+                            Air Mail · {activeDest.seasonLabel}
+                          </p>
+                          <h3 className="font-headline text-xl sm:text-2xl">
+                            Greetings from {activeDest.shortName}
+                          </h3>
+                        </div>
+                        <div className="px-2 py-0.5 rounded-lg border-2 border-[#AF3019] font-mono text-[10px] font-bold text-[#AF3019] rotate-3">
+                          {activeDest.videos.length} VLOGS
+                        </div>
+                      </div>
+                      <div className="my-auto py-2">
+                        <p className="font-mono text-[10px] uppercase text-[#404850] mb-1">
+                          Personal Message
+                        </p>
+                        <p className="font-body text-sm italic leading-relaxed">
+                          {postcardNote.trim()
+                            ? `“${postcardNote.trim()}”`
+                            : `“Exploring ${activeDest.shortName} with @BackpackerKumar!”`}
+                        </p>
+                        {postcardName.trim() && (
+                          <p className="font-label text-xs font-bold text-[#005D90] mt-1.5">
+                            — {postcardName.trim()}
+                          </p>
+                        )}
+                      </div>
+                      <div className="[container-type:inline-size] flex items-center justify-between gap-2 border-t-2 border-dashed border-[#707881] pt-2 font-mono text-[clamp(8px,2.5cqw,11px)]">
+                        <span className="text-[#404850] shrink-0">
+                          {activeDest.lat.toFixed(2)}°, {activeDest.lon.toFixed(2)}°
                         </span>
+                        <span className="font-bold text-[#005D90] truncate">
+                          {getSiteHost()}
+                        </span>
+                      </div>
+                    </div>
+                  }
+                />
+              </div>
+
+            </div>
+          )}
+
+          {/* Season Pass & Gang ID Tab (keeps canvas mounted in both steps) */}
+          {tab === 'pass' && (
+            <div className={step === 'customize' ? 'grid grid-cols-1 md:grid-cols-[310px_1fr] gap-5 items-start' : 'hidden'}>
+              {/* Left Column: Controls & Actions */}
+              <div className="flex flex-col gap-3">
+                {/* Photo Upload */}
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-lagoon-sky text-on-lagoon-sky border-2 border-light-on-surface sticker-shadow-sm font-label text-xs font-bold cursor-pointer hover:-translate-y-0.5 transition-transform duration-150"
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>{userPhotoUrl ? 'Change Photo' : 'Upload Your Photo'}</span>
+                  </button>
+                  {userPhotoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setUserPhotoUrl(null)}
+                      aria-label="Remove uploaded photo"
+                      className="w-9 h-9 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface flex items-center justify-center hover:bg-light-error-container cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Personalization Fields */}
+                <div className="flex flex-col gap-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={explorerName}
+                      maxLength={22}
+                      onChange={(e) => setExplorerName(e.target.value)}
+                      placeholder="Your Name"
+                      aria-label="Your name"
+                      className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
+                    />
+                    <input
+                      type="text"
+                      value={homeCity}
+                      maxLength={24}
+                      onChange={(e) => setHomeCity(e.target.value)}
+                      placeholder="Your Place"
+                      aria-label="Home city"
+                      className="w-full px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-body text-xs sm:text-sm"
+                    />
+                  </div>
+                  {/* Watching Since */}
+                  <div className="relative w-full">
+                    <button
+                      type="button"
+                      onClick={() => setOpenPassMenu((m) => (m === 'since' ? null : 'since'))}
+                      className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                    >
+                      <span>Watching Since S{sinceSeason}</span>
+                      <span className="text-[10px] opacity-70">▼</span>
+                    </button>
+                    {openPassMenu === 'since' && (
+                      <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
+                        {Array.from({ length: 17 }, (_, i) => i + 1).map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => {
+                              setSinceSeason(s);
+                              setOpenPassMenu(null);
+                            }}
+                            className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${sinceSeason === s
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                              }`}
+                          >
+                            Watching Since S{s}
+                          </button>
+                        ))}
                       </div>
                     )}
                   </div>
-                }
-                back={
-                  <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
-                    <div className="flex items-center justify-between border-b-2 border-[#181C20] pb-2">
-                      <span className="font-mono text-[11px] font-bold text-[#005D90]">
-                        {makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#FFD166] border border-[#181C20] font-mono text-[10px] font-bold">
-                        VERIFIED FAN
-                      </span>
-                    </div>
-                    <div className="my-auto flex flex-col gap-1.5 text-center">
-                      <p className="font-mono text-[10px] uppercase text-[#404850]">
-                        Official Traveler Credential
-                      </p>
-                      <p className="font-headline text-xl sm:text-2xl text-[#181C20]">
-                        {explorerName.trim() || 'Traveler'}
-                      </p>
-                      <p className="font-label text-xs font-bold text-[#AF3019]">
-                        {travelStyle} · Fan Since S{sinceSeason}
-                      </p>
-                      <p className="font-body text-xs text-[#404850]">
-                        Next Stop: {activeDest.shortName} ({activeDest.seasonLabel})
-                      </p>
-                    </div>
-                    <div className="[container-type:inline-size] rounded-lg bg-[#F1F4F9] border border-[#181C20] px-2.5 py-2 text-center overflow-hidden">
-                      <p className="font-mono text-[clamp(7px,3.6cqw,10px)] text-[#404850] whitespace-nowrap">
-                        CLAIM YOUR PASSPORT FREE AT
-                      </p>
-                      <p className="font-mono text-[clamp(8px,4.8cqw,12px)] font-bold text-[#005D90] whitespace-nowrap">
-                        {getSiteHost()}
-                      </p>
-                    </div>
-                  </div>
-                }
-              />
-            </div>
-          </div>
-        )}
 
-        {/* Step 2: Dedicated Zero-Scroll Share Studio (with Live Preview on Tablet/Desktop) */}
-        {step === 'share' && (
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0.01 }
-                : { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
-            }
-            className="w-full grid grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr] gap-4 items-stretch"
-          >
-            {/* Live Export Preview (Tablet & Desktop only) */}
-            <div className="hidden md:flex h-full flex-col items-center justify-center gap-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 min-h-[300px]">
-              <div className="relative flex items-center justify-center">
-                {sharePreviewUrl ? (
-                  <img
-                    src={sharePreviewUrl}
-                    alt={`${tab === 'postcard' ? 'Postcard' : 'Season Pass'} ${exportMode} preview`}
-                    className={
-                      exportMode === 'card'
-                        ? 'max-h-[250px] w-auto max-w-full rounded-lg border-2 border-light-on-surface sticker-shadow-sm object-contain'
-                        : 'h-[310px] w-auto rounded-xl border-2 border-light-on-surface sticker-shadow-sm object-contain'
-                    }
-                  />
-                ) : (
-                  <div className="h-[220px] w-[200px] rounded-lg border-2 border-dashed border-light-outline-variant flex items-center justify-center font-label text-xs text-light-on-surface-variant">
-                    Generating preview…
+                  {/* Dream Destination */}
+                  <div className="relative w-full">
+                    <button
+                      type="button"
+                      onClick={() => setOpenPassMenu((m) => (m === 'dest' ? null : 'dest'))}
+                      className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                    >
+                      <span className="truncate">
+                        Dream Destination: {activeDest.shortName} ({activeDest.seasonLabel})
+                      </span>
+                      <span className="text-[10px] opacity-70 shrink-0">▼</span>
+                    </button>
+                    {openPassMenu === 'dest' && (
+                      <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
+                        {destinations.map((d) => (
+                          <button
+                            key={d.id}
+                            type="button"
+                            onClick={() => {
+                              setCountryId(d.id);
+                              setOpenPassMenu(null);
+                            }}
+                            className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${d.id === activeDest.id
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                              }`}
+                          >
+                            Dream Destination: {d.shortName} ({d.seasonLabel})
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-                {exportMode === 'reel' && (
-                  <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-light-on-surface/90 text-light-surface-container-lowest font-mono text-[10px] font-bold">
-                    10s Animated Reel · With Music
-                  </span>
-                )}
+
+                  {/* Travel Style */}
+                  <div className="relative w-full">
+                    <button
+                      type="button"
+                      onClick={() => setOpenPassMenu((m) => (m === 'style' ? null : 'style'))}
+                      className="w-full flex items-center justify-between gap-2 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs sm:text-sm font-semibold cursor-pointer"
+                    >
+                      <span className="truncate">Travel Style: {travelStyle}</span>
+                      <span className="text-[10px] opacity-70 shrink-0">▼</span>
+                    </button>
+                    {openPassMenu === 'style' && (
+                      <div className="absolute left-0 right-0 top-full mt-1.5 z-40 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-light-on-surface sticker-shadow-lg p-2 flex flex-col gap-1 max-h-52 overflow-y-auto atlas-scroll">
+                        {TRAVEL_STYLES.map((style) => (
+                          <button
+                            key={style}
+                            type="button"
+                            onClick={() => {
+                              setTravelStyle(style);
+                              setOpenPassMenu(null);
+                            }}
+                            className={`w-full text-left px-3 py-1.5 rounded-lg font-label text-xs font-semibold cursor-pointer ${travelStyle === style
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high'
+                              }`}
+                          >
+                            Travel Style: {style}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Desktop Primary CTA */}
+                  <button
+                    type="button"
+                    onClick={() => setStep('share')}
+                    className="hidden md:inline-flex interactive-lift w-full items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm font-label text-sm font-bold cursor-pointer mt-1"
+                  >
+                    <span>Next: Share &amp; Download</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <span className="font-label text-[10px] font-bold uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                {exportMode === 'card'
-                  ? 'Photo Export Preview'
-                  : exportMode === 'story'
-                    ? '9:16 Story Preview'
-                    : '9:16 Video Preview'}
-              </span>
-            </div>
 
-            <SocialShareStudio
-              exportMode={exportMode}
-              onExportModeChange={setExportMode}
-              getSourceCanvas={getActiveSourceCanvas}
-              getExportCanvas={getExportCanvas}
-              reelOptions={
-                tab === 'postcard'
-                  ? {
-                    badgeLabel: `${activeDest.seasonLabel} · Postcard`,
-                    headline: `Greetings from ${activeDest.shortName}`,
-                    note: postcardNote,
-                    stampLabel: 'AIR MAIL',
-                    logoImage: logoImg,
-                    bannerImage: bannerImg,
-                    backLines: [
-                      postcardNote.trim() || `Exploring ${activeDest.shortName}!`,
-                      postcardName.trim() ? `From ${postcardName.trim()}` : '@BackpackerKumar',
-                      `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°`,
-                    ],
+              {/* Right Column: Live 3D Flip Stage */}
+              <div className="flex items-center justify-center sm:rounded-xl sm:bg-light-surface-container-low sm:dark:bg-dark-surface-container-high sm:border-2 sm:border-light-outline-variant sm:dark:border-dark-outline-variant p-1 sm:p-4 sm:min-h-[320px]">
+                <FlipPreviewCard
+                  flipped={passFlipped}
+                  onToggleFlip={() => setPassFlipped((f) => !f)}
+                  hintLabel="Flip Pass"
+                  containerClassName={
+                    passFormat === 'id'
+                      ? 'w-full max-w-[460px] aspect-[1000/620]'
+                      : 'h-[370px] w-auto aspect-[640/1020]'
                   }
-                  : {
-                    badgeLabel:
-                      passFormat === 'id'
-                        ? `Passport · ${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}`
-                        : `VIP Season Pass · S${sinceSeason}`,
-                    headline: `${explorerName.trim() || 'Traveler'} · ${activeDest.shortName}`,
-                    stampLabel: `SEASON ${sinceSeason}`,
-                    logoImage: logoImg,
-                    bannerImage: bannerImg,
-                    userAvatarImage: userAvatarImg,
-                    backLines: [
-                      `${travelStyle} · Fan Since S${sinceSeason}`,
-                      `Home: ${homeCity.trim() || 'Earth'}`,
-                      `Dream Dest: ${activeDest.shortName}`,
-                    ],
+                  front={
+                    <div className="relative w-full h-full">
+                      <canvas
+                        ref={passCanvasRef}
+                        className={
+                          passFormat === 'id'
+                            ? 'w-full h-full rounded-lg border-2 border-light-on-surface bg-sand-gold'
+                            : 'w-full h-full rounded-lg border-2 border-light-on-surface bg-lagoon-sky'
+                        }
+                      />
+                      {passLoading && (
+                        <div className="absolute inset-0 rounded-lg border-2 border-light-on-surface bg-light-surface-container-low/95 dark:bg-dark-surface-container-high/95 flex flex-col items-center justify-center gap-3 px-6">
+                          <div className="w-full max-w-[200px] flex items-center gap-2">
+                            <span className="font-mono text-[10px] font-bold uppercase text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                              GATE
+                            </span>
+                            <div className="relative flex-1 h-5 flex items-center">
+                              <div className="w-full border-t-2 border-dashed border-light-primary/50" />
+                              <motion.div
+                                animate={
+                                  prefersReducedMotion
+                                    ? undefined
+                                    : { x: ['0%', '80%', '0%'] }
+                                }
+                                transition={{
+                                  duration: 2.2,
+                                  repeat: Infinity,
+                                  ease: 'easeInOut',
+                                }}
+                                className="absolute left-0 flex items-center justify-center text-light-primary"
+                              >
+                                <Plane className="w-4 h-4 rotate-45 fill-current" />
+                              </motion.div>
+                            </div>
+                            <span className="font-mono text-[10px] font-bold uppercase text-light-secondary dark:text-dark-secondary shrink-0">
+                              PASS
+                            </span>
+                          </div>
+                          <span className="font-label text-xs font-bold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                            Printing Season Pass…
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   }
+                  back={
+                    <div className="w-full h-full rounded-lg border-2 border-light-on-surface bg-[#FFFDF7] text-[#181C20] p-4 sm:p-5 flex flex-col justify-between">
+                      <div className="flex items-center justify-between border-b-2 border-[#181C20] pb-2">
+                        <span className="font-mono text-[11px] font-bold text-[#005D90]">
+                          {makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-full bg-[#FFD166] border border-[#181C20] font-mono text-[10px] font-bold">
+                          VERIFIED FAN
+                        </span>
+                      </div>
+                      <div className="my-auto flex flex-col gap-1.5 text-center">
+                        <p className="font-mono text-[10px] uppercase text-[#404850]">
+                          Official Traveler Credential
+                        </p>
+                        <p className="font-headline text-xl sm:text-2xl text-[#181C20]">
+                          {explorerName.trim() || 'Traveler'}
+                        </p>
+                        <p className="font-label text-xs font-bold text-[#AF3019]">
+                          {travelStyle} · Fan Since S{sinceSeason}
+                        </p>
+                        <p className="font-body text-xs text-[#404850]">
+                          Next Stop: {activeDest.shortName} ({activeDest.seasonLabel})
+                        </p>
+                      </div>
+                      <div className="[container-type:inline-size] rounded-lg bg-[#F1F4F9] border border-[#181C20] px-2.5 py-2 text-center overflow-hidden">
+                        <p className="font-mono text-[clamp(7px,3.6cqw,10px)] text-[#404850] whitespace-nowrap">
+                          CLAIM YOUR PASSPORT FREE AT
+                        </p>
+                        <p className="font-mono text-[clamp(8px,4.8cqw,12px)] font-bold text-[#005D90] whitespace-nowrap">
+                          {getSiteHost()}
+                        </p>
+                      </div>
+                    </div>
+                  }
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Dedicated Zero-Scroll Share Studio (with Live Preview on Tablet/Desktop) */}
+          {step === 'share' && (
+            <motion.div
+              initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.01 }
+                  : { duration: 0.18, ease: [0.23, 1, 0.32, 1] }
               }
-              shareTitle={
-                tab === 'postcard'
-                  ? `Backpacker Kumar — ${activeDest.shortName} Postcard`
-                  : `Backpacker Kumar — ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'}`
-              }
-              filenameBase={
-                tab === 'postcard'
-                  ? `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
-                  : passFormat === 'id'
-                    ? 'backpacker-kumar-traveler-passport'
-                    : 'backpacker-kumar-vip-season-pass'
-              }
-              defaultCaption={
-                tab === 'postcard'
-                  ? postcardNote.trim()
-                    ? `${postcardNote.trim()} — Greetings from ${activeDest.shortName} (${activeDest.seasonLabel})! @BackpackerKumar #BackpackerPassport https://backpackerkumar.vercel.app`
-                    : `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel})! Claim your @BackpackerKumar postcard at https://backpackerkumar.vercel.app #BackpackerPassport`
-                  : `Got my @BackpackerKumar ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'
-                  } (${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)})! Fan since S${sinceSeason}, dreaming of ${activeDest.shortName}. Claim yours at https://backpackerkumar.vercel.app #BackpackerPassport`
-              }
-              onFeedback={onDownloaded}
-            />
-          </motion.div>
-        )}
+              className="w-full grid grid-cols-1 md:grid-cols-[260px_1fr] lg:grid-cols-[300px_1fr] gap-4 items-stretch"
+            >
+              {/* Live Export Preview (Tablet & Desktop only) */}
+              <div className="hidden md:flex h-full flex-col items-center justify-center gap-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-outline-variant dark:border-dark-outline-variant p-3 min-h-[300px]">
+                <div className="relative flex items-center justify-center">
+                  {sharePreviewUrl ? (
+                    <img
+                      src={sharePreviewUrl}
+                      alt={`${tab === 'postcard' ? 'Postcard' : 'Season Pass'} ${exportMode} preview`}
+                      className={
+                        exportMode === 'card'
+                          ? 'max-h-[250px] w-auto max-w-full rounded-lg border-2 border-light-on-surface sticker-shadow-sm object-contain'
+                          : 'h-[310px] w-auto rounded-xl border-2 border-light-on-surface sticker-shadow-sm object-contain'
+                      }
+                    />
+                  ) : (
+                    <div className="h-[220px] w-[200px] rounded-lg border-2 border-dashed border-light-outline-variant flex items-center justify-center font-label text-xs text-light-on-surface-variant">
+                      Generating preview…
+                    </div>
+                  )}
+                  {exportMode === 'reel' && (
+                    <span className="absolute bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-full bg-light-on-surface/90 text-light-surface-container-lowest font-mono text-[10px] font-bold">
+                      10s Animated Reel · With Music
+                    </span>
+                  )}
+                </div>
+                <span className="font-label text-[10px] font-bold uppercase tracking-wider text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  {exportMode === 'card'
+                    ? 'Photo Export Preview'
+                    : exportMode === 'story'
+                      ? '9:16 Story Preview'
+                      : '9:16 Video Preview'}
+                </span>
+              </div>
+
+              <SocialShareStudio
+                exportMode={exportMode}
+                onExportModeChange={setExportMode}
+                getSourceCanvas={getActiveSourceCanvas}
+                getExportCanvas={getExportCanvas}
+                reelOptions={
+                  tab === 'postcard'
+                    ? {
+                      badgeLabel: `${activeDest.seasonLabel} · Postcard`,
+                      headline: `Greetings from ${activeDest.shortName}`,
+                      note: postcardNote,
+                      stampLabel: 'AIR MAIL',
+                      logoImage: logoImg,
+                      bannerImage: bannerImg,
+                      backLines: [
+                        postcardNote.trim() || `Exploring ${activeDest.shortName}!`,
+                        postcardName.trim() ? `From ${postcardName.trim()}` : '@BackpackerKumar',
+                        `${activeDest.lat.toFixed(2)}°, ${activeDest.lon.toFixed(2)}°`,
+                      ],
+                    }
+                    : {
+                      badgeLabel:
+                        passFormat === 'id'
+                          ? `Passport · ${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)}`
+                          : `VIP Season Pass · S${sinceSeason}`,
+                      headline: `${explorerName.trim() || 'Traveler'} · ${activeDest.shortName}`,
+                      stampLabel: `SEASON ${sinceSeason}`,
+                      logoImage: logoImg,
+                      bannerImage: bannerImg,
+                      userAvatarImage: userAvatarImg,
+                      backLines: [
+                        `${travelStyle} · Fan Since S${sinceSeason}`,
+                        `Home: ${homeCity.trim() || 'Earth'}`,
+                        `Dream Dest: ${activeDest.shortName}`,
+                      ],
+                    }
+                }
+                shareTitle={
+                  tab === 'postcard'
+                    ? `Backpacker Kumar — ${activeDest.shortName} Postcard`
+                    : `Backpacker Kumar — ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'}`
+                }
+                filenameBase={
+                  tab === 'postcard'
+                    ? `kumar-postcard-${activeDest.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+                    : passFormat === 'id'
+                      ? 'backpacker-kumar-traveler-passport'
+                      : 'backpacker-kumar-vip-season-pass'
+                }
+                defaultCaption={
+                  tab === 'postcard'
+                    ? postcardNote.trim()
+                      ? `${postcardNote.trim()} — Greetings from ${activeDest.shortName} (${activeDest.seasonLabel})! @BackpackerKumar #BackpackerPassport https://backpackerkumar.vercel.app`
+                      : `Greetings from ${activeDest.shortName} (${activeDest.seasonLabel})! Claim your @BackpackerKumar postcard at https://backpackerkumar.vercel.app #BackpackerPassport`
+                    : `Got my @BackpackerKumar ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'
+                    } (${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)})! Fan since S${sinceSeason}, dreaming of ${activeDest.shortName}. Claim yours at https://backpackerkumar.vercel.app #BackpackerPassport`
+                }
+                onFeedback={onDownloaded}
+              />
+            </motion.div>
+          )}
         </div>
 
         {/* Pinned Mobile Bottom CTA on Step 1 */}
