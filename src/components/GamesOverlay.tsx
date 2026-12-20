@@ -2,17 +2,71 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  CalendarDays,
+  Check,
   Eye,
   Flame,
   HelpCircle,
   Play,
+  Share2,
   SkipForward,
   Timer,
   X,
 } from 'lucide-react';
 import type { DestinationSeries, VlogEpisode } from '../types/atlas';
+import { getCountryGuide } from '../data/country-guides';
 
-export type GameMode = 'quiz' | 'higher-lower' | 'pin-hunt';
+export type GameMode = 'daily' | 'quiz' | 'higher-lower' | 'pin-hunt';
+
+const DAILY_STORAGE_KEY = 'bpk_daily_challenge_v2';
+const DAILY_QUESTION_COUNT = 3;
+
+interface DailyState {
+  lastDate: string;
+  /** Array of booleans for each answered question (true = correct) */
+  results: boolean[];
+  /** Last picked option name for showing feedback before Next */
+  lastPicked: string | null;
+  finished: boolean;
+  streak: number;
+}
+
+function getTodayKey(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getDailyNumber(): number {
+  const epoch = new Date('2026-12-01T00:00:00Z').getTime();
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.max(1, Math.floor((todayUtc - epoch) / 86_400_000) + 1);
+}
+
+function loadDailyState(todayKey: string): DailyState {
+  try {
+    const raw = localStorage.getItem(DAILY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as DailyState;
+      if (parsed.lastDate === todayKey && Array.isArray(parsed.results)) return parsed;
+      const yesterdayWon =
+        Array.isArray(parsed.results) && parsed.results.some(Boolean);
+      return {
+        lastDate: todayKey,
+        results: [],
+        lastPicked: null,
+        finished: false,
+        streak: yesterdayWon ? parsed.streak : 0,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { lastDate: todayKey, results: [], lastPicked: null, finished: false, streak: 0 };
+}
 
 interface GamesOverlayProps {
   open: boolean;
@@ -120,6 +174,153 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
   const [hlResult, setHlResult] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [hlScore, setHlScore] = useState(0);
 
+  // Daily Travel Challenge state (3-question set pulled from ALL episodes, same worldwide each day)
+  const todayKey = useMemo(() => getTodayKey(), []);
+  const dailyNumber = useMemo(() => getDailyNumber(), []);
+  const uniqueDestinations = useMemo(() => {
+    const seen = new Set<string>();
+    const list: DestinationSeries[] = [];
+    for (const d of destinations) {
+      if (!seen.has(d.shortName)) {
+        seen.add(d.shortName);
+        list.push(d);
+      }
+    }
+    return list;
+  }, [destinations]);
+
+  const allDailyEpisodes = useMemo(() => {
+    const list: { dest: DestinationSeries; ep: VlogEpisode }[] = [];
+    for (const d of destinations) {
+      for (const ep of d.videos) {
+        list.push({ dest: d, ep });
+      }
+    }
+    return list;
+  }, [destinations]);
+
+  const dailyQuestions = useMemo(() => {
+    if (allDailyEpisodes.length === 0) {
+      return [{ dest: quizTarget, ep: quizTarget.videos[0] }];
+    }
+    const picked: { dest: DestinationSeries; ep: VlogEpisode }[] = [];
+    const usedCountries = new Set<string>();
+    const total = allDailyEpisodes.length;
+    for (let step = 0; step < total && picked.length < DAILY_QUESTION_COUNT; step++) {
+      const idx = (dailyNumber * 31 + step * 223) % total;
+      const item = allDailyEpisodes[idx];
+      if (!usedCountries.has(item.dest.shortName)) {
+        usedCountries.add(item.dest.shortName);
+        picked.push(item);
+      }
+    }
+    return picked;
+  }, [allDailyEpisodes, dailyNumber, quizTarget]);
+
+  const [dailyState, setDailyState] = useState<DailyState>(() => loadDailyState(todayKey));
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  const getSiteOrigin = () =>
+    typeof window !== 'undefined' && window.location.origin
+      ? window.location.origin
+      : 'https://backpackerkumar.vercel.app';
+
+  const shareOrCopy = async (text: string, key: string) => {
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        const isMobile =
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+          window.matchMedia?.('(pointer: coarse)').matches;
+        if (isMobile) {
+          await navigator.share({ text });
+          return;
+        }
+      }
+    } catch {
+      // Fall through to clipboard copy if share sheet dismissed/unsupported
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((prev) => (prev === key ? null : prev)), 2200);
+    } catch {
+      // ignore
+    }
+  };
+
+  const currentDailyIndex = Math.min(dailyState.results.length, dailyQuestions.length - 1);
+  const currentDailyItem = dailyQuestions[currentDailyIndex] ?? {
+    dest: quizTarget,
+    ep: quizTarget.videos[0],
+  };
+
+  const dailyOptions = useMemo(() => {
+    const target = currentDailyItem.dest;
+    const sameCont = uniqueDestinations.filter(
+      (d) => d.shortName !== target.shortName && d.continent === target.continent
+    );
+    const pool =
+      sameCont.length >= 3
+        ? sameCont
+        : uniqueDestinations.filter((d) => d.shortName !== target.shortName);
+    const picked: DestinationSeries[] = [];
+    const seen = new Set<string>([target.shortName]);
+    for (let i = 0; i < pool.length && picked.length < 3; i++) {
+      const candidate = pool[(i * 5 + dailyNumber + currentDailyIndex * 3) % pool.length];
+      if (!seen.has(candidate.shortName)) {
+        seen.add(candidate.shortName);
+        picked.push(candidate);
+      }
+    }
+    return [target, ...picked].sort((a, b) => a.shortName.localeCompare(b.shortName));
+  }, [uniqueDestinations, currentDailyItem.dest, dailyNumber, currentDailyIndex]);
+
+  const handleDailyGuess = (countryName: string) => {
+    if (dailyState.finished) return;
+    const isCorrect = countryName === currentDailyItem.dest.shortName;
+    const nextResults = [...dailyState.results, isCorrect];
+    const isFinished = nextResults.length >= dailyQuestions.length;
+    const totalCorrect = nextResults.filter(Boolean).length;
+    const nextStreak =
+      isFinished ? (totalCorrect > 0 ? dailyState.streak + 1 : 0) : dailyState.streak;
+    const updated: DailyState = {
+      lastDate: todayKey,
+      results: nextResults,
+      lastPicked: countryName,
+      finished: isFinished,
+      streak: nextStreak,
+    };
+    setDailyState(updated);
+    try {
+      localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    if (isFinished) {
+      onStamp(
+        `Daily #${dailyNumber} Done!`,
+        `${totalCorrect}/${dailyQuestions.length} correct · Streak ${nextStreak}`
+      );
+    }
+  };
+
+  const handleCopyDailyScore = async () => {
+    const boxes = dailyState.results.map((ok) => (ok ? '🟩' : '🟥')).join('');
+    const totalCorrect = dailyState.results.filter(Boolean).length;
+    const vibeLine =
+      totalCorrect === dailyQuestions.length
+        ? 'True Backpacker Kumar fan! 🏆'
+        : totalCorrect === 2
+        ? 'Almost got all 3 stops! ✈️'
+        : totalCorrect === 1
+        ? 'Time to rewatch a few seasons 😅'
+        : 'Stumped today — your turn! 🌍';
+    const origin = getSiteOrigin();
+    const streakPart = dailyState.streak > 0 ? ` · Day ${dailyState.streak} Streak 🔥` : '';
+    const text = `🌍 Backpacker Kumar Daily #${dailyNumber}\n${boxes} · ${totalCorrect}/${dailyQuestions.length}${streakPart}\n${vibeLine}\nPlay today's 3 stops: ${origin}`;
+    await shareOrCopy(text, 'daily');
+  };
+
   const pickNextHlPair = () => {
     if (viewEpisodes.length < 2) return;
     const a = Math.floor(Math.random() * viewEpisodes.length);
@@ -178,6 +379,7 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
       <div className="flex items-center gap-1.5 overflow-x-auto atlas-scroll pr-1">
           {(
             [
+              { id: 'daily', label: 'Daily', icon: CalendarDays },
               { id: 'quiz', label: 'Mystery Quiz', icon: HelpCircle },
               { id: 'higher-lower', label: 'Views Battle', icon: Flame },
               { id: 'pin-hunt', label: '30s Pin Hunt', icon: Timer },
@@ -205,6 +407,107 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
             </button>
           ))}
       </div>
+
+      {/* GAME 0: Daily Travel Challenge (3-question set from ALL episodes, same worldwide each day) */}
+      {mode === 'daily' && (() => {
+        const dailyTarget = currentDailyItem.dest;
+        const dailyEp = currentDailyItem.ep;
+        const dailyGuide = getCountryGuide(dailyTarget.countryCode);
+        const dailyMasked = dailyEp
+          ? maskCountryInTitle(dailyEp.title, dailyTarget.shortName)
+          : dailyTarget.seasonLabel;
+        const totalCorrect = dailyState.results.filter(Boolean).length;
+        const boxes = dailyState.results.map((ok) => (ok ? '🟩' : '🟥')).join('');
+        return (
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-[11px] font-bold uppercase text-light-secondary dark:text-dark-secondary">
+                Daily #{dailyNumber} ·{' '}
+                {dailyState.finished
+                  ? 'Complete'
+                  : `Question ${currentDailyIndex + 1} of ${dailyQuestions.length}`}
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-sand-gold text-on-sand-gold border border-light-on-surface font-mono text-[10px] font-bold">
+                Streak: {dailyState.streak}
+              </span>
+            </div>
+
+            {!dailyState.finished ? (
+              <>
+                <div className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface p-2.5 flex flex-col gap-1.5 text-xs">
+                  <div>
+                    <span className="font-label font-bold">Region &amp; Season: </span>
+                    <span>
+                      {dailyTarget.continentLabel.split('•')[0].trim()} · {dailyTarget.seasonLabel}
+                    </span>
+                  </div>
+                  {dailyGuide && (
+                    <div>
+                      <span className="font-label font-bold">Must-Try Food: </span>
+                      <span>{dailyGuide.mustTryDishes.slice(0, 2).join(', ')}</span>
+                    </div>
+                  )}
+                  <div>
+                    <span className="font-label font-bold">Episode Clue: </span>
+                    <span className="line-clamp-2">{dailyMasked}</span>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-1.5">
+                  {dailyOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => handleDailyGuess(opt.shortName)}
+                      className="interactive-lift px-3 py-2 rounded-lg border-2 border-light-on-surface font-label text-sm font-bold text-left truncate cursor-pointer bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-lagoon-sky hover:text-on-lagoon-sky"
+                    >
+                      {opt.shortName}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] font-label font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <span>Progress: {boxes || '⬜⬜⬜'}</span>
+                  <span>{allDailyEpisodes.length} episodes pool</span>
+                </div>
+              </>
+            ) : (
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border-2 border-light-on-surface p-3 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-title text-sm font-bold">
+                    Score: {totalCorrect} / {dailyQuestions.length}
+                  </span>
+                  <span className="font-mono text-base">{boxes}</span>
+                </div>
+                <div className="flex flex-col gap-1 text-[11px]">
+                  {dailyQuestions.map((q, idx) => (
+                    <div key={q.ep?.id ?? idx} className="flex items-center justify-between gap-2">
+                      <span className="font-label font-bold truncate">
+                        {dailyState.results[idx] ? '🟩' : '🟥'} Q{idx + 1}: {q.dest.shortName}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onWatchDestination(q.dest)}
+                        className="text-light-primary dark:text-dark-primary font-label font-bold hover:underline shrink-0 cursor-pointer"
+                      >
+                        Watch
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyDailyScore}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
+                >
+                  {copiedKey === 'daily' ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                  <span>{copiedKey === 'daily' ? 'Copied! Paste anywhere' : 'Share Score'}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* GAME 1: 4-Choice Vlog Mystery */}
       {mode === 'quiz' && (
@@ -258,45 +561,62 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
             })}
           </div>
 
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            {quizStatus === 'won' || quizStatus === 'revealed' ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onWatchDestination(quizTarget)}
-                  className="interactive-lift flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-on-surface font-label text-sm font-bold cursor-pointer"
-                >
-                  <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Watch {quizTarget.shortName}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onQuizNext}
-                  className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-sm font-bold cursor-pointer"
-                >
-                  <span>Next</span>
-                  <SkipForward className="w-3.5 h-3.5" />
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={onQuizReveal}
-                  className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
-                >
-                  <Eye className="w-4 h-4" />
-                  <span>Reveal Answer</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onQuizNext}
-                  className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
-                >
-                  <span>Skip</span>
-                  <SkipForward className="w-4 h-4" />
-                </button>
-              </>
+          <div className="flex flex-col gap-2 pt-0.5">
+            <div className="flex items-center justify-between gap-2">
+              {quizStatus === 'won' || quizStatus === 'revealed' ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onWatchDestination(quizTarget)}
+                    className="interactive-lift flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full bg-light-secondary text-light-on-secondary border-2 border-light-on-surface font-label text-sm font-bold cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Watch {quizTarget.shortName}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onQuizNext}
+                    className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-sm font-bold cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <SkipForward className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={onQuizReveal}
+                    className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span>Reveal Answer</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onQuizNext}
+                    className="interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-sm font-semibold cursor-pointer"
+                  >
+                    <span>Skip</span>
+                    <SkipForward className="w-4 h-4" />
+                  </button>
+                </>
+              )}
+            </div>
+            {quizStatus === 'won' && (
+              <button
+                type="button"
+                onClick={() =>
+                  shareOrCopy(
+                    `🕵️ I guessed ${quizTarget.shortName} in Backpacker Kumar's Mystery Quiz!\nPlay here: ${getSiteOrigin()}`,
+                    'quiz'
+                  )
+                }
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer hover:bg-sand-gold hover:text-on-sand-gold"
+              >
+                {copiedKey === 'quiz' ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                <span>{copiedKey === 'quiz' ? 'Copied! Paste anywhere' : 'Share Score'}</span>
+              </button>
             )}
           </div>
         </div>
@@ -381,13 +701,28 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
           </div>
 
           {hlResult !== 'idle' && (
-            <button
-              type="button"
-              onClick={pickNextHlPair}
-              className="interactive-lift w-full py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
-            >
-              {hlResult === 'correct' ? 'Next Matchup ->' : 'Wrong! Play Next Matchup'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={pickNextHlPair}
+                className="interactive-lift flex-1 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
+              >
+                {hlResult === 'correct' ? 'Next Matchup ->' : 'Wrong! Play Next Matchup'}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  shareOrCopy(
+                    `🔥 I hit a ${hlScore}-round streak in Backpacker Kumar Views Battle!\nTry it here: ${getSiteOrigin()}`,
+                    'hl'
+                  )
+                }
+                className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer shrink-0 hover:bg-sand-gold hover:text-on-sand-gold"
+              >
+                {copiedKey === 'hl' ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                <span>{copiedKey === 'hl' ? 'Copied!' : 'Share Score'}</span>
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -416,13 +751,28 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
           </div>
 
           {huntFinished ? (
-            <button
-              type="button"
-              onClick={onHuntRestart}
-              className="interactive-lift w-full py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
-            >
-              Play 30s Pin Hunt Again
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onHuntRestart}
+                className="interactive-lift flex-1 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer"
+              >
+                Play Again
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  shareOrCopy(
+                    `⏱️ I found ${huntHits} countries in 30s on Backpacker Kumar Pin Hunt!\nTry it here: ${getSiteOrigin()}`,
+                    'hunt'
+                  )
+                }
+                className="interactive-lift inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-bold cursor-pointer shrink-0 hover:bg-sand-gold hover:text-on-sand-gold"
+              >
+                {copiedKey === 'hunt' ? <Check className="w-3.5 h-3.5" /> : <Share2 className="w-3.5 h-3.5" />}
+                <span>{copiedKey === 'hunt' ? 'Copied!' : 'Share Score'}</span>
+              </button>
+            </div>
           ) : (
             <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
               Region clue: <strong>{huntTarget.continentLabel}</strong> ({huntTarget.seasonLabel})

@@ -27,6 +27,7 @@ import {
   setSoundMuted,
 } from './utils/sound';
 import { CHANNEL_META, DESTINATIONS } from './data/expeditions';
+import type { BudgetTier } from './data/country-guides';
 import type {
   AtlasView,
   BiomeId,
@@ -43,6 +44,7 @@ import { StampConfettiOverlay, type StampEvent } from './components/StampConfett
 import { GamesOverlay, type GameMode } from './components/GamesOverlay';
 import { VideoTheaterModal } from './components/VideoTheaterModal';
 import { PassportModal } from './components/PassportModal';
+import { GlobeFilterBar, type VisaFilter } from './components/GlobeFilterBar';
 import { SouvenirsModal } from './components/SouvenirsModal';
 import { SeasonsTimelineView } from './components/SeasonsTimelineView';
 import { ContinentExplorerView } from './components/ContinentExplorerView';
@@ -78,6 +80,8 @@ export function App() {
     };
   }, []);
   const [activeVibe, setActiveVibe] = useState<VibeId>('all');
+  const [activeBudget, setActiveBudget] = useState<'all' | BudgetTier>('all');
+  const [activeVisa, setActiveVisa] = useState<VisaFilter>('all');
   const biomeOverride = 'auto' as const;
 
   const [isNight, setIsNight] = useState<boolean>(() => {
@@ -155,7 +159,7 @@ export function App() {
 
   // Games State (Mystery Quiz, Views Battle, 30s Pin Hunt)
   const [gamesOpen, setGamesOpen] = useState(false);
-  const [gameMode, setGameMode] = useState<GameMode>('quiz');
+  const [gameMode, setGameMode] = useState<GameMode>('daily');
   const [quizTarget, setQuizTarget] = useState<DestinationSeries>(DESTINATIONS[0]);
   const [quizStatus, setQuizStatus] = useState<'playing' | 'won' | 'wrong' | 'revealed'>('playing');
   const [quizRound, setQuizRound] = useState(1);
@@ -396,6 +400,8 @@ export function App() {
           selectedId={selectedId}
           activeContinent={activeContinent}
           activeVibe={activeVibe}
+          activeBudget={activeBudget}
+          activeVisa={activeVisa}
           isNight={isNight}
           highlightSelected={drawerOpen}
           drawerOpen={drawerOpen}
@@ -553,6 +559,20 @@ export function App() {
           setSeriesOpen(false);
         }}
       />
+
+      {/* Mobile Floating Play Games Pill in open sky above the globe */}
+      {activeView === 'globe' && !mobilePlaylistExpanded && !flyActive && !gamesOpen && !showIntro && (
+        <div className="lg:hidden pointer-events-none flex justify-center relative z-30 pt-2">
+          <button
+            type="button"
+            onClick={handleOpenGames}
+            className="pointer-events-auto interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow font-label text-xs font-bold cursor-pointer"
+          >
+            <Gamepad2 className="w-3.5 h-3.5" />
+            <span>Play Games</span>
+          </button>
+        </div>
+      )}
 
       {/* Main Content */}
       <main
@@ -788,17 +808,14 @@ export function App() {
             <span>Season Pass</span>
           </button>
 
-          <a
-            href={CHANNEL_META.playlistsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="interactive-lift inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface font-label text-xs font-semibold"
-          >
-            <svg className="w-3.5 h-3.5 text-[#FF0000] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
-            </svg>
-            <span>YouTube</span>
-          </a>
+          <GlobeFilterBar
+            destinations={DESTINATIONS}
+            activeBudget={activeBudget}
+            activeVisa={activeVisa}
+            placement="up"
+            onBudgetChange={setActiveBudget}
+            onVisaChange={setActiveVisa}
+          />
         </div>
       </footer>
       )}

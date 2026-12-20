@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, ChevronUp, Film, Play, X } from 'lucide-react';
 import type { DestinationSeries, VlogEpisode } from '../types/atlas';
+import { CountryGuideCard } from './CountryGuideCard';
 
 interface PlaylistDrawerProps {
   destination: DestinationSeries;
@@ -109,6 +110,11 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
           <span>YouTube</span>
         </a>
       </div>
+
+      <CountryGuideCard
+        countryCode={destination.countryCode}
+        countryName={destination.shortName}
+      />
 
       <div className="flex-1 overflow-y-auto atlas-scroll flex flex-col gap-2.5 pr-1">
         {orderedVideos.map(({ episode, originalIndex }, idx) => (
@@ -277,6 +283,11 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
             </div>
           </div>
 
+          <CountryGuideCard
+            countryCode={destination.countryCode}
+            countryName={destination.shortName}
+          />
+
           <div className="flex-1 min-h-0 overflow-y-auto atlas-scroll grid grid-cols-1 gap-2 pr-1 content-start">
             {destination.videos.map((ep, idx) => (
               <button
@@ -359,9 +370,14 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
         </div>
       </div>
 
+      <CountryGuideCard
+        countryCode={destination.countryCode}
+        countryName={destination.shortName}
+      />
+
       <div
         className={`overflow-y-auto atlas-scroll grid grid-cols-1 gap-2 pr-1 content-start ${
-          expanded ? 'flex-1 min-h-0' : 'max-h-[240px]'
+          expanded ? 'flex-1 min-h-0' : 'max-h-[200px]'
         }`}
       >
         {destination.videos.map((ep, idx) => (

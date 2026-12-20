@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import type { ContinentId, DestinationSeries, VibeId } from '../types/atlas';
 import { NUMERIC_TO_ALPHA2 } from '../data/country-flags';
+import { getCountryGuide, type BudgetTier } from '../data/country-guides';
 import indiaOfficial from '../data/india-official.json';
 
 interface FlightLeg {
@@ -25,6 +26,8 @@ interface InteractiveGlobeProps {
   selectedId: string;
   activeContinent: ContinentId;
   activeVibe: VibeId;
+  activeBudget?: 'all' | BudgetTier;
+  activeVisa?: 'all' | 'easy-or-evisa' | 'sticker';
   isNight: boolean;
   highlightSelected: boolean;
   drawerOpen: boolean;
@@ -82,6 +85,8 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   selectedId,
   activeContinent,
   activeVibe,
+  activeBudget = 'all',
+  activeVisa = 'all',
   isNight,
   highlightSelected,
   drawerOpen,
@@ -102,8 +107,20 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   const visibleDestinations = destinations.filter((d) => {
     const matchCont = activeContinent === 'all' || d.continent === activeContinent;
     const matchVibe = activeVibe === 'all' || d.vibes.includes(activeVibe);
-    return matchCont && matchVibe;
+    if (!matchCont || !matchVibe) return false;
+    if (activeBudget !== 'all' || activeVisa !== 'all') {
+      const guide = getCountryGuide(d.countryCode);
+      if (!guide) return false;
+      if (activeBudget !== 'all' && guide.budgetTier !== activeBudget) return false;
+      if (activeVisa === 'easy-or-evisa' && guide.visaCategory !== 'easy' && guide.visaCategory !== 'evisa') {
+        return false;
+      }
+      if (activeVisa === 'sticker' && guide.visaCategory !== 'sticker') return false;
+    }
+    return true;
   });
+
+  const hasGuideFilter = activeBudget !== 'all' || activeVisa !== 'all';
 
   const selectedDest =
     destinations.find((d) => d.id === selectedId) ?? destinations[0] ?? null;
@@ -136,6 +153,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
     selectedId: '',
     latestDestId: '',
     hoveredId: '',
+    hasGuideFilter: false,
     flightLeg: null as FlightLeg | null,
     destinations: [] as DestinationSeries[],
     visibleDestinations: [] as DestinationSeries[],
@@ -149,6 +167,7 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
   stateRef.current.drawerOpen = drawerOpen;
   stateRef.current.selectedId = selectedId;
   stateRef.current.latestDestId = latestDestId;
+  stateRef.current.hasGuideFilter = hasGuideFilter;
   stateRef.current.flightLeg = flightLeg;
   stateRef.current.destinations = destinations;
   stateRef.current.visibleDestinations = visibleDestinations;
@@ -363,9 +382,12 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           : undefined;
       const selectedCountryCode = selectedDestObj?.countryCode;
 
+      const visibleCodes = new Set(s.visibleDestinations.map((d) => d.countryCode));
+
       for (const feat of orderedFeatures) {
         const code = String(feat.id ?? '').padStart(3, '0');
         const isVisited = visitedCodes.has(code);
+        const isMatched = !s.hasGuideFilter || visibleCodes.has(code);
         const isSelectedCountry = selectedCountryCode === code;
 
         ctx.beginPath();
@@ -403,14 +425,18 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           ctx.stroke();
         } else {
           ctx.fillStyle = isVisited
-            ? s.isNight
-              ? '#2CA57B'
-              : '#058163'
+            ? isMatched
+              ? s.isNight
+                ? '#2CA57B'
+                : '#058163'
+              : s.isNight
+              ? 'rgba(44, 165, 123, 0.28)'
+              : 'rgba(5, 129, 99, 0.28)'
             : s.isNight
             ? '#28333D'
             : '#E7F0E4';
           ctx.fill();
-          ctx.lineWidth = isVisited ? 1.2 : 0.7;
+          ctx.lineWidth = isVisited && isMatched ? 1.2 : 0.7;
           ctx.strokeStyle = s.isNight ? '#0B0F12' : '#181C20';
           ctx.stroke();
         }
