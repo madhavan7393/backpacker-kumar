@@ -436,7 +436,7 @@ export function App() {
             className="interactive-lift flex items-center gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-full p-1 md:pl-1 md:pr-3 md:py-1 sticker-shadow cursor-pointer"
           >
             <img
-              src="/logo.jpg"
+              src="/logo.webp"
               alt="Backpacker Kumar logo"
               width={36}
               height={36}

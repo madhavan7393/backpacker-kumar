@@ -213,9 +213,9 @@ export const VIBE_TABS: { id: VibeId; label: string }[] = [
 ];
 
 export const BIOME_OPTIONS: { id: BiomeId; label: string; image: string }[] = [
-  { id: 'tropical-beach', label: 'Tropical Lagoon', image: '/backgrounds/tropical-beach.png' },
-  { id: 'rainforest-river', label: 'Emerald Rainforest', image: '/backgrounds/rainforest-river.png' },
-  { id: 'desert-oasis', label: 'Golden Desert', image: '/backgrounds/desert-oasis.png' },
-  { id: 'alpine-snow', label: 'Alpine & Polar', image: '/backgrounds/alpine-snow.png' },
-  { id: 'savannah-coast', label: 'Savannah & Coast', image: '/backgrounds/savannah-coast.png' },
+  { id: 'tropical-beach', label: 'Tropical Lagoon', image: '/backgrounds/tropical-beach.webp' },
+  { id: 'rainforest-river', label: 'Emerald Rainforest', image: '/backgrounds/rainforest-river.webp' },
+  { id: 'desert-oasis', label: 'Golden Desert', image: '/backgrounds/desert-oasis.webp' },
+  { id: 'alpine-snow', label: 'Alpine & Polar', image: '/backgrounds/alpine-snow.webp' },
+  { id: 'savannah-coast', label: 'Savannah & Coast', image: '/backgrounds/savannah-coast.webp' },
 ];

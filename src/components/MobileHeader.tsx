@@ -62,7 +62,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
           className="pointer-events-auto interactive-lift w-10 h-10 shrink-0 rounded-full bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow p-0.5 flex items-center justify-center cursor-pointer"
         >
           <img
-            src="/logo.jpg"
+            src="/logo.webp"
             alt="Backpacker Kumar"
             className="w-full h-full rounded-full object-cover"
           />
@@ -125,7 +125,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             className="interactive-lift w-full flex items-center gap-2.5 p-2 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface text-left cursor-pointer"
           >
             <img
-              src="/logo.jpg"
+              src="/logo.webp"
               alt="Backpacker Kumar"
               className="w-9 h-9 rounded-full object-cover border-2 border-light-on-surface shrink-0"
             />

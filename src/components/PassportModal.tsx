@@ -59,7 +59,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
       <div className="animate-sheet-up w-full sm:max-w-2xl h-full sm:h-auto max-h-none sm:max-h-[88vh] rounded-none sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-0 sm:border-2 border-light-on-surface sticker-shadow-lg p-5 sm:p-6 flex flex-col gap-4">
         <div className="relative -mx-5 -mt-5 sm:-mx-6 sm:-mt-6 h-24 sm:h-28 overflow-hidden sm:rounded-t-[10px] border-b-2 border-light-on-surface shrink-0">
           <img
-            src="/banner.jpg"
+            src="/banner.webp"
             alt="Backpacker Kumar — Raw and Real Content"
             className="w-full h-full object-cover"
           />

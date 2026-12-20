@@ -134,7 +134,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
           {/* Banner Header Strip */}
           <div className="relative h-28 sm:h-32 overflow-hidden border-b-2 border-light-on-surface bg-black">
             <img
-              src="/banner.jpg"
+              src="/banner.webp"
               alt="Backpacker Kumar — Raw and Real Content"
               className="w-full h-full object-cover"
             />
@@ -142,7 +142,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
             <div className="absolute bottom-2.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="/logo.jpg"
+                  src="/logo.webp"
                   alt="Backpacker Kumar"
                   className="w-9 h-9 rounded-full object-cover border-2 border-white shrink-0"
                 />

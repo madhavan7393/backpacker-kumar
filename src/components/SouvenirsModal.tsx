@@ -114,12 +114,12 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    loadImage('/logo.jpg')
+    loadImage('/logo.webp')
       .then((img) => {
         if (!cancelled) setLogoImg(img);
       })
       .catch(() => { });
-    loadImage('/banner.jpg')
+    loadImage('/banner.webp')
       .then((img) => {
         if (!cancelled) setBannerImg(img);
       })
@@ -219,7 +219,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
 
     const biomeScene =
       BIOME_OPTIONS.find((b) => b.id === activeDest.biome)?.image ??
-      '/backgrounds/tropical-beach.png';
+      '/backgrounds/tropical-beach.webp';
 
     const countrySlug = activeDest.shortName
       .toLowerCase()
@@ -232,7 +232,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       .catch(() => loadImage(customJpgPath))
       .catch(() => loadImage(biomeScene));
 
-    Promise.all([bgPromise, loadImage('/logo.jpg')])
+    Promise.all([bgPromise, loadImage('/logo.webp')])
       .then(([bg, logo]) => {
         if (cancelled) return;
         ctx.fillStyle = '#FFFDF7';
@@ -366,7 +366,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       ? loadImage(userPhotoUrl).catch(() => null)
       : Promise.resolve(null);
 
-    Promise.all([loadImage('/logo.jpg'), loadImage('/banner.jpg').catch(() => null), photoPromise])
+    Promise.all([loadImage('/logo.webp'), loadImage('/banner.webp').catch(() => null), photoPromise])
       .then(([logo, banner, userPhoto]) => {
         if (cancelled) return;
 
