@@ -22,13 +22,13 @@ export const CountryGuideCard: React.FC<CountryGuideCardProps> = ({
   const tier = BUDGET_TIER_META[guide.budgetTier];
 
   return (
-    <div className="rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm overflow-hidden shrink-0">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-amber-50/70 dark:hover:bg-dark-surface-container-highest transition-colors duration-150"
-      >
+    <button
+      type="button"
+      onClick={() => setOpen((v) => !v)}
+      aria-expanded={open}
+      className="w-full text-left rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm overflow-hidden shrink-0 cursor-pointer hover:bg-amber-50/50 dark:hover:bg-dark-surface-container-highest transition-colors duration-150"
+    >
+      <div className="w-full px-3 py-2 flex items-center justify-between gap-2 text-left">
         <div className="flex items-center gap-2 min-w-0 flex-wrap">
           <span className="inline-flex items-center gap-1 font-label text-xs font-bold text-light-on-surface dark:text-dark-on-surface">
             <Utensils className="w-3.5 h-3.5 text-light-secondary dark:text-dark-secondary shrink-0" />
@@ -44,7 +44,7 @@ export const CountryGuideCard: React.FC<CountryGuideCardProps> = ({
           {open ? 'Hide' : 'Tips'}
           {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </span>
-      </button>
+      </div>
 
       {open && (
         <div className="px-3 pb-3 pt-2 border-t-2 border-light-surface-variant dark:border-dark-outline-variant flex flex-col gap-2 text-xs">
@@ -107,6 +107,6 @@ export const CountryGuideCard: React.FC<CountryGuideCardProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </button>
   );
 };
