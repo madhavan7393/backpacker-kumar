@@ -377,7 +377,7 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
 
       <div
         className={`overflow-y-auto atlas-scroll grid grid-cols-1 gap-2 pr-1 content-start ${
-          expanded ? 'flex-1 min-h-0' : 'max-h-[200px]'
+          expanded ? 'flex-1 min-h-0' : 'max-h-[120px]'
         }`}
       >
         {destination.videos.map((ep, idx) => (
