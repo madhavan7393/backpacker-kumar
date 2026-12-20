@@ -69,7 +69,7 @@ function getFlagImage(countryCode: string): HTMLImageElement | null {
   img.crossOrigin = 'anonymous';
   img.onload = () => flagImageCache.set(alpha2, img);
   img.onerror = () => flagImageCache.set(alpha2, 'error');
-  img.src = `https://flagcdn.com/w320/${alpha2}.png`;
+  img.src = `https://flagcdn.com/${alpha2}.svg`;
   return null;
 }
 
