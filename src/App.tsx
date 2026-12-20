@@ -560,20 +560,6 @@ export function App() {
         }}
       />
 
-      {/* Mobile Floating Play Games Pill in open sky above the globe */}
-      {activeView === 'globe' && !mobilePlaylistExpanded && !flyActive && !gamesOpen && !showIntro && (
-        <div className="lg:hidden pointer-events-none flex justify-center relative z-30 pt-2">
-          <button
-            type="button"
-            onClick={handleOpenGames}
-            className="pointer-events-auto interactive-lift inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow font-label text-xs font-bold cursor-pointer"
-          >
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>Play Games</span>
-          </button>
-        </div>
-      )}
-
       {/* Main Content */}
       <main
         onTouchStart={handleViewTouchStart}

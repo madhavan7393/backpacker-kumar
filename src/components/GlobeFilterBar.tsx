@@ -49,7 +49,7 @@ export const GlobeFilterBar: React.FC<GlobeFilterBarProps> = ({
     <>
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="font-title text-sm font-bold leading-tight">Budget &amp; Visa</h3>
+          <h3 className="font-title text-sm font-bold leading-tight">Budget</h3>
           <p className="font-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
             Showing {activeCount === 0 ? uniqueCountryCodes.size : matchedCodes.size} /{' '}
             {uniqueCountryCodes.size} countries
@@ -157,7 +157,7 @@ export const GlobeFilterBar: React.FC<GlobeFilterBarProps> = ({
         }`}
       >
         <Filter className="w-3.5 h-3.5" />
-        <span>Budget &amp; Visa</span>
+        <span>Budget</span>
         {activeCount > 0 && (
           <span className="px-1.5 py-0.2 rounded-full bg-light-on-surface text-light-surface-container-lowest text-[10px] font-mono">
             {matchedCodes.size}
