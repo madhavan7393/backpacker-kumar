@@ -183,7 +183,7 @@ export const GlobeFilterBar: React.FC<GlobeFilterBarProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="sm:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/50 backdrop-blur-sm"
+            className="sm:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/60"
             onClick={(e) => {
               if (e.target === e.currentTarget) setOpen(false);
             }}

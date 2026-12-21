@@ -231,7 +231,7 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
   if (expanded) {
     const sheet = (
       <div
-        className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/45 backdrop-blur-sm"
+        className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end bg-black/60"
         onClick={(e) => {
           if (e.target === e.currentTarget) toggleExpanded();
         }}

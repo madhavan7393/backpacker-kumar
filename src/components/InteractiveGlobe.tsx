@@ -573,10 +573,25 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
       ctx.restore();
     };
 
+    let needsInitialDraw = true;
     const tick = (now: number) => {
+      if (document.hidden) {
+        rafId = requestAnimationFrame(tick);
+        return;
+      }
+
       const s = stateRef.current;
-      s.zoom += (s.targetZoom - s.zoom) * 0.14;
-      s.centerOffsetX += (s.targetCenterOffsetX - s.centerOffsetX) * 0.12;
+      const dZoom = s.targetZoom - s.zoom;
+      const dOffsetX = s.targetCenterOffsetX - s.centerOffsetX;
+      s.zoom += dZoom * 0.14;
+      s.centerOffsetX += dOffsetX * 0.12;
+
+      let moving =
+        needsInitialDraw ||
+        s.isDragging ||
+        Boolean(s.flightLeg) ||
+        Math.abs(dZoom) > 0.001 ||
+        Math.abs(dOffsetX) > 0.25;
 
       if (!s.isDragging) {
         if (Math.abs(s.velLon) > 0.08 || Math.abs(s.velLat) > 0.08) {
@@ -584,16 +599,26 @@ export const InteractiveGlobe: React.FC<InteractiveGlobeProps> = ({
           s.rotLat = Math.max(-62, Math.min(62, s.rotLat + s.velLat));
           s.velLon *= 0.92;
           s.velLat *= 0.92;
+          moving = true;
         } else {
           if (s.autoRotate && !reducedMotion && !s.flightLeg) {
             s.targetLon -= 0.12;
+            moving = true;
           }
           const dLon = shortestAngleDiff(s.targetLon, s.rotLon);
-          s.rotLon += dLon * 0.1;
-          s.rotLat += (s.targetLat - s.rotLat) * 0.1;
+          const dLat = s.targetLat - s.rotLat;
+          if (Math.abs(dLon) > 0.01 || Math.abs(dLat) > 0.01) {
+            s.rotLon += dLon * 0.1;
+            s.rotLat += dLat * 0.1;
+            moving = true;
+          }
         }
       }
-      draw(now);
+
+      if (moving) {
+        needsInitialDraw = false;
+        draw(now);
+      }
       rafId = requestAnimationFrame(tick);
     };
 

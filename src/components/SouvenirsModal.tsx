@@ -740,7 +740,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="souvenirs-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 sm:bg-black/65 sm:backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

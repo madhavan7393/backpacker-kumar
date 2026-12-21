@@ -17,7 +17,7 @@ export const SeriesEpisodesView: React.FC<SeriesEpisodesViewProps> = ({
 }) => {
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/45 backdrop-blur-sm lg:static lg:inset-auto lg:z-auto lg:block lg:bg-transparent lg:backdrop-blur-none lg:w-full lg:max-w-5xl lg:mx-auto lg:h-full"
+      className="fixed inset-0 z-50 flex flex-col justify-end bg-black/60 lg:static lg:inset-auto lg:z-auto lg:block lg:bg-transparent lg:w-full lg:max-w-5xl lg:mx-auto lg:h-full"
       onClick={(e) => {
         if (e.target === e.currentTarget) onBack();
       }}

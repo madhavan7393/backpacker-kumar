@@ -440,8 +440,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
             alt=""
             draggable={false}
             style={{
-              filter:
-                'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 16px rgba(0,0,0,0.48))',
+              filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.42))',
             }}
             className="block w-full h-auto object-contain object-bottom"
           />

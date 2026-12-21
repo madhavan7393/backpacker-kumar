@@ -51,7 +51,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="passport-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/65 sm:bg-black/60 sm:backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

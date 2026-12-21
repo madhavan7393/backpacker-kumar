@@ -144,8 +144,7 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
             draggable={false}
             decoding="async"
             style={{
-              filter:
-                'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 8px 14px rgba(0,0,0,0.48))',
+              filter: 'drop-shadow(0 8px 14px rgba(0,0,0,0.42))',
             }}
             className={`w-full h-full object-contain object-bottom origin-bottom ${
               isCelebrating ? 'scale-[1.20]' : mood === 'rainforest' ? 'scale-[1.14]' : ''
