@@ -310,6 +310,7 @@ export function App() {
   // Spin Roulette trigger
   const [spinTrigger, setSpinTrigger] = useState(0);
 
+  const prevIsNightRef = useRef(isNight);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isNight);
     try {
@@ -317,6 +318,10 @@ export function App() {
     } catch {
       // ignore
     }
+    if (!prevIsNightRef.current && isNight) {
+      triggerMascot('sleep', 3500, 'Zzz… night mode vibes!');
+    }
+    prevIsNightRef.current = isNight;
   }, [isNight]);
 
   // 30s Pin Hunt countdown timer
@@ -746,7 +751,11 @@ export function App() {
             )}
 
             {/* Floating Side Overlays (Games left, Playlist right) */}
-            <div className="flex-1 min-h-0 flex items-center justify-between gap-4 relative">
+            <div
+              className={`flex-1 min-h-0 flex justify-between gap-4 relative ${
+                gamesOpen ? 'items-start pt-2 lg:pt-6' : 'items-center'
+              }`}
+            >
               <div className="pointer-events-auto z-30">
                 {gamesOpen && (
                   <GamesOverlay
@@ -906,9 +915,7 @@ export function App() {
               ? 'bus'
               : gamesOpen
                 ? 'think'
-                : isNight
-                  ? 'sleep'
-                  : biomeMoodMap[activeBiome] ?? 'idle';
+                : biomeMoodMap[activeBiome] ?? 'idle';
             const effectiveMood = mascotMood ?? restingMood;
             const MOOD_LINES: Record<MascotMood, string> = {
               idle: `${selectedDestination?.shortName ?? 'World'} · ${selectedDestination?.videos.length ?? 0} vlogs!`,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 
 export type MascotMood =
@@ -58,15 +58,6 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const [tapBurst, setTapBurst] = useState(0);
-  const [mobileBubbleVisible, setMobileBubbleVisible] = useState(false);
-
-  // Brief pop-and-fade micro-bubble on mobile when message updates
-  useEffect(() => {
-    if (!message || messageKey === 0) return;
-    setMobileBubbleVisible(true);
-    const t = window.setTimeout(() => setMobileBubbleVisible(false), 2800);
-    return () => window.clearTimeout(t);
-  }, [message, messageKey]);
 
   if (hidden) return null;
 
@@ -90,8 +81,8 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
               ? { duration: 0.01 }
               : { type: 'spring', stiffness: 420, damping: 24 }
           }
-          className={`pointer-events-none relative mb-1 mr-4 lg:mr-0 lg:ml-4 max-w-[200px] sm:max-w-[230px] px-3 py-1.5 rounded-[16px] bg-white text-[#1c1917] border-2 border-[#1c1917] shadow-[2.5px_2.5px_0px_#1c1917] text-center transition-opacity duration-200 ${
-            mobileBubbleVisible ? 'block opacity-100' : 'hidden lg:block lg:opacity-100'
+          className={`pointer-events-none relative mr-4 lg:mr-0 lg:ml-4 max-w-[200px] sm:max-w-[230px] px-3 py-1.5 rounded-[16px] bg-white text-[#1c1917] border-2 border-[#1c1917] shadow-[2.5px_2.5px_0px_#1c1917] text-center ${
+            isCelebrating ? 'mb-6 sm:mb-7' : 'mb-1'
           }`}
         >
           <p className="font-title text-[11px] sm:text-xs font-bold leading-snug tracking-tight">
