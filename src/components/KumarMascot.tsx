@@ -60,18 +60,6 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
   const [tapBurst, setTapBurst] = useState(0);
   const [mobileBubbleVisible, setMobileBubbleVisible] = useState(false);
 
-  // Lazily preload the secondary state animations after first paint so mood swaps are instant.
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-    const timer = window.setTimeout(() => {
-      Object.values(MASCOT_SRCS).forEach((src) => {
-        const img = new Image();
-        img.src = src;
-      });
-    }, 900);
-    return () => window.clearTimeout(timer);
-  }, [prefersReducedMotion]);
-
   // Brief pop-and-fade micro-bubble on mobile when message updates
   useEffect(() => {
     if (!message || messageKey === 0) return;

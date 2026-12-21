@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import {
   isSoundMuted,
+  playBusHonk,
   playClick,
   playCorrect,
   playPinChime,
@@ -51,6 +52,80 @@ import { SeasonsTimelineView } from './components/SeasonsTimelineView';
 import { ContinentExplorerView } from './components/ContinentExplorerView';
 
 const STORAGE_THEME_KEY = 'bpk_tiki_night_v1';
+
+const LOCAL_GREETINGS: Record<string, string> = {
+  '392': 'Konnichiwa',      // Japan
+  '410': 'Annyeonghaseyo',  // South Korea
+  '156': 'Nǐ hǎo',          // China
+  '158': 'Nǐ hǎo',          // Taiwan
+  '704': 'Xin chào',        // Vietnam
+  '608': 'Kumusta',         // Philippines
+  '356': 'Vanakkam',        // India
+  '586': 'Assalam-o-Alaikum', // Pakistan
+  '004': 'Salam',           // Afghanistan
+  '792': 'Merhaba',         // Turkey
+  '414': 'Marhaba',         // Kuwait
+  '368': 'Marhaba',         // Iraq
+  '760': 'Marhaba',         // Syria
+  '818': 'Marhaba',         // Egypt
+  '860': 'Salom',           // Uzbekistan
+  '398': 'Sälem',           // Kazakhstan
+  '417': 'Salam',           // Kyrgyzstan
+  '762': 'Salom',           // Tajikistan
+  '496': 'Sain bainuu',     // Mongolia
+  '643': 'Privet',          // Russia
+  '688': 'Zdravo',          // Serbia
+  '070': 'Zdravo',          // Bosnia
+  '499': 'Zdravo',          // Montenegro
+  '807': 'Zdravo',          // North Macedonia
+  '008': 'Përshëndetje',    // Albania
+  '498': 'Salut',           // Moldova
+  '076': 'Olá',             // Brazil
+  '484': '¡Hola!',          // Mexico
+  '170': '¡Hola!',          // Colombia
+  '604': '¡Hola!',          // Peru
+  '032': '¡Hola!',          // Argentina
+  '152': '¡Hola!',          // Chile
+  '068': '¡Hola!',          // Bolivia
+  '192': '¡Hola!',          // Cuba
+  '188': '¡Pura vida!',     // Costa Rica
+  '591': '¡Hola!',          // Panama
+  '320': '¡Hola!',          // Guatemala
+  '340': '¡Hola!',          // Honduras
+  '222': '¡Hola!',          // El Salvador
+  '558': '¡Hola!',          // Nicaragua
+  '214': '¡Hola!',          // Dominican Republic
+  '388': 'Wah gwaan',       // Jamaica
+  '084': 'Hello',           // Belize
+  '328': 'Hello',           // Guyana
+  '740': 'Hallo',           // Suriname
+  '404': 'Jambo',           // Kenya
+  '834': 'Jambo',           // Tanzania
+  '800': 'Gyebale ko',      // Uganda
+  '646': 'Muraho',          // Rwanda
+  '710': 'Sawubona',        // South Africa
+  '516': 'Hello',           // Namibia
+  '894': 'Muli bwanji',     // Zambia
+  '716': 'Mhoro',           // Zimbabwe
+  '454': 'Moni',            // Malawi
+  '508': 'Olá',             // Mozambique
+  '450': 'Salama',          // Madagascar
+  '480': 'Bonzour',         // Mauritius
+  '036': 'G’day',           // Australia
+  '554': 'Kia ora',         // New Zealand
+  '242': 'Bula',            // Fiji
+  '882': 'Talofa',          // Samoa
+  '184': 'Kia orana',       // Cook Islands
+  '548': 'Halo',            // Vanuatu
+  '598': 'Halo',            // Papua New Guinea
+  '090': 'Halo',            // Solomon Islands
+};
+
+function getLocalGreeting(countryCode: string, shortName: string): string {
+  const code = String(countryCode).padStart(3, '0');
+  const hello = LOCAL_GREETINGS[code];
+  return hello ? `${hello}! Welcome to ${shortName}!` : `Woohoo! Welcome to ${shortName}!`;
+}
 
 export function App() {
   const [activeView, setActiveView] = useState<AtlasView>('globe');
@@ -417,7 +492,7 @@ export function App() {
         setSelectedId(pick.id);
         setDrawerOpen(true);
         triggerStamp(`Landed in ${pick.shortName}!`, `${pick.seasonLabel} · ${pick.videos.length} Vlogs`);
-        triggerMascot('celebrate', 2400);
+        triggerMascot('celebrate', 2800, getLocalGreeting(pick.countryCode, pick.shortName));
       }
     }, 550);
   };
@@ -431,6 +506,7 @@ export function App() {
       setFlyActive(false);
       return;
     }
+    playBusHonk();
     if (chronologicalStops[0]) {
       setSelectedId(chronologicalStops[0].id);
     }
@@ -988,6 +1064,12 @@ export function App() {
           setActiveContinent('all');
           setActiveVibe('all');
           setActiveView('globe');
+          setPassportOpen(false);
+          if (mascotTimerRef.current) {
+            window.clearTimeout(mascotTimerRef.current);
+            mascotTimerRef.current = null;
+          }
+          setMascotMood(null);
         }}
       />
 

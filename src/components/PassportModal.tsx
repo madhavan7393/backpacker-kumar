@@ -150,7 +150,6 @@ export const PassportModal: React.FC<PassportModalProps> = ({
                 type="button"
                 onClick={() => {
                   onSelectDestination(d.id);
-                  onClose();
                 }}
                 className="p-2.5 rounded-md border-2 border-light-on-surface bg-light-surface-container-low dark:bg-dark-surface-container-high hover:bg-lagoon-sky/40 flex items-center justify-between text-left cursor-pointer transition-colors duration-150"
               >
