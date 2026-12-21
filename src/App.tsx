@@ -868,7 +868,10 @@ export function App() {
         open={passportOpen}
         destinations={DESTINATIONS}
         countriesFilmedCount={CHANNEL_META.countriesFilmedCount}
-        onClose={() => setPassportOpen(false)}
+        onClose={() => {
+          setPassportOpen(false);
+          triggerMascot('stamp', 2400);
+        }}
         onSelectDestination={(id) => {
           setSelectedId(id);
           setDrawerOpen(true);
@@ -883,7 +886,10 @@ export function App() {
         initialTab={souvenirsTab}
         destinations={DESTINATIONS}
         selectedDestination={selectedDestination}
-        onClose={() => setSouvenirsOpen(false)}
+        onClose={() => {
+          setSouvenirsOpen(false);
+          triggerMascot('stamp', 2400);
+        }}
         onDownloaded={(label) => {
           const lower = label.toLowerCase();
           const title =

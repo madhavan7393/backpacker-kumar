@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 
 export type MascotMood = 'idle' | 'walk' | 'stamp' | 'celebrate' | 'bus';
 
@@ -17,7 +17,6 @@ const MASCOT_SRCS: Record<MascotMood, string> = {
   bus: '/mascot/chicken-bus.webp',
 };
 
-const CHICKEN_SRC = '/mascot/chicken-idle.webp';
 const STATIC_FALLBACK = '/mascot/kumar-static.png';
 
 /**
@@ -37,12 +36,10 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
   useEffect(() => {
     if (prefersReducedMotion) return;
     const timer = window.setTimeout(() => {
-      Object.values(MASCOT_SRCS)
-        .concat([CHICKEN_SRC])
-        .forEach((src) => {
-          const img = new Image();
-          img.src = src;
-        });
+      Object.values(MASCOT_SRCS).forEach((src) => {
+        const img = new Image();
+        img.src = src;
+      });
     }, 900);
     return () => window.clearTimeout(timer);
   }, [prefersReducedMotion]);
@@ -51,12 +48,11 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
 
   const isBus = mood === 'bus';
   const isCelebrating = mood === 'celebrate';
-  const showChicken = !isBus && (isCelebrating || mood === 'idle');
   const src = prefersReducedMotion ? STATIC_FALLBACK : MASCOT_SRCS[mood];
 
   return (
     <div
-      className="pointer-events-none select-none absolute bottom-full right-0 sm:right-2 lg:left-3 lg:right-auto -mb-3 sm:-mb-4 z-40 flex items-end"
+      className="pointer-events-none select-none absolute bottom-full -right-4 sm:-right-5 lg:left-3 lg:right-auto -mb-3 sm:-mb-4 z-40 flex items-end"
       aria-hidden={false}
     >
       <div className="flex items-end">
@@ -100,43 +96,6 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
             }`}
           />
         </motion.button>
-
-        {/* Country chicken sidekick: stays anchored in place beside Kumar, hops vertically when celebrating! */}
-        <AnimatePresence>
-          {showChicken && !prefersReducedMotion && (
-            <motion.div
-              key="chicken-sidekick"
-              initial={{ opacity: 0, scale: 0.7, x: 0, y: 2 }}
-              animate={
-                isCelebrating
-                  ? {
-                      opacity: 1,
-                      scale: 1,
-                      x: 0,
-                      y: [2, -12, 2, -6, 2],
-                    }
-                  : { opacity: 1, scale: 1, x: 0, y: 2 }
-              }
-              exit={{ opacity: 0, scale: 0.7, x: 0 }}
-              transition={
-                isCelebrating
-                  ? { duration: 0.85, ease: 'easeOut' }
-                  : { type: 'spring', stiffness: 320, damping: 22 }
-              }
-              className="pointer-events-none -ml-11 sm:-ml-12 lg:-ml-10 w-[68px] h-[68px] sm:w-[82px] sm:h-[82px] lg:w-[96px] lg:h-[96px]"
-            >
-              <img
-                src={CHICKEN_SRC}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-contain object-bottom drop-shadow-[0_6px_10px_rgba(0,0,0,0.4)] drop-shadow-[0_2px_2px_rgba(0,0,0,0.28)]"
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </div>
   );
