@@ -287,6 +287,23 @@ async function main() {
 
   destinations.sort((a, b) => b.seasonNumber - a.seasonNumber);
 
+  const newCountryCount = new Set(destinations.map((d) => d.countryCode)).size;
+
+  // Safety guard: never overwrite youtube-synced.json with a partial/rate-limited sync
+  try {
+    const existingRaw = await fs.readFile(OUT_PATH, 'utf8');
+    const existing = JSON.parse(existingRaw);
+    const prevCount = existing?.channel?.countriesFilmedCount || 0;
+    if (prevCount > 10 && newCountryCount < Math.floor(prevCount * 0.8)) {
+      console.error(
+        `ABORTING write: new sync found only ${newCountryCount} countries vs ${prevCount} previously. Keeping existing ${OUT_PATH}.`
+      );
+      process.exit(1);
+    }
+  } catch {
+    // No existing file yet — safe to write
+  }
+
   const payload = {
     channel: {
       name: 'Backpacker Kumar',
@@ -294,7 +311,7 @@ async function main() {
       channelUrl: 'https://www.youtube.com/@BackpackerKumar',
       playlistsUrl: CHANNEL_PLAYLISTS_URL,
       subscribersLabel: '1.8M+ Explorers',
-      countriesFilmedCount: new Set(destinations.map((d) => d.countryCode)).size,
+      countriesFilmedCount: newCountryCount,
       lastSyncedAt: new Date().toISOString(),
     },
     destinations,

@@ -27,7 +27,7 @@ import {
   setSoundMuted,
 } from './utils/sound';
 import { CHANNEL_META, DESTINATIONS } from './data/expeditions';
-import type { BudgetTier } from './data/country-guides';
+import { getCountryGuide, type BudgetTier } from './data/country-guides';
 import type {
   AtlasView,
   BiomeId,
@@ -63,7 +63,22 @@ export function App() {
     setActiveView(next);
     triggerMascot('walk', 1800);
   };
-  const [selectedId, setSelectedId] = useState<string>(DESTINATIONS[0]?.id ?? '');
+  const [selectedId, setSelectedId] = useState<string>(() => {
+    try {
+      const slug = new URLSearchParams(window.location.search).get('country')?.toLowerCase().trim();
+      if (slug) {
+        const match = DESTINATIONS.find(
+          (d) =>
+            d.shortName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') === slug ||
+            d.id.toLowerCase() === slug
+        );
+        if (match) return match.id;
+      }
+    } catch {
+      // ignore
+    }
+    return DESTINATIONS[0]?.id ?? '';
+  });
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true);
   const [activeContinent, setActiveContinent] = useState<ContinentId>('all');
   const [seriesOpen, setSeriesOpen] = useState(false);
@@ -122,15 +137,24 @@ export function App() {
   const swipeStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
 
   // Interactive Backpacker Kumar Mascot State
-  const [mascotMood, setMascotMood] = useState<MascotMood>('idle');
+  const [mascotMood, setMascotMood] = useState<MascotMood | null>(null);
+  const [mascotMsg, setMascotMsg] = useState<{ text: string; key: number }>({
+    text: 'Tap me to switch moods!',
+    key: 0,
+  });
   const mascotTimerRef = useRef<number | null>(null);
   const mascotTapCountRef = useRef(0);
 
-  const triggerMascot = (nextMood: MascotMood, durationMs = 2400) => {
+  const sayMascot = (text: string) => {
+    setMascotMsg((prev) => ({ text, key: prev.key + 1 }));
+  };
+
+  const triggerMascot = (nextMood: MascotMood, durationMs = 2800, text?: string) => {
     if (mascotTimerRef.current) window.clearTimeout(mascotTimerRef.current);
     setMascotMood(nextMood);
+    if (text) sayMascot(text);
     mascotTimerRef.current = window.setTimeout(() => {
-      setMascotMood('idle');
+      setMascotMood(null);
       mascotTimerRef.current = null;
     }, durationMs);
   };
@@ -291,6 +315,20 @@ export function App() {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
+  // Keep shareable ?country=<slug> deep link in sync with the active destination
+  useEffect(() => {
+    if (!selectedCountrySlug || typeof window === 'undefined') return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get('country') !== selectedCountrySlug) {
+        url.searchParams.set('country', selectedCountrySlug);
+        window.history.replaceState({}, '', url.toString());
+      }
+    } catch {
+      // ignore
+    }
+  }, [selectedCountrySlug]);
+
   const pickRandomDest = () => {
     const pool = visibleDestinations.length > 0 ? visibleDestinations : DESTINATIONS;
     return pool[Math.floor(Math.random() * pool.length)] ?? DESTINATIONS[0];
@@ -333,11 +371,12 @@ export function App() {
         setQuizStatus('won');
         setSelectedId(quizTarget.id);
         triggerStamp(`Stamped · ${quizTarget.shortName}!`, `${quizTarget.seasonLabel} Match`);
-        triggerMascot('celebrate', 2600);
+        triggerMascot('celebrate', 2800, `Nailed it! ${quizTarget.shortName}!`);
       } else {
         playWrong();
         setQuizStatus('wrong');
         setQuizLastGuess(clicked.shortName);
+        triggerMascot('oops', 2600, `Oops! Not ${clicked.shortName} — try again!`);
       }
       return;
     }
@@ -350,10 +389,11 @@ export function App() {
         setHuntHits(nextHits);
         setSelectedId(huntTarget.id);
         triggerStamp(`Hit #${nextHits}!`, huntTarget.shortName);
-        triggerMascot('celebrate', 2000);
+        triggerMascot('celebrate', 2200, `Boom! Hit #${nextHits}!`);
         setHuntTarget(pickRandomDest());
       } else {
         playWrong();
+        triggerMascot('oops', 1800, 'Nope! Keep hunting!');
       }
       return;
     }
@@ -674,6 +714,12 @@ export function App() {
                     isTouring={flyActive}
                     onSelectDestination={(id) => setSelectedId(id)}
                     onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+                    onToggleGuide={(open) => {
+                      if (open) {
+                        const dish = getCountryGuide(selectedDestination?.countryCode ?? '')?.mustTryDishes?.[0];
+                        triggerMascot('eat', 3800, dish ? `Mmm… ${dish}!` : 'Mmm… local street food!');
+                      }
+                    }}
                     onClose={() => setDrawerOpen(false)}
                   />
                 </aside>
@@ -686,6 +732,12 @@ export function App() {
                 <MobilePlaylistRail
                   destination={selectedDestination}
                   onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
+                  onToggleGuide={(open) => {
+                    if (open) {
+                      const dish = getCountryGuide(selectedDestination?.countryCode ?? '')?.mustTryDishes?.[0];
+                      triggerMascot('eat', 3800, dish ? `Mmm… ${dish}!` : 'Mmm… local street food!');
+                    }
+                  }}
                   onClose={() => {
                     setMobilePlaylistExpanded(false);
                     setDrawerOpen(false);
@@ -766,22 +818,80 @@ export function App() {
       {activeView === 'globe' && (
       <footer className={`pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 justify-center lg:justify-start ${mobilePlaylistExpanded ? 'hidden lg:flex' : 'flex'}`}>
         <div className="pointer-events-auto relative inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-2xl lg:rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
-          <KumarMascot
-            mood={flyActive ? 'bus' : mascotMood}
-            hidden={showIntro || theaterState !== null}
-            onTap={() => {
-              playClick();
-              const cycle: MascotMood[] = ['celebrate', 'stamp', 'walk', 'bus', 'idle'];
-              const nextMood = cycle[mascotTapCountRef.current % cycle.length];
-              mascotTapCountRef.current += 1;
-              if (nextMood === 'idle') {
-                if (mascotTimerRef.current) window.clearTimeout(mascotTimerRef.current);
-                setMascotMood('idle');
-              } else {
-                triggerMascot(nextMood, nextMood === 'bus' ? 4000 : 3200);
-              }
-            }}
-          />
+          {(() => {
+            const biomeMoodMap: Record<BiomeId, MascotMood> = {
+              'alpine-snow': 'cold',
+              'tropical-beach': 'beach',
+              'desert-oasis': 'desert',
+              'rainforest-river': 'rainforest',
+              'savannah-coast': 'safari',
+            };
+            const restingMood: MascotMood = flyActive
+              ? 'bus'
+              : gamesOpen
+                ? 'think'
+                : isNight
+                  ? 'sleep'
+                  : biomeMoodMap[activeBiome] ?? 'idle';
+            const effectiveMood = mascotMood ?? restingMood;
+            const MOOD_LINES: Record<MascotMood, string> = {
+              idle: `${selectedDestination?.shortName ?? 'World'} · ${selectedDestination?.videos.length ?? 0} vlogs!`,
+              walk: 'Packing up… next stop!',
+              stamp: 'Stamp approved!',
+              celebrate: 'Woohoo! What a trip!',
+              bus: 'Honk honk! On the road!',
+              eat: (() => {
+                const dish = getCountryGuide(selectedDestination?.countryCode ?? '')?.mustTryDishes?.[0];
+                return dish ? `Mmm… ${dish}!` : 'Mmm… local street food!';
+              })(),
+              sleep: 'Zzz… night mode vibes!',
+              think: 'Hmm… which country is it?',
+              oops: 'Oops! Try another pin!',
+              cold: 'Brr! Where’s my jacket?',
+              beach: `${selectedDestination?.shortName ?? 'Beach'} vibes & coconut water!`,
+              desert: 'Phew! Staying hydrated out here!',
+              rainforest: 'Rainforest mood — GoPro ready!',
+              safari: 'Spotting wildlife in the wild!',
+            };
+            const displayLine =
+              mascotMsg.key > 0 && mascotMood !== null ? mascotMsg.text : MOOD_LINES[effectiveMood];
+            return (
+              <KumarMascot
+                mood={effectiveMood}
+                message={displayLine}
+                messageKey={mascotMsg.key}
+                hidden={showIntro || theaterState !== null}
+                onTap={() => {
+                  playClick();
+                  const cycle: MascotMood[] = [
+                    'celebrate',
+                    'eat',
+                    'beach',
+                    'desert',
+                    'rainforest',
+                    'safari',
+                    'cold',
+                    'think',
+                    'oops',
+                    'sleep',
+                    'stamp',
+                    'walk',
+                    'bus',
+                    'idle',
+                  ];
+                  const nextMood = cycle[mascotTapCountRef.current % cycle.length];
+                  mascotTapCountRef.current += 1;
+                  if (nextMood === 'idle') {
+                    if (mascotTimerRef.current) window.clearTimeout(mascotTimerRef.current);
+                    setMascotMood(null);
+                    sayMascot(`${selectedDestination?.shortName ?? 'World'} — tap to explore!`);
+                  } else {
+                    triggerMascot(nextMood, nextMood === 'bus' ? 4000 : 3200, MOOD_LINES[nextMood]);
+                  }
+                }}
+              />
+            );
+          })()}
           <button
             type="button"
             onClick={() => setPassportOpen(true)}

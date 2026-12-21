@@ -1,7 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Plane, Scissors } from 'lucide-react';
 import { CHANNEL_META } from '../data/expeditions';
-import { playPlaneWhoosh, playStampThud } from '../utils/sound';
+import { playBusHonk, playPlaneWhoosh, playStampThud } from '../utils/sound';
 
 interface IntroSplashProps {
   onStart: () => void;
@@ -11,6 +11,7 @@ type SplashPhase = 'idle' | 'stamping' | 'tearing' | 'exiting';
 
 export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
   const [phase, setPhase] = useState<SplashPhase>('idle');
+  const [lineIndex, setLineIndex] = useState(0);
 
   const todayLabel = useMemo(() => {
     try {
@@ -22,6 +23,41 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
       return 'TODAY';
     }
   }, []);
+
+  const busLines = useMemo(() => {
+    const hour = new Date().getHours();
+    const greeting =
+      hour < 5
+        ? 'Whoa, late-night explorer? Tap anywhere to roll!'
+        : hour < 12
+          ? 'Good morning! Grab a window seat — tap to board!'
+          : hour < 17
+            ? 'Good afternoon! Ready for an adventure? Tap anywhere!'
+            : hour < 21
+              ? 'Good evening! Hop on before the sun sets!'
+              : 'Night owl trip? Tap anywhere — lights are on!';
+    return [
+      greeting,
+      `Hey! Tap anywhere to board with us to ${CHANNEL_META.countriesFilmedCount} countries!`,
+      'Passport stamp is ready — click anywhere to enter!',
+      'Even the chicken got a roof seat. Coming or what?',
+      '67 countries, raw vlogs, zero boring tours — let’s go!',
+      'Still deciding? Click anywhere, we won’t leave without you!',
+    ];
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'idle') return;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setLineIndex((i) => (i + 1) % busLines.length);
+    }, 3600);
+    return () => window.clearInterval(timer);
+  }, [phase, busLines.length]);
 
   const handleStampAndBoard = () => {
     if (phase !== 'idle') return;
@@ -39,6 +75,9 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
 
     setPhase('stamping');
     playStampThud();
+    window.setTimeout(() => {
+      playBusHonk();
+    }, 160);
 
     window.setTimeout(() => {
       setPhase('tearing');
@@ -60,7 +99,17 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 sm:p-6 transition-all duration-300 ease-out select-none ${
+      role="button"
+      tabIndex={0}
+      onClick={handleStampAndBoard}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleStampAndBoard();
+        }
+      }}
+      aria-label="Tap anywhere to stamp boarding pass and enter world atlas"
+      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center p-4 sm:p-6 pb-36 sm:pb-48 lg:pb-52 cursor-pointer transition-all duration-300 ease-out select-none ${
         exiting
           ? 'bg-black/0 backdrop-blur-none opacity-0 pointer-events-none'
           : 'bg-black/45 backdrop-blur-md opacity-100'
@@ -82,6 +131,17 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
           60% { opacity: 1; transform: rotate(-10deg) scale(0.95); }
           100% { opacity: 0.92; transform: rotate(-10deg) scale(1); }
         }
+        @keyframes bk-route-fly {
+          0% { left: 0%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+          12% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+          88% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+          100% { left: 100%; opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+        }
+        @keyframes bk-bubble-pop {
+          0% { opacity: 0; transform: translateY(6px) scale(0.9); }
+          65% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+          100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
         .bk-ticket-in {
           animation: bk-ticket-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
@@ -91,9 +151,21 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
         .bk-seal-pop {
           animation: bk-seal-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
         }
+        .bk-route-fly {
+          animation: bk-route-fly 2.4s ease-in-out infinite;
+        }
+        .bk-bubble-pop {
+          animation: bk-bubble-pop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
         @media (prefers-reduced-motion: reduce) {
-          .bk-ticket-in, .bk-stamper-press, .bk-seal-pop {
+          .bk-ticket-in, .bk-stamper-press, .bk-seal-pop,
+          .bk-route-fly, .bk-bubble-pop {
             animation: none !important;
+          }
+          .bk-route-fly {
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 1;
           }
         }
       `}</style>
@@ -111,17 +183,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
 
       {/* Boarding Pass Container */}
       <div
-        role="button"
-        tabIndex={0}
-        onClick={handleStampAndBoard}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            handleStampAndBoard();
-          }
-        }}
-        aria-label="Stamp boarding pass and enter world atlas"
-        className={`relative w-full max-w-2xl flex flex-col sm:flex-row items-stretch cursor-pointer group transition-all duration-300 ${
+        className={`relative w-full max-w-2xl flex flex-col sm:flex-row items-stretch group transition-all duration-300 ${
           exiting ? '-translate-y-5 scale-[0.97] opacity-0' : 'bk-ticket-in'
         }`}
       >
@@ -174,12 +236,14 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
                 </span>
               </div>
 
-              <div className="flex-1 flex items-center gap-1.5 px-2">
-                <span className="h-[2px] flex-1 border-b-2 border-dashed border-light-on-surface/40" />
-                <span className="w-7 h-7 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface flex items-center justify-center shrink-0">
-                  <Plane className="w-3.5 h-3.5" />
+              <div className="relative flex-1 flex items-center mx-2 sm:mx-3 h-7 overflow-hidden">
+                <span className="w-full h-[2px] border-b-2 border-dashed border-light-on-surface/40" />
+                <span
+                  aria-hidden="true"
+                  className="bk-route-fly absolute top-1/2 w-7 h-7 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface flex items-center justify-center shadow-sm"
+                >
+                  <Plane className="w-3.5 h-3.5 rotate-45" />
                 </span>
-                <span className="h-[2px] flex-1 border-b-2 border-dashed border-light-on-surface/40" />
               </div>
 
               <div className="text-right">
@@ -337,23 +401,51 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
         </div>
       </div>
 
-      {/* Chicken Bus flush at bottom-center on all devices */}
+      {/* Chicken Bus + Comic Speech Bubble anchored bottom-center on all devices */}
       <div
         aria-hidden="true"
-        className={`pointer-events-none select-none fixed bottom-0 left-1/2 -translate-x-1/2 z-10 w-[260px] sm:w-[340px] lg:w-[400px] leading-none transition-opacity duration-300 ${
+        className={`pointer-events-none select-none fixed bottom-0 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center transition-opacity duration-300 ${
           exiting ? 'opacity-0' : 'opacity-100'
         }`}
       >
-        <img
-          src="/mascot/chicken-bus.webp"
-          alt=""
-          draggable={false}
-          style={{
-            filter:
-              'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 16px rgba(0,0,0,0.48))',
-          }}
-          className="block w-full h-auto object-contain object-bottom"
-        />
+        {/* Classic Hand-Drawn Comic Speech Bubble pointing at Kumar in the bus */}
+        <div
+          key={stamped ? 'boarding' : lineIndex}
+          className="bk-bubble-pop relative mb-1.5 sm:mb-2 max-w-[88vw] sm:max-w-[340px] px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-[20px] bg-white text-[#1c1917] border-[2.5px] border-[#1c1917] shadow-[3px_3px_0px_#1c1917] text-center"
+        >
+          <p className="font-title text-xs sm:text-[13px] font-bold leading-snug tracking-tight">
+            {stamped ? 'Honk honk! Stamp approved — let’s roll!' : busLines[lineIndex]}
+          </p>
+          {/* Comic bubble tail pointing down-center toward Kumar */}
+          <svg
+            viewBox="0 0 24 16"
+            className="absolute left-1/2 -translate-x-[35%] -bottom-[14px] w-6 h-4 overflow-visible"
+            aria-hidden="true"
+          >
+            <path
+              d="M2,-2 Q8,9 14,13 Q13,5 18,-2"
+              fill="#ffffff"
+              stroke="#1c1917"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <rect x="0" y="-5" width="22" height="5.5" fill="#ffffff" />
+          </svg>
+        </div>
+
+        <div className="w-[260px] sm:w-[330px] lg:w-[390px] leading-none">
+          <img
+            src="/mascot/chicken-bus.webp"
+            alt=""
+            draggable={false}
+            style={{
+              filter:
+                'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 10px 16px rgba(0,0,0,0.48))',
+            }}
+            className="block w-full h-auto object-contain object-bottom"
+          />
+        </div>
       </div>
     </div>
   );

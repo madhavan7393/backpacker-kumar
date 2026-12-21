@@ -9,11 +9,13 @@ import {
 interface CountryGuideCardProps {
   countryCode: string;
   countryName: string;
+  onToggleGuide?: (open: boolean) => void;
 }
 
 export const CountryGuideCard: React.FC<CountryGuideCardProps> = ({
   countryCode,
   countryName,
+  onToggleGuide,
 }) => {
   const [open, setOpen] = useState(false);
   const guide = getCountryGuide(countryCode);
@@ -24,7 +26,13 @@ export const CountryGuideCard: React.FC<CountryGuideCardProps> = ({
   return (
     <button
       type="button"
-      onClick={() => setOpen((v) => !v)}
+      onClick={() => {
+        setOpen((v) => {
+          const next = !v;
+          onToggleGuide?.(next);
+          return next;
+        });
+      }}
       aria-expanded={open}
       className="w-full text-left rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container-high border-2 border-light-on-surface sticker-shadow-sm overflow-hidden shrink-0 cursor-pointer hover:bg-amber-50/50 dark:hover:bg-dark-surface-container-highest transition-colors duration-150"
     >

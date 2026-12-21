@@ -10,6 +10,7 @@ interface PlaylistDrawerProps {
   isTouring?: boolean;
   onSelectDestination?: (id: string) => void;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
+  onToggleGuide?: (open: boolean) => void;
   onClose: () => void;
 }
 
@@ -19,6 +20,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
   isTouring = false,
   onSelectDestination,
   onOpenEpisode,
+  onToggleGuide,
   onClose,
 }) => {
   const [sortBy, setSortBy] = useState<'series' | 'recent'>('series');
@@ -114,6 +116,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
       <CountryGuideCard
         countryCode={destination.countryCode}
         countryName={destination.shortName}
+        onToggleGuide={onToggleGuide}
       />
 
       <div className="flex-1 overflow-y-auto atlas-scroll flex flex-col gap-2.5 pr-1">
@@ -203,6 +206,7 @@ export const PlaylistDrawer: React.FC<PlaylistDrawerProps> = ({
 interface MobilePlaylistRailProps {
   destination: DestinationSeries;
   onOpenEpisode: (dest: DestinationSeries, episodeIndex: number) => void;
+  onToggleGuide?: (open: boolean) => void;
   onClose: () => void;
   onExpandedChange?: (expanded: boolean) => void;
 }
@@ -210,6 +214,7 @@ interface MobilePlaylistRailProps {
 export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
   destination,
   onOpenEpisode,
+  onToggleGuide,
   onClose,
   onExpandedChange,
 }) => {
@@ -373,6 +378,7 @@ export const MobilePlaylistRail: React.FC<MobilePlaylistRailProps> = ({
       <CountryGuideCard
         countryCode={destination.countryCode}
         countryName={destination.shortName}
+        onToggleGuide={onToggleGuide}
       />
 
       <div

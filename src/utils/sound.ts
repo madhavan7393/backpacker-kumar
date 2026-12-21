@@ -30,6 +30,43 @@ export function setSoundMuted(next: boolean): void {
   }
 }
 
+/** Playful double cartoon bus honk ("beep-beep!") — muted automatically via getCtx() */
+export function playBusHonk(): void {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [0, 0.16].forEach((offset) => {
+    const start = now + offset;
+    const stop = start + 0.11;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(311.13, start); // D#4
+    osc2.frequency.setValueAtTime(392.0, start); // G4 (warm dual-tone horn)
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1100, start);
+
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(0.09, start + 0.015);
+    gain.gain.setValueAtTime(0.08, stop - 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.001, stop);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain).connect(ctx.destination);
+
+    osc1.start(start);
+    osc2.start(start);
+    osc1.stop(stop + 0.01);
+    osc2.stop(stop + 0.01);
+  });
+}
+
 /** Soft UI bubble tap for tabs, filters, and buttons */
 export function playClick(): void {
   const ctx = getCtx();
