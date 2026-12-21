@@ -439,9 +439,6 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
             src="/mascot/chicken-bus.webp"
             alt=""
             draggable={false}
-            style={{
-              filter: 'drop-shadow(0 10px 16px rgba(0,0,0,0.42))',
-            }}
             className="block w-full h-auto object-contain object-bottom"
           />
         </div>
