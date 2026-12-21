@@ -434,7 +434,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
           </svg>
         </div>
 
-        <div className="w-[260px] sm:w-[330px] lg:w-[390px] leading-none">
+        <div className="w-[260px] sm:w-[330px] lg:w-[390px] -mb-[15px] sm:-mb-[19px] lg:-mb-[22px] leading-none">
           <img
             src="/mascot/chicken-bus.webp"
             alt=""
