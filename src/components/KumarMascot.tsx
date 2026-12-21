@@ -56,7 +56,7 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
 
   return (
     <div
-      className="pointer-events-none select-none absolute bottom-full left-1 sm:left-3 -mb-3 sm:-mb-4 z-40 flex items-end"
+      className="pointer-events-none select-none absolute bottom-full right-1 sm:right-3 lg:left-3 lg:right-auto -mb-3 sm:-mb-4 z-40 flex items-end"
       aria-hidden={false}
     >
       <div className="flex items-end">
