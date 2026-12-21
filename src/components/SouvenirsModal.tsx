@@ -110,6 +110,24 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
   const [bannerImg, setBannerImg] = useState<HTMLImageElement | null>(null);
   const [userAvatarImg, setUserAvatarImg] = useState<HTMLImageElement | null>(null);
+  const [showCameraSnap, setShowCameraSnap] = useState(false);
+  const cameraSnapTimerRef = useRef<number | null>(null);
+
+  const handleSouvenirFeedback = (label: string) => {
+    const lower = label.toLowerCase();
+    if (!lower.startsWith('could not') && !lower.includes('failed')) {
+      setShowCameraSnap(true);
+      if (cameraSnapTimerRef.current) window.clearTimeout(cameraSnapTimerRef.current);
+      cameraSnapTimerRef.current = window.setTimeout(() => setShowCameraSnap(false), 1800);
+    }
+    onDownloaded(label);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (cameraSnapTimerRef.current) window.clearTimeout(cameraSnapTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -728,7 +746,7 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
       }}
     >
       <div
-        className={`animate-sheet-up w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
+        className={`relative animate-sheet-up w-full ${tab === 'pass' ? 'sm:max-w-4xl' : 'sm:max-w-3xl'
           } max-h-[94dvh] sm:h-auto sm:max-h-[90dvh] rounded-t-2xl sm:rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface border-t-2 border-x-2 sm:border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-6 flex flex-col gap-3 sm:gap-4 overflow-hidden`}
       >
         <header className="flex items-center justify-between gap-3 shrink-0">
@@ -1303,11 +1321,29 @@ export const SouvenirsModal: React.FC<SouvenirsModalProps> = ({
                     : `Got my @BackpackerKumar ${passFormat === 'id' ? 'Traveler Passport' : 'VIP Season Pass'
                     } (${makePassportCode(explorerName.trim() || 'Traveler', sinceSeason)})! Fan since S${sinceSeason}, dreaming of ${activeDest.shortName}. Claim yours at https://backpackerkumar.vercel.app #BackpackerPassport`
                 }
-                onFeedback={onDownloaded}
+                onFeedback={handleSouvenirFeedback}
               />
             </motion.div>
           )}
         </div>
+
+        {/* Celebratory Camera Snap overlay on postcard/pass save */}
+        {showCameraSnap && !prefersReducedMotion && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.5, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+            className="pointer-events-none absolute right-4 bottom-4 sm:right-6 sm:bottom-6 z-40 w-32 h-32 sm:w-44 sm:h-44"
+          >
+            <img
+              src="/mascot/camera-snap.webp"
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-contain drop-shadow-[0_8px_14px_rgba(0,0,0,0.45)]"
+            />
+          </motion.div>
+        )}
 
         {/* Pinned Mobile Bottom CTA on Step 1 */}
         {step === 'customize' && (

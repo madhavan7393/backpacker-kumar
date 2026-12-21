@@ -70,17 +70,25 @@ export const PassportModal: React.FC<PassportModalProps> = ({
           </div>
         </div>
         <header className="shrink-0 flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span className="font-label text-[11px] font-semibold text-light-tertiary dark:text-dark-tertiary uppercase tracking-wide">
-              World Passport
-            </span>
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <h2 id="passport-title" className="font-headline text-2xl sm:text-3xl tabular-nums whitespace-nowrap">
-                {countriesFilmedCount} / 197
-              </h2>
-              <span className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
-                countries ({progressPct}%)
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <img
+              src="/mascot/passport-stamp.webp"
+              alt=""
+              aria-hidden="true"
+              className="w-24 h-24 sm:w-28 sm:h-28 object-contain shrink-0 -my-3 drop-shadow-[0_6px_10px_rgba(0,0,0,0.38)]"
+            />
+            <div className="min-w-0">
+              <span className="font-label text-[11px] font-semibold text-light-tertiary dark:text-dark-tertiary uppercase tracking-wide">
+                World Passport
               </span>
+              <div className="flex items-baseline gap-2 flex-wrap">
+                <h2 id="passport-title" className="font-headline text-2xl sm:text-3xl tabular-nums whitespace-nowrap">
+                  {countriesFilmedCount} / 197
+                </h2>
+                <span className="font-body text-xs sm:text-sm text-light-on-surface-variant dark:text-dark-on-surface-variant whitespace-nowrap">
+                  countries ({progressPct}%)
+                </span>
+              </div>
             </div>
           </div>
 

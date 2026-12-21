@@ -45,6 +45,7 @@ import { GamesOverlay, type GameMode } from './components/GamesOverlay';
 import { VideoTheaterModal } from './components/VideoTheaterModal';
 import { PassportModal } from './components/PassportModal';
 import { GlobeFilterBar, type VisaFilter } from './components/GlobeFilterBar';
+import { KumarMascot, type MascotMood } from './components/KumarMascot';
 import { SouvenirsModal } from './components/SouvenirsModal';
 import { SeasonsTimelineView } from './components/SeasonsTimelineView';
 import { ContinentExplorerView } from './components/ContinentExplorerView';
@@ -60,6 +61,7 @@ export function App() {
     const order: Record<AtlasView, number> = { globe: 0, timeline: 1, continents: 2 };
     setViewDir(order[next] >= order[activeView] ? 1 : -1);
     setActiveView(next);
+    triggerMascot('walk', 1800);
   };
   const [selectedId, setSelectedId] = useState<string>(DESTINATIONS[0]?.id ?? '');
   const [drawerOpen, setDrawerOpen] = useState<boolean>(true);
@@ -119,6 +121,26 @@ export function App() {
   const stampTimerRef = useRef<number | null>(null);
   const swipeStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
 
+  // Interactive Backpacker Kumar Mascot State
+  const [mascotMood, setMascotMood] = useState<MascotMood>('idle');
+  const mascotTimerRef = useRef<number | null>(null);
+  const mascotTapCountRef = useRef(0);
+
+  const triggerMascot = (nextMood: MascotMood, durationMs = 2400) => {
+    if (mascotTimerRef.current) window.clearTimeout(mascotTimerRef.current);
+    setMascotMood(nextMood);
+    mascotTimerRef.current = window.setTimeout(() => {
+      setMascotMood('idle');
+      mascotTimerRef.current = null;
+    }, durationMs);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (mascotTimerRef.current) window.clearTimeout(mascotTimerRef.current);
+    };
+  }, []);
+
   const handleViewTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     if (activeView === 'globe' || e.touches.length !== 1) {
       swipeStartRef.current = null;
@@ -155,6 +177,7 @@ export function App() {
     if (stampTimerRef.current) window.clearTimeout(stampTimerRef.current);
     setStampEvent({ id: Date.now(), title, subtitle });
     stampTimerRef.current = window.setTimeout(() => setStampEvent(null), 2200);
+    triggerMascot('stamp', 2200);
   };
 
   // Games State (Mystery Quiz, Views Battle, 30s Pin Hunt)
@@ -230,6 +253,7 @@ export function App() {
               setFlyActive(false);
               setSelectedId(chronologicalStops[chronologicalStops.length - 1].id);
               triggerStamp('World Tour Complete!', 'Seasons 1 to 17 Flown');
+              triggerMascot('celebrate', 2800);
               return 0;
             }
             setSelectedId(chronologicalStops[nextIdx].id);
@@ -309,6 +333,7 @@ export function App() {
         setQuizStatus('won');
         setSelectedId(quizTarget.id);
         triggerStamp(`Stamped · ${quizTarget.shortName}!`, `${quizTarget.seasonLabel} Match`);
+        triggerMascot('celebrate', 2600);
       } else {
         playWrong();
         setQuizStatus('wrong');
@@ -325,6 +350,7 @@ export function App() {
         setHuntHits(nextHits);
         setSelectedId(huntTarget.id);
         triggerStamp(`Hit #${nextHits}!`, huntTarget.shortName);
+        triggerMascot('celebrate', 2000);
         setHuntTarget(pickRandomDest());
       } else {
         playWrong();
@@ -351,6 +377,7 @@ export function App() {
         setSelectedId(pick.id);
         setDrawerOpen(true);
         triggerStamp(`Landed in ${pick.shortName}!`, `${pick.seasonLabel} · ${pick.videos.length} Vlogs`);
+        triggerMascot('celebrate', 2400);
       }
     }, 550);
   };
@@ -738,7 +765,23 @@ export function App() {
       {/* Left-Aligned Bottom Floating Dock (z-30 always above globe; hidden in Seasons/Continents and when mobile playlist is full-screen) */}
       {activeView === 'globe' && (
       <footer className={`pointer-events-none shrink-0 relative z-30 px-3 sm:px-6 pb-2.5 pt-1 justify-center lg:justify-start ${mobilePlaylistExpanded ? 'hidden lg:flex' : 'flex'}`}>
-        <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-2xl lg:rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
+        <div className="pointer-events-auto relative inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface rounded-2xl lg:rounded-full px-2.5 sm:px-4 py-1.5 sticker-shadow-lg">
+          <KumarMascot
+            mood={flyActive ? 'bus' : mascotMood}
+            hidden={showIntro || theaterState !== null}
+            onTap={() => {
+              playClick();
+              const cycle: MascotMood[] = ['celebrate', 'stamp', 'walk', 'bus', 'idle'];
+              const nextMood = cycle[mascotTapCountRef.current % cycle.length];
+              mascotTapCountRef.current += 1;
+              if (nextMood === 'idle') {
+                if (mascotTimerRef.current) window.clearTimeout(mascotTimerRef.current);
+                setMascotMood('idle');
+              } else {
+                triggerMascot(nextMood, nextMood === 'bus' ? 4000 : 3200);
+              }
+            }}
+          />
           <button
             type="button"
             onClick={() => setPassportOpen(true)}
