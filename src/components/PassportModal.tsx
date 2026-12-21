@@ -75,7 +75,7 @@ export const PassportModal: React.FC<PassportModalProps> = ({
               src="/mascot/passport-stamp.webp"
               alt=""
               aria-hidden="true"
-              className="w-24 h-24 sm:w-28 sm:h-28 object-contain shrink-0 -my-3 drop-shadow-[0_6px_10px_rgba(0,0,0,0.38)]"
+              className="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 -my-1 drop-shadow-[0_4px_6px_rgba(0,0,0,0.28)]"
             />
             <div className="min-w-0">
               <span className="font-label text-[11px] font-semibold text-light-tertiary dark:text-dark-tertiary uppercase tracking-wide">
