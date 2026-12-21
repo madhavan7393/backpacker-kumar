@@ -336,6 +336,21 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ onStart }) => {
           </div>
         </div>
       </div>
+
+      {/* Chicken Bus flush at bottom-center on all devices */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none select-none fixed bottom-0 left-1/2 -translate-x-1/2 z-10 w-[260px] sm:w-[340px] lg:w-[400px] leading-none transition-opacity duration-300 ${
+          exiting ? 'opacity-0' : 'opacity-100'
+        }`}
+      >
+        <img
+          src="/mascot/chicken-bus.webp"
+          alt=""
+          draggable={false}
+          className="block w-full h-auto object-contain object-bottom drop-shadow-[0_10px_16px_rgba(0,0,0,0.45)]"
+        />
+      </div>
     </div>
   );
 };

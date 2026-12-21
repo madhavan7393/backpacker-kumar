@@ -91,7 +91,11 @@ export const KumarMascot: React.FC<KumarMascotProps> = ({
             alt={isBus ? 'Backpacker Kumar vlogging from a Central American chicken bus' : 'Backpacker Kumar animated mascot'}
             draggable={false}
             decoding="async"
-            className={`w-full h-full object-contain object-bottom drop-shadow-[0_6px_10px_rgba(0,0,0,0.42)] drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)] origin-bottom ${
+            style={{
+              filter:
+                'drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 8px 14px rgba(0,0,0,0.48))',
+            }}
+            className={`w-full h-full object-contain object-bottom origin-bottom ${
               isCelebrating ? 'scale-[1.20]' : ''
             }`}
           />
