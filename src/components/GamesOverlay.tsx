@@ -10,13 +10,15 @@ import {
   Play,
   Share2,
   SkipForward,
+  Target,
   Timer,
   X,
 } from 'lucide-react';
 import type { DestinationSeries, VlogEpisode } from '../types/atlas';
 import { getCountryGuide } from '../data/country-guides';
+import { STAMP_HUNT_QUESTS } from '../data/stampHunts';
 
-export type GameMode = 'daily' | 'quiz' | 'higher-lower' | 'pin-hunt';
+export type GameMode = 'daily' | 'quiz' | 'higher-lower' | 'pin-hunt' | 'stamp-hunt';
 
 const DAILY_STORAGE_KEY = 'bpk_daily_challenge_v2';
 const DAILY_QUESTION_COUNT = 3;
@@ -88,6 +90,11 @@ interface GamesOverlayProps {
   onHuntRestart: () => void;
   onStamp: (title: string, subtitle: string) => void;
   onClose: () => void;
+  activeHuntIndex?: number;
+  huntFoundIds?: string[];
+  unlockedHuntIds?: string[];
+  onSelectHunt?: (index: number) => void;
+  onStartHunt?: () => void;
 }
 
 function parseViewsCount(viewsStr: string): number {
@@ -135,6 +142,11 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
   onHuntRestart,
   onStamp,
   onClose,
+  activeHuntIndex = 0,
+  huntFoundIds = [],
+  unlockedHuntIds = [],
+  onSelectHunt,
+  onStartHunt,
 }) => {
   // 4 options for Quiz (deterministic per target + round)
   const quizOptions = useMemo(() => {
@@ -383,6 +395,7 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
               { id: 'quiz', label: 'Mystery Quiz', icon: HelpCircle },
               { id: 'higher-lower', label: 'Views Battle', icon: Flame },
               { id: 'pin-hunt', label: '30s Pin Hunt', icon: Timer },
+              { id: 'stamp-hunt', label: 'Stamp Hunt', icon: Target },
             ] as const
           ).map(({ id, label, icon: Icon }) => (
             <button
@@ -780,6 +793,66 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
           )}
         </div>
       )}
+
+      {/* GAME 4: Stamp Hunt (Map Quests) */}
+      {mode === 'stamp-hunt' && (() => {
+        const idx = activeHuntIndex;
+        const quest = STAMP_HUNT_QUESTS[idx] ?? STAMP_HUNT_QUESTS[0];
+        const found = huntFoundIds;
+        const unlocked = new Set(unlockedHuntIds);
+        return (
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-lg leading-none" aria-hidden="true">{quest.emoji}</span>
+                <div className="min-w-0">
+                  <p className="font-label text-xs font-bold leading-tight truncate">{quest.title}</p>
+                  <p className="font-body text-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {quest.prompt}
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full border-2 border-light-on-surface bg-sand-gold px-2.5 py-0.5 font-mono text-xs font-bold text-on-sand-gold tabular-nums">
+                {found.length}/{quest.goal}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {STAMP_HUNT_QUESTS.map((q, i) => {
+                const isActive = i === idx;
+                const isDone = unlocked.has(q.id);
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => onSelectHunt?.(i)}
+                    className={`inline-flex items-center gap-1 rounded-full border-2 border-light-on-surface px-2.5 py-1 font-label text-[11px] font-bold cursor-pointer ${
+                      isActive
+                        ? 'bg-sand-gold text-on-sand-gold sticker-shadow-sm'
+                        : isDone
+                          ? 'bg-light-tertiary-container text-white'
+                          : 'bg-light-surface-container-low dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface'
+                    }`}
+                  >
+                    <span aria-hidden="true">{q.emoji}</span>
+                    <span>{q.title}</span>
+                    {isDone && <Check className="h-3 w-3" aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            {onStartHunt && (
+              <button
+                type="button"
+                onClick={onStartHunt}
+                className="interactive-lift inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-full border-2 border-light-on-surface bg-sand-gold px-4 py-1.5 font-label text-xs font-bold text-on-sand-gold sticker-shadow-sm cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
+                <span>Start Hunt on Globe</span>
+              </button>
+            )}
+          </div>
+        );
+      })()}
     </aside>
   );
 };

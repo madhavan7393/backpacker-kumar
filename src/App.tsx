@@ -49,6 +49,13 @@ import { GlobeFilterBar, type VisaFilter } from './components/GlobeFilterBar';
 import { KumarMascot, type MascotMood } from './components/KumarMascot';
 import { SouvenirsModal } from './components/SouvenirsModal';
 import { SeasonsTimelineView } from './components/SeasonsTimelineView';
+import {
+  STAMP_HUNT_QUESTS,
+  loadUnlockedHuntIds,
+  loadVisitedIds,
+  saveUnlockedHuntIds,
+  saveVisitedIds,
+} from './data/stampHunts';
 import { ContinentExplorerView } from './components/ContinentExplorerView';
 
 const STORAGE_THEME_KEY = 'bpk_tiki_night_v1';
@@ -306,11 +313,34 @@ export function App() {
   const [flySpeed, setFlySpeed] = useState<1 | 2>(1);
   const [flyIndex, setFlyIndex] = useState(0);
   const [flyProgress, setFlyProgress] = useState(0);
+  const [flySeasonFilter, setFlySeasonFilter] = useState<number | null>(null);
+
+  const activeTourStops = useMemo(
+    () =>
+      flySeasonFilter === null
+        ? chronologicalStops
+        : chronologicalStops.filter((d) => d.seasonNumber === flySeasonFilter),
+    [chronologicalStops, flySeasonFilter]
+  );
 
   // Spin Roulette trigger
   const [spinTrigger, setSpinTrigger] = useState(0);
 
+  // Playable Stamp Hunt mini-game state
+  const [activeHuntIndex, setActiveHuntIndex] = useState<number>(0);
+  const [huntFoundIds, setHuntFoundIds] = useState<string[]>([]);
+  const [unlockedHuntIds, setUnlockedHuntIds] = useState<string[]>(() => loadUnlockedHuntIds());
+  const [isHunting, setIsHunting] = useState(false);
+  const activeHunt = isHunting ? STAMP_HUNT_QUESTS[activeHuntIndex] ?? STAMP_HUNT_QUESTS[0] : null;
+
   const prevIsNightRef = useRef(isNight);
+  useEffect(() => {
+    if (!selectedId) return;
+    const prev = loadVisitedIds();
+    if (!prev.includes(selectedId)) {
+      saveVisitedIds([...prev, selectedId]);
+    }
+  }, [selectedId]);
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isNight);
     try {
@@ -341,7 +371,7 @@ export function App() {
 
   // Fly Route animation loop
   useEffect(() => {
-    if (!flyActive || flyPaused || chronologicalStops.length < 2) return;
+    if (!flyActive || flyPaused || activeTourStops.length < 2) return;
     let rafId = 0;
     let lastTime = performance.now();
 
@@ -353,14 +383,19 @@ export function App() {
         if (next >= 1) {
           setFlyIndex((idx) => {
             const nextIdx = idx + 1;
-            if (nextIdx >= chronologicalStops.length - 1) {
+            if (nextIdx >= activeTourStops.length - 1) {
               setFlyActive(false);
-              setSelectedId(chronologicalStops[chronologicalStops.length - 1].id);
-              triggerStamp('World Tour Complete!', 'Seasons 1 to 17 Flown');
+              setSelectedId(activeTourStops[activeTourStops.length - 1].id);
+              triggerStamp(
+                flySeasonFilter !== null ? `Season ${flySeasonFilter} Complete!` : 'World Tour Complete!',
+                flySeasonFilter !== null
+                  ? `${activeTourStops.length} stops flown`
+                  : 'Seasons 1 to 17 Flown'
+              );
               triggerMascot('celebrate', 2800);
               return 0;
             }
-            setSelectedId(chronologicalStops[nextIdx].id);
+            setSelectedId(activeTourStops[nextIdx].id);
             return nextIdx;
           });
           return 0;
@@ -372,7 +407,7 @@ export function App() {
 
     rafId = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafId);
-  }, [flyActive, flyPaused, flySpeed, chronologicalStops]);
+  }, [flyActive, flyPaused, flySpeed, activeTourStops, flySeasonFilter]);
 
   const visibleDestinations = useMemo(
     () =>
@@ -478,6 +513,43 @@ export function App() {
       return;
     }
 
+    // Handle active Stamp Hunt quest tap
+    if (activeHunt) {
+      if (huntFoundIds.includes(clicked.id)) {
+        triggerMascot('think', 1800, `Already stamped ${clicked.shortName}!`);
+        setSelectedId(clicked.id);
+        setDrawerOpen(true);
+        return;
+      }
+      if (activeHunt.matches(clicked)) {
+        playCorrect();
+        const nextFound = [...huntFoundIds, clicked.id];
+        setHuntFoundIds(nextFound);
+        setSelectedId(clicked.id);
+        setDrawerOpen(true);
+        if (nextFound.length >= activeHunt.goal) {
+          if (!unlockedHuntIds.includes(activeHunt.id)) {
+            const nextUnlocked = [...unlockedHuntIds, activeHunt.id];
+            setUnlockedHuntIds(nextUnlocked);
+            saveUnlockedHuntIds(nextUnlocked);
+          }
+          triggerStamp(`${activeHunt.emoji} ${activeHunt.title} Unlocked!`, `${activeHunt.goal}/${activeHunt.goal} stamped`);
+          setHuntFoundIds([]);
+          const nextIdx = (activeHuntIndex + 1) % STAMP_HUNT_QUESTS.length;
+          const nextQuest = STAMP_HUNT_QUESTS[nextIdx];
+          setActiveHuntIndex(nextIdx);
+          triggerMascot('celebrate', 2800, `${activeHunt.title} done! Next: ${nextQuest.title}`);
+        } else {
+          triggerStamp(`${activeHunt.emoji} ${nextFound.length}/${activeHunt.goal}!`, clicked.shortName);
+          triggerMascot('celebrate', 2000, `Nice! ${clicked.shortName} counts!`);
+        }
+      } else {
+        playWrong();
+        triggerMascot('oops', 2400, `Not ${clicked.shortName} — ${activeHunt.hint}`);
+      }
+      return;
+    }
+
     playPinChime();
     setSelectedId(id);
     setDrawerOpen(true);
@@ -512,6 +584,7 @@ export function App() {
       return;
     }
     playBusHonk();
+    setFlySeasonFilter(null);
     if (chronologicalStops[0]) {
       setSelectedId(chronologicalStops[0].id);
     }
@@ -523,10 +596,10 @@ export function App() {
   };
 
   const currentFlightLeg =
-    flyActive && chronologicalStops.length > 1
+    flyActive && activeTourStops.length > 1
       ? {
-          from: chronologicalStops[flyIndex],
-          to: chronologicalStops[Math.min(chronologicalStops.length - 1, flyIndex + 1)],
+          from: activeTourStops[flyIndex],
+          to: activeTourStops[Math.min(activeTourStops.length - 1, flyIndex + 1)],
           progress: flyProgress,
         }
       : null;
@@ -540,6 +613,33 @@ export function App() {
         isNight={isNight}
       />
       <StampConfettiOverlay event={stampEvent} />
+
+      {/* Compact Active Stamp Hunt Return Pill (bottom, only while hunting) */}
+      {isHunting && activeHunt && activeView === 'globe' && !gamesOpen && (
+        <div className="pointer-events-none fixed bottom-[126px] sm:bottom-[92px] left-1/2 -translate-x-1/2 z-40 px-3">
+          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border-2 border-light-on-surface bg-sand-gold px-3.5 py-1.5 text-on-sand-gold sticker-shadow">
+            <span className="text-base leading-none" aria-hidden="true">{activeHunt.emoji}</span>
+            <span className="font-label text-xs font-bold whitespace-nowrap">
+              {activeHunt.title}
+            </span>
+            <span className="rounded-full bg-white px-2 py-0.5 font-mono text-xs font-bold text-light-on-surface tabular-nums border border-light-on-surface">
+              {huntFoundIds.length}/{activeHunt.goal}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsHunting(false);
+                setGameMode('stamp-hunt');
+                setGamesOpen(true);
+              }}
+              aria-label="Back to Games"
+              className="ml-0.5 rounded-full bg-light-surface-container-lowest px-2.5 py-0.5 font-label text-[11px] font-bold text-light-on-surface border border-light-on-surface cursor-pointer whitespace-nowrap"
+            >
+              ← Games
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Root-Level Full-Viewport Globe (z-10, always behind all z-30 UI bars & drawers!) */}
       {activeView === 'globe' && selectedDestination && (
@@ -787,6 +887,20 @@ export function App() {
                     onHuntRestart={startHuntGame}
                     onStamp={triggerStamp}
                     onClose={() => setGamesOpen(false)}
+                    activeHuntIndex={activeHuntIndex}
+                    huntFoundIds={huntFoundIds}
+                    unlockedHuntIds={unlockedHuntIds}
+                    onSelectHunt={(i) => {
+                      setActiveHuntIndex(i);
+                      setHuntFoundIds([]);
+                    }}
+                    onStartHunt={() => {
+                      setHuntFoundIds([]);
+                      setDrawerOpen(false);
+                      setGamesOpen(false);
+                      setIsHunting(true);
+                      triggerMascot('think', 2200, STAMP_HUNT_QUESTS[activeHuntIndex]?.prompt ?? 'Spin and hunt!');
+                    }}
                   />
                 )}
               </div>
@@ -856,6 +970,20 @@ export function App() {
                 setActiveContinent('all');
                 setActiveVibe('all');
                 setActiveView('globe');
+              }}
+              onReplaySeason={(seasonNum) => {
+                const seasonStops = chronologicalStops.filter((d) => d.seasonNumber === seasonNum);
+                if (seasonStops.length < 2) return;
+                setActiveContinent('all');
+                setActiveVibe('all');
+                setFlySeasonFilter(seasonNum);
+                setSelectedId(seasonStops[0].id);
+                setFlyIndex(0);
+                setFlyProgress(0);
+                setFlyPaused(false);
+                setDrawerOpen(true);
+                setActiveView('globe');
+                setFlyActive(true);
               }}
               onOpenEpisode={(dest, index) => setTheaterState({ dest, index })}
               onSeriesOpenChange={(open, destId) => {

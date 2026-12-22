@@ -177,7 +177,20 @@ typography:
 
 ## Layout & Spacing
 
-The desktop experience uses a **Full-Viewport Interactive Stage** (`min-h-screen`) with floating HUD islands anchored around the central interactive globe—left for tour stats and explorer XP, right for the destination video playlist drawer, top for gamified navigation, and bottom for the quick-switch dock. A strict `8px` spacing scale keeps floating cards and sticker badges aligned.
+### Desktop (`lg+`, `>= 1024px`)
+Uses a **Full-Viewport Interactive Stage** (`h-[100dvh]`) with floating HUD islands anchored around the central interactive globe:
+- **Center / Hero:** Interactive globe (`InteractiveGlobe.tsx`), idle-paused when `document.hidden` is true or animations have settled.
+- **Right Side:** Destination video playlist drawer (`PlaylistDrawer.tsx`) with fixed max height and clean internal scrolling.
+- **Bottom Dock:** **Left-aligned** (not centered) so it stays visually clear of the right-side playlist drawer, with `KumarMascot` perched above the dock.
+- **Top:** Compact navigation & filter bar (`GlobeFilterBar.tsx`).
+
+### Mobile (`< 1024px`)
+Uses a single-column **Dynamic Full-Viewport Canvas** (`h-[100dvh]`, never `vh`) so shifting iOS Safari / Android Chrome toolbars never clip controls:
+- **Header:** Compact single-row mobile header (`MobileHeader.tsx`).
+- **Playlists, Filters & Episodes:** Open as **bottom sheets** (`h-[82dvh]` / `max-h-[94dvh]`) anchored to the bottom edge — never desktop sidebars or clipped popovers.
+- **Overlay Scrims:** Use a flat darker scrim (`bg-black/60`–`70`) on mobile above the live canvas to avoid GPU throttling. Reserve `backdrop-blur` for `sm:`/desktop only.
+
+A strict `8px` spacing scale keeps floating cards and sticker badges aligned.
 
 ```yaml
 spacing:
@@ -189,6 +202,11 @@ spacing:
   section: 48px
   page-margin: 24px
 ```
+
+## Component & Asset Rules
+- **Buttons & Inputs:** Crisp `2px` ink borders + hard sticker shadows (`sticker-shadow-sm` / `sticker-shadow`); minimum `40px` tap target on mobile; `>= 16px` font size on inputs to prevent iOS auto-zoom.
+- **Modals & Bottom Sheets:** `PassportModal`, `VideoTheaterModal`, `SouvenirsModal`, and `PlaylistDrawer` use rounded top sheets on mobile (`rounded-t-2xl`) and centered bordered cards on desktop (`sm:rounded-xl sm:border-2`).
+- **Mascot Stickers (`public/mascot/*.webp`):** Bake the rounded white die-cut outline and soft drop shadow directly into the WebP frames (never stack CSS `drop-shadow()` filters on animated WebPs). After rebaking sprites with transparent shadow padding, adjust bottom margin (e.g., `IntroSplash.tsx` chicken bus) so tires/feet sit flush with the bottom edge.
 
 ## Elevation & Depth
 

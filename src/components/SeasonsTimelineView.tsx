@@ -6,6 +6,7 @@ import { SeriesEpisodesView } from './SeriesEpisodesView';
 interface SeasonsTimelineViewProps {
   destinations: DestinationSeries[];
   onJumpToGlobe: (destId: string) => void;
+  onReplaySeason?: (seasonNum: number) => void;
   onOpenEpisode: (dest: DestinationSeries, epIndex: number) => void;
   onSeriesOpenChange?: (open: boolean, destId?: string) => void;
 }
@@ -13,6 +14,7 @@ interface SeasonsTimelineViewProps {
 export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
   destinations,
   onJumpToGlobe,
+  onReplaySeason,
   onOpenEpisode,
   onSeriesOpenChange,
 }) => {
@@ -187,11 +189,24 @@ export const SeasonsTimelineView: React.FC<SeasonsTimelineViewProps> = ({
       <div className="flex-1 min-h-0 overflow-y-auto atlas-scroll pr-1 pb-4 flex flex-col gap-5">
         {filteredGroups.map(([seasonNum, items]) => (
           <section key={seasonNum} className="flex flex-col gap-2.5">
-            <div className="inline-flex items-center gap-2 self-start px-3.5 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm">
-              <span className="font-headline text-lg">{labelForSeason(seasonNum)}</span>
-              <span className="font-label text-xs font-semibold">
-                · {items.length} {items.length === 1 ? 'Playlist' : 'Playlists'}
-              </span>
+            <div className="flex flex-wrap items-center gap-2 self-start">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-sand-gold text-on-sand-gold border-2 border-light-on-surface sticker-shadow-sm">
+                <span className="font-headline text-lg">{labelForSeason(seasonNum)}</span>
+                <span className="font-label text-xs font-semibold">
+                  · {items.length} {items.length === 1 ? 'Playlist' : 'Playlists'}
+                </span>
+              </div>
+              {onReplaySeason && items.length >= 2 && (
+                <button
+                  type="button"
+                  onClick={() => onReplaySeason(seasonNum)}
+                  aria-label={`Start ${labelForSeason(seasonNum)} flight tour on the globe`}
+                  className="interactive-lift inline-flex min-h-[36px] items-center gap-1.5 rounded-full border-2 border-light-on-surface bg-light-surface-container-lowest dark:bg-dark-surface-container-low px-3 py-1 font-label text-xs font-bold text-light-on-surface dark:text-dark-on-surface sticker-shadow-sm cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sand-gold"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current shrink-0" aria-hidden="true" />
+                  <span>Flight Tour</span>
+                </button>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
