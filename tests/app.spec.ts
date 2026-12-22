@@ -1,5 +1,5 @@
-
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Backpacker Kumar — Core Flows', () => {
   test('loads globe view cleanly without page errors', async ({ page }) => {
@@ -9,6 +9,19 @@ test.describe('Backpacker Kumar — Core Flows', () => {
     await page.goto('/');
     await expect(page.locator('canvas').first()).toBeVisible({ timeout: 15_000 });
     expect(errors).toEqual([]);
+  });
+
+  test('passes automated accessibility checks (axe-core)', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 15_000 });
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa'])
+      .analyze();
+
+    expect(
+      results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')
+    ).toEqual([]);
   });
 
   test('Games -> Stamp Hunt -> Start Hunt closes popup and shows return pill', async ({ page }) => {
