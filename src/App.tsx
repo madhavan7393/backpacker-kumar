@@ -16,6 +16,7 @@ import {
   Sun,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import {
   isSoundMuted,
@@ -617,14 +618,7 @@ export function App() {
       {/* Compact Active Stamp Hunt Return Pill (bottom, only while hunting) */}
       {isHunting && activeHunt && activeView === 'globe' && !gamesOpen && (
         <div className="pointer-events-none fixed bottom-[126px] sm:bottom-[92px] left-1/2 -translate-x-1/2 z-40 px-3">
-          <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border-2 border-light-on-surface bg-sand-gold px-3.5 py-1.5 text-on-sand-gold sticker-shadow">
-            <span className="text-base leading-none" aria-hidden="true">{activeHunt.emoji}</span>
-            <span className="font-label text-xs font-bold whitespace-nowrap">
-              {activeHunt.title}
-            </span>
-            <span className="rounded-full bg-white px-2 py-0.5 font-mono text-xs font-bold text-light-on-surface tabular-nums border border-light-on-surface">
-              {huntFoundIds.length}/{activeHunt.goal}
-            </span>
+          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-light-on-surface bg-sand-gold pl-3.5 pr-1.5 py-1 text-on-sand-gold sticker-shadow">
             <button
               type="button"
               onClick={() => {
@@ -632,10 +626,27 @@ export function App() {
                 setGameMode('stamp-hunt');
                 setGamesOpen(true);
               }}
-              aria-label="Back to Games"
-              className="ml-0.5 rounded-full bg-light-surface-container-lowest px-2.5 py-0.5 font-label text-[11px] font-bold text-light-on-surface border border-light-on-surface cursor-pointer whitespace-nowrap"
+              aria-label={`Open Games menu (${activeHunt.title} ${huntFoundIds.length} of ${activeHunt.goal})`}
+              className="inline-flex items-center gap-2 cursor-pointer py-0.5 pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-light-on-surface rounded-full"
             >
-              ← Games
+              <span className="text-base leading-none" aria-hidden="true">{activeHunt.emoji}</span>
+              <span className="font-label text-xs font-bold whitespace-nowrap">
+                {activeHunt.title}
+              </span>
+              <span className="rounded-full bg-white px-2 py-0.5 font-mono text-xs font-bold text-light-on-surface tabular-nums border border-light-on-surface">
+                {huntFoundIds.length}/{activeHunt.goal}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsHunting(false);
+                setDrawerOpen(false);
+              }}
+              aria-label="Close stamp hunt"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-on-surface cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-light-on-surface"
+            >
+              <X className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
             </button>
           </div>
         </div>
