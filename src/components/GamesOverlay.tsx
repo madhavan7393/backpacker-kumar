@@ -376,7 +376,7 @@ export const GamesOverlay: React.FC<GamesOverlayProps> = ({
   return (
     <aside
       aria-label="Travel mini-games"
-      className="relative w-full max-w-md rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-4 flex flex-col gap-3"
+      className="relative w-full max-w-md min-w-0 rounded-2xl bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-low/95 border-2 border-light-on-surface sticker-shadow-lg p-3.5 sm:p-4 flex flex-col gap-3"
     >
       <button
         type="button"

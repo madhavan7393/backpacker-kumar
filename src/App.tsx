@@ -876,7 +876,7 @@ export function App() {
                 gamesOpen ? 'items-start pt-2 lg:pt-6' : 'items-center'
               }`}
             >
-              <div className="pointer-events-auto z-30">
+              <div className="pointer-events-auto z-30 w-full max-w-md min-w-0">
                 {gamesOpen && (
                   <GamesOverlay
                     open={gamesOpen}
