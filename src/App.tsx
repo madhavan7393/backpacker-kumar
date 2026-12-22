@@ -616,41 +616,50 @@ export function App() {
       <StampConfettiOverlay event={stampEvent} />
 
       {/* Compact Active Stamp Hunt Return Pill (bottom, only while hunting) */}
-      {isHunting && activeHunt && activeView === 'globe' && !gamesOpen && (
-        <div className="pointer-events-none fixed bottom-[126px] sm:bottom-[92px] left-1/2 -translate-x-1/2 z-40 px-3">
-          <div className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-light-on-surface bg-sand-gold pl-3.5 pr-1.5 py-1 text-on-sand-gold sticker-shadow">
-            <button
-              type="button"
-              onClick={() => {
-                setIsHunting(false);
-                setGameMode('stamp-hunt');
-                setGamesOpen(true);
-              }}
-              aria-label={`Open Games menu (${activeHunt.title} ${huntFoundIds.length} of ${activeHunt.goal})`}
-              className="inline-flex items-center gap-2 cursor-pointer py-0.5 pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-light-on-surface rounded-full"
+      <div className="pointer-events-none fixed bottom-[126px] sm:bottom-[92px] inset-x-0 z-40 flex justify-center px-3">
+        <AnimatePresence>
+          {isHunting && activeHunt && activeView === 'globe' && !gamesOpen && (
+            <motion.div
+              key="stamp-hunt-pill"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.94 }}
+              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.94 }}
+              transition={{ duration: prefersReducedMotion ? 0.12 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border-2 border-light-on-surface bg-sand-gold pl-3.5 pr-1.5 py-1 text-on-sand-gold sticker-shadow"
             >
-              <span className="text-base leading-none" aria-hidden="true">{activeHunt.emoji}</span>
-              <span className="font-label text-xs font-bold whitespace-nowrap">
-                {activeHunt.title}
-              </span>
-              <span className="rounded-full bg-white px-2 py-0.5 font-mono text-xs font-bold text-light-on-surface tabular-nums border border-light-on-surface">
-                {huntFoundIds.length}/{activeHunt.goal}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsHunting(false);
-                setDrawerOpen(false);
-              }}
-              aria-label="Close stamp hunt"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-on-surface cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-light-on-surface"
-            >
-              <X className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-      )}
+              <button
+                type="button"
+                onClick={() => {
+                  setIsHunting(false);
+                  setGameMode('stamp-hunt');
+                  setGamesOpen(true);
+                }}
+                aria-label={`Open Games menu (${activeHunt.title} ${huntFoundIds.length} of ${activeHunt.goal})`}
+                className="inline-flex items-center gap-2 cursor-pointer py-0.5 pr-1 rounded-full transition-transform duration-150 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-light-on-surface"
+              >
+                <span className="text-base leading-none" aria-hidden="true">{activeHunt.emoji}</span>
+                <span className="font-label text-xs font-bold whitespace-nowrap">
+                  {activeHunt.title}
+                </span>
+                <span className="rounded-full bg-white px-2 py-0.5 font-mono text-xs font-bold text-light-on-surface tabular-nums border border-light-on-surface">
+                  {huntFoundIds.length}/{activeHunt.goal}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsHunting(false);
+                  setDrawerOpen(true);
+                }}
+                aria-label="Close stamp hunt"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-on-surface cursor-pointer transition-transform duration-150 active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-light-on-surface"
+              >
+                <X className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden="true" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {/* Root-Level Full-Viewport Globe (z-10, always behind all z-30 UI bars & drawers!) */}
       {activeView === 'globe' && selectedDestination && (
