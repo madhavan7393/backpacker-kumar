@@ -2,8 +2,8 @@ name: Sync YouTube Playlists
 
 on:
   schedule:
-    # Runs every 6 hours
-    - cron: '0 */6 * * *'
+    # Runs daily at 6:17 PM and 7:17 PM IST (12:47 and 13:47 UTC)
+    - cron: '47 12,13 * * *'
   workflow_dispatch:
 
 permissions:
